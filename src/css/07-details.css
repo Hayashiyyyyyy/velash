@@ -100,3 +100,6 @@ p { text-wrap: pretty; }
 .intro-logo { animation: intro-logo-in 1.2s cubic-bezier(.16, 1, .3, 1) both !important; }
 @keyframes intro-logo-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 .ripple, .warp-ring { display: none !important; }
+
+/* quieter film grain overlay (luxury = clean image) */
+body::after { opacity: .025 !important; }

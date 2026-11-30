@@ -27,8 +27,8 @@ try {
 const MAX_PR = Math.min(devicePixelRatio, 2);
 let pr = MAX_PR;
 renderer.setPixelRatio(pr);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMapping = THREE.NeutralToneMapping;   // keeps whites white and silver neutral (ACES greyed them)
+renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x030306);
@@ -133,6 +133,17 @@ scene.add(logoGroup);
 const tex = new THREE.Texture();
 const htex = new THREE.Texture();
 logoGroup.visible = false;
+
+/* ---------- studio floor: soft pool of light under the logo (product-shot look) ---------- */
+const pool = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);   // square canvas: gradient fades out on every side
+  gr.addColorStop(0, "rgba(255,255,255,0.16)"); gr.addColorStop(0.4, "rgba(255,255,255,0.05)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(8, 2.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  m.rotation.x = -Math.PI / 2; scene.add(m); return m;
+})();
 
 /* ---------- star glints (iced-out sparkle) placed on solid parts of the logo ---------- */
 const glintTex = (() => {
@@ -240,7 +251,7 @@ for (let i = 0; i < SLICES; i++) {
           vec3 rimCol = env(reflect(-v, nRim)) * vec3(0.95, 0.96, 0.99) + pow(1.0 - max(dot(nRim, v), 0.0), 4.0) * 0.4;
           float pave = smoothstep(0.86, 0.93, hc);              // 0 on the rim, 1 inside the letter
           // ---- pave diamonds on a hex grid ----
-          vec2 p = vec2(vUv.x * 966.0, vUv.y * 410.0) / 8.4;
+          vec2 p = vec2(vUv.x * 966.0, vUv.y * 410.0) / 10.5;   // larger stones: crisp at screen resolution
           float row = floor(p.y / 0.866);
           vec2 cell = vec2(p.x - mod(row, 2.0) * 0.5, p.y / 0.866);
           vec2 id = vec2(floor(cell.x), row);
@@ -254,18 +265,23 @@ for (let i = 0; i < SLICES; i++) {
           vec3 nD = normalize(vec3(cos(fa) * tilt, sin(fa) * tilt, 1.0) + vec3(0.0, 0.0, hsh * 0.05));
           vec3 nDia = normalize(vT * nD.x + vB * nD.y + vN * nD.z);
           vec3 rD = reflect(-v, nDia);
-          float fh = fract(sin(sec * 12.9898 + hsh * 78.233 + floor(uTime * 0.6 + hsh * 3.0) * 1.7) * 43758.5453);
+          float fh = fract(sin(sec * 12.9898 + hsh * 78.233) * 43758.5453);
           float envL = dot(env(rD + vec3(hsh - 0.5, fract(hsh * 7.3) - 0.5, 0.0) * 0.5), vec3(0.333));
-          float lum = mix(0.08, 1.9, pow(fh, 1.8)) * (0.55 + envL * 0.8);       // hard light / dark facets like real brilliants
+          float lum = mix(0.1, 1.75, pow(fh, 1.6)) * (0.55 + envL * 0.8);       // hard light / dark facets like real brilliants
+          lum *= 0.78 + 0.32 * sin(uTime * 0.7 + hsh * 19.0 + sec * 1.3);         // light rolls smoothly across facets (no popping)
+          float aa = fwidth(rr) * 1.5;
+          float detail = smoothstep(0.32, 0.12, fwidth(rr));                      // when stones get tiny on screen, calm facets instead of shimmering
+          lum = mix(0.85, lum, detail);
           vec3 dia = vec3(lum) * vec3(0.96, 0.98, 1.04);
           dia += vec3(fract(fh * 3.1), fract(fh * 5.7), fract(fh * 7.9)) * 0.12 * lum; // fire
-          float edgeLine = smoothstep(0.06, 0.0, abs(fract((ang + 3.14159) / 0.7854) - 0.5) - 0.44) * step(0.42, rr);
+          float fl = abs(fract((ang + 3.14159) / 0.7854) - 0.5);
+          float edgeLine = smoothstep(0.5 - 0.06 - fwidth(fl), 0.5 - 0.06 + fwidth(fl), fl) * smoothstep(0.42 - aa, 0.42 + aa, rr) * detail;
           dia *= 1.0 - edgeLine * 0.7;                                            // dark facet lines
           dia *= 1.0 - smoothstep(0.40, 0.44, rr) * smoothstep(0.48, 0.44, rr) * 0.6; // table outline
           float tw = pow(max(0.0, sin(uTime * (1.4 + hsh * 2.0) + hsh * 60.0)), 14.0);
           dia += vec3(1.0) * tw * 2.6 * smoothstep(0.8, 0.0, rr);                // stone flashes
           vec3 setting = env(reflect(-v, nRim)) * 0.22;           // metal between the stones
-          vec3 paveCol = mix(dia, setting, smoothstep(0.9, 1.02, rr));
+          vec3 paveCol = mix(dia, setting, smoothstep(0.93 - aa, 0.93 + aa, rr));
           col = mix(rimCol, paveCol, pave);
           col = mix(col, vec3(1.0), uLift * 0.12) * (1.0 + uLift * 0.2);
         } else {
@@ -407,9 +423,9 @@ function addSnow(count, size, zMin, zMax, speed, opacity) {
   scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ map: flake, size, transparent: true, depthWrite: false, opacity, color: 0xf2f8ff })));
   snowLayers.push({ count, pos, vel, geo, zMin, zMax });
 }
-addSnow(lite ? 220 : 800, 0.12, -24, -4, 0.7, 0.85);   // far, fine
-addSnow(lite ? 90 : 260, 0.2, -6, 3, 1.0, 0.95);      // mid
-addSnow(lite ? 18 : 70, 0.42, 2, 7, 1.4, 0.75);        // near, big soft flakes
+addSnow(lite ? 120 : 260, 0.1, -24, -4, 0.7, 0.45);   // far, fine
+addSnow(lite ? 30 : 60, 0.16, -6, 3, 1.0, 0.5);      // mid
+addSnow(lite ? 6 : 14, 0.36, 2, 7, 1.4, 0.35);        // near, big soft flakes
 
 /* ---------- WINTER: floating ice-crystal snowflakes (six arms with branches) ---------- */
 const starGeo = (() => {
@@ -494,7 +510,7 @@ scene.add(streakLines);
 
 /* ---------- post ---------- */
 // MSAA on the main render target when the screen isn't already high-density (removes jaggies)
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: MAX_PR < 1.75 ? 4 : 0 }));
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));   // always MSAA: clean silver edges
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.3, 0.92);   // restrained glow
 // glow is soft anyway: compute it at half resolution (big saving, no visible loss)
@@ -585,16 +601,16 @@ function resize() {
 let logoY = 0.7, logoScale = 1, portrait = false, skyLevel = 1;
 function layoutLogo(w, h) {
   portrait = w / h < 0.9;
-  stars.forEach((s) => { s.visible = !portrait; });            // phones: no floating snowflakes (cleaner, less CG)
+  stars.forEach((s) => { s.visible = false; });                // no floating snowflakes: the logo is the only object
   wreathPivot.scale.setScalar(portrait ? 2.1 : 1.0);       // wreath must stay readable on a small screen
   core.visible = ring2.visible = ring.visible = false;      // no rings / wireframe: the logo stands alone
-  floor.visible = !portrait;                                 // phones: pure black void, logo only (no neon grid)
+  floor.visible = false;                                     // black studio: no neon grid
   logoUniforms.uLift.value = portrait ? 1 : 0;
   // phones: cleaner, higher-contrast image (darker sky, less glow / grain / frost / colour fringing)
-  fx.uniforms.uClean.value = portrait ? 1 : 0;
+  fx.uniforms.uClean.value = 1;                                // no scanlines / frost; minimal grain
   bloom.strength = portrait ? 0.2 : 0.22;
   bloom.radius = portrait ? 0.12 : 0.45;   // tight glow on phones so thin strokes stay crisp
-  skyLevel = portrait ? 0.12 : 0.22;                           // near-black so the diamonds carry the scene
+  skyLevel = 0.06;                           // near-black so the diamonds carry the scene
   if (!portrait) { logoY = 0.7; logoScale = 1; return; }
   const headline = document.querySelector('.hero-bottom');
   const header = document.querySelector('.site-header');
@@ -662,6 +678,10 @@ function tick() {
   mouse.lerp(target, 0.06);
   logoGroup.scale.setScalar((0.9 + ease * 0.1) * logoScale);
   wreathPivot.visible = logoUniforms.uReveal.value > 0.92;       // wreath appears once the logo has been revealed
+  pool.position.set(0, logoGroup.position.y - LOGO_H * 0.62 * logoGroup.scale.y - 0.15, 0);
+  pool.scale.setScalar(logoGroup.scale.x);
+  pool.material.opacity = logoUniforms.uReveal.value;
+  streakLines.material.opacity = Math.min(1, warp * 1.6);        // light streaks only while warping
   // glints: each flares up briefly now and then (only after the reveal)
   const rv = logoUniforms.uReveal.value;
   for (const g of glints) {
