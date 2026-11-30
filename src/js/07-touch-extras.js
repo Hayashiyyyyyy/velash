@@ -1,4 +1,4 @@
-/* VE:LASH touch extras: swipe-rail pagination dots, hold-to-warp light rings, light haptics */
+/* VE:LASH touch extras: swipe-rail pagination dots, light haptics */
 (() => {
   const touch = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   if (!touch) return;

@@ -37,12 +37,12 @@ function renderChrome() {
       <p class="nav-head" aria-hidden="true"><span>// NAVIGATION</span><span>VE:LASH</span></p>
       ${nav.map(([href, label, key], i) => `<a href="${href}" style="--i:${i}"${key === page ? ' aria-current="page"' : ''}><span class="nl" data-text="${label}">${label}</span></a>`).join('')}
       <div class="nav-foot">
-        <div class="nav-social"><a href="${IG_URL}" target="_blank" rel="noopener">Instagram ↗</a><a href="${BASE_URL}" target="_blank" rel="noopener">Online Store ↗</a></div>
+        <div class="nav-social"><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="${BASE_URL}" target="_blank" rel="noopener noreferrer">Online Store ↗</a></div>
         <div class="nav-tape" aria-hidden="true"><div class="marquee-track"><span>MERRY CHRISTMAS ✶ BREAK THROUGH THE ORDINARY ✶ VE:LASH HOLIDAY ✶&nbsp;</span><span>MERRY CHRISTMAS ✶ BREAK THROUGH THE ORDINARY ✶ VE:LASH HOLIDAY ✶&nbsp;</span></div></div>
       </div>
     </nav>
     <div style="display:flex;gap:20px;align-items:center">
-      <a class="cart-btn" href="${BASE_URL}" target="_blank" rel="noopener">STORE ↗</a>
+      <a class="cart-btn" href="${BASE_URL}" target="_blank" rel="noopener noreferrer">STORE ↗</a>
       <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">MENU</button>
     </div>`;
   document.body.prepend(header);
@@ -56,17 +56,26 @@ function renderChrome() {
     <div class="footer-top">
       <div>
         <p class="section-label" style="margin-bottom:12px">Newsletter</p>
-        <form class="newsletter" onsubmit="event.preventDefault();this.querySelector('input').value='';this.querySelector('button').textContent='THANKS';">
+        <form class="newsletter" novalidate>
           <input type="email" required placeholder="your@email.com" aria-label="メールアドレス">
           <button type="submit">JOIN</button>
         </form>
       </div>
       <div class="footer-nav">
         <ul><li>SITE</li><li><a href="index.html">Home</a></li><li><a href="collection.html">Collection</a></li><li><a href="shop.html">Shop</a></li><li><a href="news.html">News</a></li><li><a href="contact.html">Contact</a></li></ul>
-        <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener">Instagram ↗</a></li><li><a href="${BASE_URL}" target="_blank" rel="noopener">Online Store ↗</a></li></ul>
+        <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li><li><a href="${BASE_URL}" target="_blank" rel="noopener noreferrer">Online Store ↗</a></li></ul>
       </div>
     </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span>BREAK THROUGH THE ORDINARY</span></div>`;
   document.body.append(footer);
+  // newsletter (prototype: not sent anywhere yet) - handled here, not via inline handler, so CSP can forbid inline script
+  const nl = footer.querySelector(".newsletter");
+  nl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = nl.querySelector("input");
+    if (!input.checkValidity()) { input.reportValidity(); return; }
+    input.value = "";
+    nl.querySelector("button").textContent = "THANKS";
+  });
 
 
   const menuBtn = document.getElementById('menu-btn');
@@ -99,7 +108,7 @@ function renderProductGrid() {
         <div class="product-row"><span>${p.color}</span><span>${fmtPrice(p.price)}</span></div>
         <div class="product-row"><div class="swatches"><i style="background:${p.swatch}"></i></div><span>${p.sizes}</span></div>
         ${p.url
-          ? `<a class="add-btn" href="${p.url}" target="_blank" rel="noopener">Buy on BASE ↗</a>`
+          ? `<a class="add-btn" href="${p.url}" target="_blank" rel="noopener noreferrer">Buy on BASE ↗</a>`
           : `<span class="add-btn is-disabled" aria-disabled="true">Coming soon</span>`}
       </div>
     </article>`).join('');

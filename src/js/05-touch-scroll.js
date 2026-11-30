@@ -1,5 +1,5 @@
 /* VE:LASH FX 3 (phones / touch): auto-hiding header, scroll-driven 3D rise for cards,
-   photo depth, coverflow product rail, tap ripples, device-tilt for the 3D logo */
+   photo depth, coverflow product rail, device-tilt for the 3D logo */
 (() => {
   const touch = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

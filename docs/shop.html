@@ -2,11 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop | VE:LASH</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="icon" type="image/webp" href="assets/img/logo-white.webp">
+<link rel="preload" href="assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body data-page="shop">
@@ -46,7 +48,7 @@
           <button aria-pressed="false">XL</button>
         </div>
         <span class="add-btn is-disabled" id="viewer-add" aria-disabled="true">Coming soon</span>
-        <a class="add-btn" href="https://velash.base.shop/" target="_blank" rel="noopener" style="margin-top:10px">Online Store (BASE) ↗</a>
+        <a class="add-btn" href="https://velash.base.shop/" target="_blank" rel="noopener noreferrer" style="margin-top:10px">Online Store (BASE) ↗</a>
       </div>
     </div>
   </section>

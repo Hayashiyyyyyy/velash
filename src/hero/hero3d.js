@@ -144,14 +144,7 @@ const buildLogo = (img) => {
   logoGroup.visible = true;
 };
 const loadLogo = (src) => { const i = new Image(); i.onload = () => buildLogo(i); i.src = src; };
-if (location.protocol === 'file:') {
-  const s = document.createElement('script');
-  s.src = 'assets/js/logo-data.js';
-  s.onload = () => loadLogo(LOGO_DATA);
-  document.head.append(s);
-} else {
-  loadLogo('assets/img/logo-white.webp');
-}
+loadLogo('assets/img/logo-white.webp');
 [tex, htex].forEach((t) => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; });
 
 const LOGO_W = 6.4;

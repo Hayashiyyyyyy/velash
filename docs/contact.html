@@ -2,11 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact | VE:LASH</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="icon" type="image/webp" href="assets/img/logo-white.webp">
+<link rel="preload" href="assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body data-page="contact">
@@ -23,9 +25,9 @@
     <div class="contact-grid">
       <div class="contact-info reveal">
         <dl>
-          <div><dt>ONLINE STORE</dt><dd><a href="https://velash.base.shop/" target="_blank" rel="noopener" style="border-bottom:1px solid currentColor">velash.base.shop ↗</a></dd></div>
+          <div><dt>ONLINE STORE</dt><dd><a href="https://velash.base.shop/" target="_blank" rel="noopener noreferrer" style="border-bottom:1px solid currentColor">velash.base.shop ↗</a></dd></div>
           <div><dt>EMAIL</dt><dd>info@example.com（仮）</dd></div>
-          <div><dt>INSTAGRAM</dt><dd><a href="https://www.instagram.com/ve_lash_official/" target="_blank" rel="noopener" style="border-bottom:1px solid currentColor">@ve_lash_official ↗</a></dd></div>
+          <div><dt>INSTAGRAM</dt><dd><a href="https://www.instagram.com/ve_lash_official/" target="_blank" rel="noopener noreferrer" style="border-bottom:1px solid currentColor">@ve_lash_official ↗</a></dd></div>
           <div><dt>NOTE</dt><dd style="color:var(--muted);font-size:13px">ご注文・配送に関するお問い合わせは、注文番号を添えてご連絡ください。</dd></div>
         </dl>
       </div>
