@@ -133,6 +133,32 @@ scene.add(logoGroup);
 const tex = new THREE.Texture();
 const htex = new THREE.Texture();
 logoGroup.visible = false;
+
+/* ---------- star glints (iced-out sparkle) placed on solid parts of the logo ---------- */
+const glintTex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d");
+  const ray = (w, l) => { const gr = g.createLinearGradient(64 - l, 0, 64 + l, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(64 - l, 64 - w / 2, l * 2, w); };
+  g.translate(0, 0); ray(3, 62); g.save(); g.translate(64, 64); g.rotate(Math.PI / 2); g.translate(-64, -64); ray(3, 62); g.restore();
+  g.save(); g.translate(64, 64); g.rotate(Math.PI / 4); g.translate(-64, -64); ray(1.5, 26); g.rotate(0); g.restore();
+  g.save(); g.translate(64, 64); g.rotate(-Math.PI / 4); g.translate(-64, -64); ray(1.5, 26); g.restore();
+  const core = g.createRadialGradient(64, 64, 0, 64, 64, 14); core.addColorStop(0, "rgba(255,255,255,1)"); core.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = core; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+const glints = [];
+function placeGlints(soft) {
+  const d = soft.getContext("2d").getImageData(0, 0, soft.width, soft.height).data;
+  const N = lite ? 9 : 16; let tries = 0;
+  while (glints.length < N && tries++ < 4000) {
+    const x = Math.random(), y = Math.random();
+    const a = d[((Math.floor(y * (soft.height - 1)) * soft.width) + Math.floor(x * (soft.width - 1))) * 4 + 3] / 255;
+    if (a < 0.9) continue;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, fog: false }));
+    s.position.set((x - 0.5) * LOGO_W, (0.5 - y) * LOGO_H, DEPTH / 2 + 0.03);
+    s.userData = { ph: Math.random() * 10, sp: 0.6 + Math.random() * 0.9, big: 0.45 + Math.random() * 0.45 };
+    s.scale.setScalar(0.001); logoGroup.add(s); glints.push(s);
+  }
+}
 const buildLogo = (img) => {
   const W2 = 2048, H2 = Math.round(W2 * img.height / img.width);
   const sharp = document.createElement('canvas'); sharp.width = W2; sharp.height = H2;
@@ -142,6 +168,7 @@ const buildLogo = (img) => {
   tex.image = sharp; htex.image = soft;
   tex.needsUpdate = htex.needsUpdate = true;
   logoGroup.visible = true;
+  placeGlints(soft);
 };
 const loadLogo = (src) => { const i = new Image(); i.onload = () => buildLogo(i); i.src = src; };
 loadLogo('assets/img/logo-white.webp');
@@ -189,7 +216,7 @@ for (let i = 0; i < SLICES; i++) {
         c += vec3(1.0) * 1.6 * smoothstep(0.30, 0.40, up) * smoothstep(0.80, 0.62, up);            // overhead soft-box
         c += vec3(1.0) * 1.1 * exp(-pow((r.x - 0.62) * 5.5, 2.0)) * smoothstep(-0.25, 0.35, up);  // right strip light
         c += vec3(0.82, 0.88, 1.0) * 0.55 * exp(-pow((r.x + 0.66) * 4.5, 2.0));                  // cool left fill
-        c += vec3(1.0, 0.18, 0.56) * 0.28 * smoothstep(-0.05, -0.6, up) * exp(-pow(r.x * 1.6, 2.0)); // pink floor bounce
+        c += vec3(0.9, 0.92, 1.0) * 0.22 * smoothstep(-0.05, -0.6, up) * exp(-pow(r.x * 1.6, 2.0)); // soft floor bounce
         return c;
       }
       void main() {
@@ -202,37 +229,52 @@ for (let i = 0; i < SLICES; i++) {
         if (yy > edge) discard;
         vec3 col;
         if (uLayer > 0.99) {
-          // bevelled metal face: normal from the softened silhouette, reflected into the studio environment
+          vec3 v = normalize(-vView);
+          // ---- polished silver bevel rim (normal from the softened silhouette) ----
           vec2 px = vec2(1.0 / 1024.0, 1.0 / 434.0);
+          float hc = texture2D(hmap, uv).a;
           float hx = texture2D(hmap, uv + vec2(px.x, 0.0)).a - texture2D(hmap, uv - vec2(px.x, 0.0)).a;
           float hy = texture2D(hmap, uv + vec2(0.0, px.y)).a - texture2D(hmap, uv - vec2(0.0, px.y)).a;
-          vec3 nObj = normalize(vec3(-hx * 5.0, -hy * 5.0, 1.0));
-          vec3 n = normalize(vT * nObj.x + vB * nObj.y + vN * nObj.z);
-          vec3 v = normalize(-vView);
-          vec3 r = reflect(-v, n);
-          float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
-          vec3 metal = vec3(0.93, 0.94, 0.97);
-          col = env(r) * metal;
-          col += fres * 0.35;
-          col = mix(col, vec3(1.0), uLift * 0.25) * (1.0 + uLift * 0.35); // phones: a touch brighter
+          vec3 nR = normalize(vec3(-hx * 7.0, -hy * 7.0, 1.0));
+          vec3 nRim = normalize(vT * nR.x + vB * nR.y + vN * nR.z);
+          vec3 rimCol = env(reflect(-v, nRim)) * vec3(0.95, 0.96, 0.99) + pow(1.0 - max(dot(nRim, v), 0.0), 4.0) * 0.4;
+          float pave = smoothstep(0.86, 0.93, hc);              // 0 on the rim, 1 inside the letter
+          // ---- pave diamonds on a hex grid ----
+          vec2 p = vec2(vUv.x * 966.0, vUv.y * 410.0) / 8.4;
+          float row = floor(p.y / 0.866);
+          vec2 cell = vec2(p.x - mod(row, 2.0) * 0.5, p.y / 0.866);
+          vec2 id = vec2(floor(cell.x), row);
+          vec2 q = vec2(fract(cell.x) - 0.5, (fract(cell.y) - 0.5) * 0.866);
+          float rr = length(q) / 0.44;                          // 0 centre .. 1 stone edge
+          float hsh = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453);
+          float ang = atan(q.y, q.x);
+          float sec = floor((ang + 3.14159) / 0.7854);          // 8 facets
+          float fa = (sec + 0.5) * 0.7854 - 3.14159;
+          float tilt = rr < 0.42 ? 0.0 : (rr - 0.42) * 1.6;      // flat table, angled crown facets
+          vec3 nD = normalize(vec3(cos(fa) * tilt, sin(fa) * tilt, 1.0) + vec3(0.0, 0.0, hsh * 0.05));
+          vec3 nDia = normalize(vT * nD.x + vB * nD.y + vN * nD.z);
+          vec3 rD = reflect(-v, nDia);
+          float fh = fract(sin(sec * 12.9898 + hsh * 78.233 + floor(uTime * 0.6 + hsh * 3.0) * 1.7) * 43758.5453);
+          float envL = dot(env(rD + vec3(hsh - 0.5, fract(hsh * 7.3) - 0.5, 0.0) * 0.5), vec3(0.333));
+          float lum = mix(0.08, 1.9, pow(fh, 1.8)) * (0.55 + envL * 0.8);       // hard light / dark facets like real brilliants
+          vec3 dia = vec3(lum) * vec3(0.96, 0.98, 1.04);
+          dia += vec3(fract(fh * 3.1), fract(fh * 5.7), fract(fh * 7.9)) * 0.12 * lum; // fire
+          float edgeLine = smoothstep(0.06, 0.0, abs(fract((ang + 3.14159) / 0.7854) - 0.5) - 0.44) * step(0.42, rr);
+          dia *= 1.0 - edgeLine * 0.7;                                            // dark facet lines
+          dia *= 1.0 - smoothstep(0.40, 0.44, rr) * smoothstep(0.48, 0.44, rr) * 0.6; // table outline
+          float tw = pow(max(0.0, sin(uTime * (1.4 + hsh * 2.0) + hsh * 60.0)), 14.0);
+          dia += vec3(1.0) * tw * 2.6 * smoothstep(0.8, 0.0, rr);                // stone flashes
+          vec3 setting = env(reflect(-v, nRim)) * 0.22;           // metal between the stones
+          vec3 paveCol = mix(dia, setting, smoothstep(0.9, 1.02, rr));
+          col = mix(rimCol, paveCol, pave);
+          col = mix(col, vec3(1.0), uLift * 0.12) * (1.0 + uLift * 0.2);
         } else {
-          // graphite sides: bright bevel rim next to the face, falling off into depth, thin pink line at the very back
-          float rim = smoothstep(0.86, 0.99, uLayer);
-          col = mix(vec3(0.035, 0.035, 0.04), vec3(0.20, 0.205, 0.22), smoothstep(0.2, 0.86, uLayer));
-          col = mix(col, vec3(0.75, 0.76, 0.80), rim * 0.8);
-          col = mix(vec3(1.0, 0.18, 0.56) * 0.85, col, smoothstep(0.0, 0.07, uLayer));
+          // polished silver sides: bright near the face, darker toward the back
+          float d = smoothstep(0.0, 1.0, uLayer);
+          vec3 nS = normalize(vec3(sin(vUv.x * 40.0) * 0.4, 0.2, 1.0));
+          col = env(reflect(-normalize(-vView), normalize(vT * nS.x + vB * nS.y + vN * nS.z))) * mix(0.35, 0.9, d);
+          col += vec3(0.85) * smoothstep(0.9, 0.99, uLayer) * 0.5;
         }
-        // snow piled on every upward-facing edge (uneven thickness), with a little glitter
-        float th = (0.018 + 0.022 * (0.5 + 0.5 * sin(vUv.x * 90.0)) * (0.5 + 0.5 * sin(vUv.x * 37.0 + 1.3))) * (1.0 - uLift * 0.55);
-        float above = texture2D(map, uv + vec2(0.0, th)).a;
-        float cap = 1.0 - smoothstep(0.35, 0.65, above);
-        vec3 snowCol = mix(vec3(0.74, 0.84, 0.95), vec3(0.93, 0.97, 1.0), uLayer);
-        float glit = step(0.985, fract(sin(dot(floor(vUv * vec2(700.0, 300.0)), vec2(12.9898, 78.233))) * 43758.5453));
-        snowCol += glit * (0.5 + 0.5 * sin(uTime * 4.0 + vUv.x * 50.0)) * 0.6;
-        float below = texture2D(map, uv + vec2(0.0, th + 0.014)).a;
-        float shade = (1.0 - smoothstep(0.35, 0.65, below)) * (1.0 - cap);
-        col = mix(col, vec3(0.42, 0.58, 0.8), shade * 0.7 * (1.0 - uLift));  // soft blue shadow under the snow (off on phones)
-        col = mix(col, snowCol, cap);
         // bright scan line at the reveal edge + one finishing highlight sweep across the face
         float scan = smoothstep(0.045, 0.0, edge - yy) * step(uReveal, 0.999);
         col += vec3(1.0, 0.96, 0.98) * scan * (0.6 + 1.4 * uLayer);
@@ -552,7 +594,7 @@ function layoutLogo(w, h) {
   fx.uniforms.uClean.value = portrait ? 1 : 0;
   bloom.strength = portrait ? 0.2 : 0.22;
   bloom.radius = portrait ? 0.12 : 0.45;   // tight glow on phones so thin strokes stay crisp
-  skyLevel = portrait ? 0.16 : 0.42;                           // deep night sky (aurora as a subtle accent)
+  skyLevel = portrait ? 0.12 : 0.22;                           // near-black so the diamonds carry the scene
   if (!portrait) { logoY = 0.7; logoScale = 1; return; }
   const headline = document.querySelector('.hero-bottom');
   const header = document.querySelector('.site-header');
@@ -620,6 +662,14 @@ function tick() {
   mouse.lerp(target, 0.06);
   logoGroup.scale.setScalar((0.9 + ease * 0.1) * logoScale);
   wreathPivot.visible = logoUniforms.uReveal.value > 0.92;       // wreath appears once the logo has been revealed
+  // glints: each flares up briefly now and then (only after the reveal)
+  const rv = logoUniforms.uReveal.value;
+  for (const g of glints) {
+    const u = g.userData;
+    const w = Math.pow(Math.max(0, Math.sin(t * u.sp + u.ph)), 6);
+    g.scale.setScalar(0.001 + (rv > 0.98 ? w * u.big * (portrait ? 1.5 : 1) : 0));
+    g.material.rotation = t * 0.4 + u.ph;
+  }
   logoGroup.rotation.y = mouse.x * 0.5 + Math.sin(t * 0.5) * 0.12 * ease - (1 - ease) * 0.85;   // turns in from an angle
   const hs = scrollP * scrollP * (3 - 2 * scrollP);            // eased scroll progress
   logoGroup.rotation.x = mouse.y * 0.3 - hs * 0.35;
