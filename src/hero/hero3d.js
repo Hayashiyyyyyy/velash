@@ -534,7 +534,7 @@ function layoutLogo(w, h) {
   const bottom = (headline ? headline.offsetTop : h * 0.6) - 24;
   const pxPerWorld = h / (2 * baseZ * Math.tan(THREE.MathUtils.degToRad(20)));
   const availH = Math.max(60, bottom - top);
-  logoScale = Math.min(1.9, (w * 0.94) / (LOGO_W * pxPerWorld), (availH * 1.0) / (LOGO_H * pxPerWorld)); // whole logo on screen, like desktop // letters bigger; spike tips may run off the edges
+  logoScale = Math.min(1.9, (w * 1.12) / (LOGO_W * pxPerWorld), (availH * 1.15) / (LOGO_H * pxPerWorld)); // whole logo on screen, like desktop // letters bigger; spike tips may run off the edges
   const centerPx = top + (bottom - top) * 0.62; // sit a little low in the band, closer to the headline
   logoY = 0.3 + (h / 2 - centerPx) / pxPerWorld;
 }
