@@ -51,15 +51,11 @@ html.page-in main { animation: page-in 1.1s cubic-bezier(.16, 1, .3, 1) .25s bot
 #hero-canvas, .hero { touch-action: pan-y; }
 
 /* ---------- varied reveals (no single repeated effect) ---------- */
-@property --b { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-/* lookbook: horizontal blinds open in sequence */
-.wipe[data-rv="blinds"] {
-  clip-path: none !important; --b: 0%;
-  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0, #000 var(--b), transparent var(--b), transparent 12.5%);
-  mask-image: repeating-linear-gradient(to bottom, #000 0, #000 var(--b), transparent var(--b), transparent 12.5%);
-  transition: --b 1.25s cubic-bezier(.77, 0, .18, 1), transform .7s cubic-bezier(.16, 1, .3, 1) !important;
-}
-.wipe[data-rv="blinds"].in { --b: 12.6%; }
+/* lookbook: clean rise from below with the photo settling out of a slight zoom */
+.wipe[data-rv="blinds"] { clip-path: inset(100% 0 0 0) !important; transition: clip-path 1.3s cubic-bezier(.77, 0, .18, 1), transform .7s cubic-bezier(.16, 1, .3, 1) !important; }
+.wipe[data-rv="blinds"].in { clip-path: inset(0 0 0 0) !important; }
+.wipe[data-rv="blinds"] img { scale: 1.18; transition: scale 1.8s cubic-bezier(.16, 1, .3, 1), transform 1s cubic-bezier(.2, .7, .2, 1) !important; }
+.wipe[data-rv="blinds"].in img { scale: 1; }
 /* banners: aperture opens from the centre line */
 .wipe[data-rv="aperture"] { clip-path: inset(50% 0 50% 0) !important; transition: clip-path 1.3s cubic-bezier(.77, 0, .18, 1), transform .7s cubic-bezier(.16, 1, .3, 1) !important; }
 .wipe[data-rv="aperture"].in { clip-path: inset(0 0 0 0) !important; }
