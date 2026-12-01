@@ -1,4 +1,4 @@
-/* VE:LASH FX 4 (desktop polish): sliding nav indicator, auto-hiding header, ambient cursor light,
+/* VE:LASH FX 4 (desktop polish): auto-hiding header, ambient cursor light,
    page-hero mouse depth, collection film strip (horizontal scroll scene) */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,28 +51,6 @@
   }
 
   if (!fine || reduce) return;
-
-  /* ---------- sliding nav indicator ---------- */
-  const nav = document.getElementById('site-nav');
-  if (nav) {
-    const pill = document.createElement('i');
-    pill.className = 'nav-pill'; pill.setAttribute('aria-hidden', 'true');
-    nav.prepend(pill);
-    const links = [...nav.querySelectorAll(':scope > a')];
-    const current = links.find((a) => a.getAttribute('aria-current') === 'page');
-    const moveTo = (a, show = true) => {
-      if (!a) { pill.style.opacity = 0; return; }
-      pill.style.opacity = show ? 1 : 0;
-      pill.style.width = `${a.offsetWidth}px`;
-      pill.style.transform = `translateX(${a.offsetLeft}px)`;
-    };
-    nav.classList.add('has-pill');
-    links.forEach((a) => a.addEventListener('mouseenter', () => { nav.classList.add('hovering'); moveTo(a); }));
-    nav.addEventListener('mouseleave', () => { nav.classList.remove('hovering'); moveTo(current, !!current); });
-    addEventListener('load', () => moveTo(current, !!current));
-    addEventListener('resize', () => moveTo(current, !!current));
-    moveTo(current, !!current);
-  }
 
   /* ---------- header tucks away on scroll down, returns on scroll up ---------- */
   const header = document.querySelector('.site-header');

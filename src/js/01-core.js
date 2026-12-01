@@ -35,17 +35,18 @@ function renderChrome() {
       <i class="nav-sweep" aria-hidden="true"></i>
       <i class="nav-grid" aria-hidden="true"></i>
       <p class="nav-head" aria-hidden="true"><span>// NAVIGATION</span><span>VE:LASH</span></p>
-      ${nav.map(([href, label, key], i) => `<a href="${href}" style="--i:${i}"${key === page ? ' aria-current="page"' : ''}><span class="nl" data-text="${label}">${label}</span></a>`).join('')}
+      ${nav.map(([href, label, key], i) => `<a href="${href}" data-i="${i}"${key === page ? ' aria-current="page"' : ''}><span class="nl" data-text="${label}">${label}</span></a>`).join('')}
       <div class="nav-foot">
         <div class="nav-social"><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="${BASE_URL}" target="_blank" rel="noopener noreferrer">Online Store ↗</a></div>
-        <div class="nav-tape" aria-hidden="true"><div class="marquee-track"><span>MERRY CHRISTMAS ✶ BREAK THROUGH THE ORDINARY ✶ VE:LASH HOLIDAY ✶&nbsp;</span><span>MERRY CHRISTMAS ✶ BREAK THROUGH THE ORDINARY ✶ VE:LASH HOLIDAY ✶&nbsp;</span></div></div>
+        <div class="nav-tape" aria-hidden="true"><div class="marquee-track"><span>MERRY CHRISTMAS ✶ BREAK THE ORDINARY ✶ VE:LASH ✶&nbsp;</span><span>MERRY CHRISTMAS ✶ BREAK THE ORDINARY ✶ VE:LASH ✶&nbsp;</span></div></div>
       </div>
     </nav>
-    <div style="display:flex;gap:20px;align-items:center">
+    <div class="hdr-actions">
       <a class="cart-btn" href="${BASE_URL}" target="_blank" rel="noopener noreferrer">STORE ↗</a>
       <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">MENU</button>
     </div>`;
   document.body.prepend(header);
+  header.querySelectorAll("[data-i]").forEach((a) => a.style.setProperty("--i", a.dataset.i));
   const onScroll = () => header.classList.toggle("scrolled", scrollY > 40);
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -55,7 +56,7 @@ function renderChrome() {
   footer.innerHTML = `
     <div class="footer-top">
       <div>
-        <p class="section-label" style="margin-bottom:12px">Newsletter</p>
+        <p class="section-label">Newsletter</p>
         <form class="newsletter" novalidate>
           <input type="email" required placeholder="your@email.com" aria-label="メールアドレス">
           <button type="submit">JOIN</button>
@@ -65,7 +66,7 @@ function renderChrome() {
         <ul><li>SITE</li><li><a href="index.html">Home</a></li><li><a href="collection.html">Collection</a></li><li><a href="shop.html">Shop</a></li><li><a href="news.html">News</a></li><li><a href="contact.html">Contact</a></li></ul>
         <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li><li><a href="${BASE_URL}" target="_blank" rel="noopener noreferrer">Online Store ↗</a></li></ul>
       </div>
-    </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span>BREAK THROUGH THE ORDINARY</span></div>`;
+    </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span>BREAK THE ORDINARY</span></div>`;
   document.body.append(footer);
   // newsletter (prototype: not sent anywhere yet) - handled here, not via inline handler, so CSP can forbid inline script
   const nl = footer.querySelector(".newsletter");
@@ -99,19 +100,20 @@ function renderProductGrid() {
     <article class="product-card reveal">
       <div class="product-media">
         ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
-        <div class="tilt"><img loading="lazy" decoding="async" src="${IMG}${p.img}" srcset="${IMG}${p.img.replace('.webp', '-640.webp')} 640w, ${IMG}${p.img} ${p.w}w" sizes="(max-width: 900px) 50vw, 33vw" alt="${p.name} ${p.color}" ${p.photo ? 'class="photo" style="object-fit:cover;padding:0"' : ''}></div>
+        <div class="tilt"><img loading="lazy" decoding="async" src="${IMG}${p.img}" srcset="${IMG}${p.img.replace('.webp', '-640.webp')} 640w, ${IMG}${p.img} ${p.w}w" sizes="(max-width: 900px) 50vw, 33vw" alt="${p.name} ${p.color}" ${p.photo ? 'class="photo"' : ''}></div>
         ${p.hover ? `<img class="hover-look" loading="lazy" decoding="async" src="${IMG}${p.hover}" alt="${p.name} 着用イメージ">` : ''}
         <div class="shine"></div>
       </div>
       <div class="product-info">
         <h3 class="product-name">${p.name}</h3>
         <div class="product-row"><span>${p.color}</span><span>${fmtPrice(p.price)}</span></div>
-        <div class="product-row"><div class="swatches"><i style="background:${p.swatch}"></i></div><span>${p.sizes}</span></div>
+        <div class="product-row"><div class="swatches"><i data-swatch="${p.swatch}"></i></div><span>${p.sizes}</span></div>
         ${p.url
           ? `<a class="add-btn" href="${p.url}" target="_blank" rel="noopener noreferrer">Buy on BASE ↗</a>`
           : `<span class="add-btn is-disabled" aria-disabled="true">Coming soon</span>`}
       </div>
     </article>`).join('');
+  grid.querySelectorAll('[data-swatch]').forEach((e) => { e.style.background = e.dataset.swatch; });
 
   // 3D tilt on hover
   grid.querySelectorAll('.product-media').forEach((m) => {

@@ -19,7 +19,10 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
 } catch (e) {
-  hero.insertAdjacentHTML('afterbegin', '<div style="position:absolute;inset:0;display:grid;place-items:center"><img src="assets/img/logo-white.webp" alt="" style="width:70%"></div>');
+  // no WebGL: show the flat logo instead (built with DOM APIs; no inline style attributes so CSP can stay strict)
+  const fb = document.createElement('div'); fb.className = 'hero-fallback';
+  const im = document.createElement('img'); im.src = 'assets/img/logo-white.webp'; im.alt = '';
+  fb.append(im); hero.prepend(fb);
   throw e;
 }
 // sharp by default (up to 2x); lowered automatically if the device can't keep up (see tick)

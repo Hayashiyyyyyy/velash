@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,15 +30,15 @@
         </div>
       </div>
       <div class="viewer-info">
-        <p class="section-label" style="margin-bottom:14px">Featured / <span id="viewer-color">BLACK</span></p>
+        <p class="section-label">Featured / <span id="viewer-color">BLACK</span></p>
         <h2>Graffiti Logo<br>Crew Sweat</h2>
         <p class="price">COMING SOON</p>
         <p>タギングをモチーフにした立体刺繍ロゴのクルーネックスウェット。近日発売予定。（商品説明は仮）</p>
         <p class="opt-label">Color</p>
         <div class="color-pick">
-          <button data-id="sweat-black" aria-pressed="true" aria-label="Black" style="background:#111"></button>
-          <button data-id="sweat-navy" aria-pressed="false" aria-label="Navy" style="background:#1b2340"></button>
-          <button data-id="sweat-pink" aria-pressed="false" aria-label="Pink" style="background:#f2a6c8"></button>
+          <button data-id="sweat-black" aria-pressed="true" aria-label="Black" data-c="black"></button>
+          <button data-id="sweat-navy" aria-pressed="false" aria-label="Navy" data-c="navy"></button>
+          <button data-id="sweat-pink" aria-pressed="false" aria-label="Pink" data-c="pink"></button>
         </div>
         <p class="opt-label">Size</p>
         <div class="size-pick">
@@ -48,12 +48,12 @@
           <button aria-pressed="false">XL</button>
         </div>
         <span class="add-btn is-disabled" id="viewer-add" aria-disabled="true">Coming soon</span>
-        <a class="add-btn" href="https://velash.base.shop/" target="_blank" rel="noopener noreferrer" style="margin-top:10px">Online Store (BASE) ↗</a>
+        <a class="add-btn" href="https://velash.base.shop/" target="_blank" rel="noopener noreferrer" data-gap>Online Store (BASE) ↗</a>
       </div>
     </div>
   </section>
 
-  <section class="section" style="padding-top:0">
+  <section class="section" data-flush>
     <div class="section-head reveal">
       <div>
         <p class="section-label">All Items</p>

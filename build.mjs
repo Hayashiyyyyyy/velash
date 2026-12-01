@@ -12,19 +12,23 @@ const files = (dir, ext) => readdirSync(dir).filter((f) => f.endsWith(ext)).sort
 mkdirSync(`${OUT}/css`, { recursive: true });
 mkdirSync(`${OUT}/js`, { recursive: true });
 
-/* ---------- CSS: concatenate in order, drop styles of removed features, minify ---------- */
-const DEAD = [
-  /\.cart-(drawer|head|items|line|empty|foot|total|note)\b/, /\.scrim\b/, /\.ring(-stage|-item|-hint)?\b/, /#cart\b/,
-  /\.dock\b/, /\.dock-pill\b/, /\.has-dock\b/, /\.fab-(store|dot|arrow)\b/, /\.to-top\b/, /\.tt-(bg|fg)\b/,
-  /\.garment3d\b/, /\.is-3d\b/, /\.viewer-tabs\b/, /#viewer-buy\b/, /\.viewer-hint\b/, /\.statement\b/,
-  /\.tapes?\b/, /\.tape-[ab]\b/, /\.marquee(?![-\w])/, /\.nav-pill\b/,
-  /\.ripple\b/, /\.warp-ring\b/, /\.backdrop \.snow\b/, /\.zine\b/, /\.z-(photo|logo|head|note|in|scroll|a|b|c)\b/,
-];
+/* ---------- CSS: concatenate in order, drop rules for classes/ids that no page or script uses, minify ---------- */
+// every word that appears in the pages and scripts counts as "in use" (conservative: also catches classes added from JS)
+const used = new Set();
+for (const f of [...files('docs', '.html'), ...files('src/js', '.js'), ...files('src/hero', '.js')]) {
+  for (const w of read(f).match(/[A-Za-z_][\w-]*/g) || []) used.add(w);
+}
+const unusedIn = (sel) => {
+  const s = sel.replace(/:not\([^)]*\)/g, '');            // a missing class inside :not() never stops a match
+  return (s.match(/[.#][A-Za-z_][\w-]*/g) || []).some((t) => !used.has(t.slice(1)));
+};
+let dropped = 0;
 const prune = () => ({
-  postcssPlugin: 'prune-dead',
+  postcssPlugin: 'prune-unused',
   Rule(rule) {
     if (rule.parent && rule.parent.type === 'atrule' && /keyframes/.test(rule.parent.name)) return;
-    const keep = rule.selectors.filter((s) => !DEAD.some((re) => re.test(s)));
+    const keep = rule.selectors.filter((sel) => !unusedIn(sel));
+    dropped += rule.selectors.length - keep.length;
     if (!keep.length) rule.remove();
     else if (keep.length !== rule.selectors.length) rule.selectors = keep;
   },
@@ -35,6 +39,7 @@ const cssSrc = files('src/css', '.css').map(read).join('\n');
 const pruned = (await postcss([prune()]).process(cssSrc, { from: undefined })).css;
 const css = await transform(pruned, { loader: 'css', minify: true, target: ['chrome100', 'safari15', 'firefox100'] });
 writeFileSync(`${OUT}/css/site.css`, css.code);
+console.log(`css: dropped ${dropped} unused selectors`);
 
 /* ---------- JS: vendor (Lenis) + site scripts, minified, one classic script ---------- */
 const vendor = await build({

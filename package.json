@@ -6,7 +6,7 @@
     "build": "node build.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.24.0",
+    "esbuild": "^0.25.0",
     "postcss": "^8.4.49",
     "three": "0.170.0",
     "lenis": "1.1.13"

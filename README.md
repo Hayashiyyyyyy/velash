@@ -13,8 +13,8 @@ docs/                 published site (only this folder is public)
   assets/img/         product / lookbook images (WebP, 640px variants for phones)
   assets/fonts/       self-hosted fonts (Unbounded, JetBrains Mono)
 src/                  source (edit here)
-  css/00-08-*.css     loaded in number order; later files override earlier ones
-  js/01-11-*.js       concatenated in number order
+  css/00-11-*.css     loaded in number order; later files override earlier ones
+  js/01-13-*.js       concatenated in number order (core, scroll scenes, reveals, hover, touch, desktop, intro, reel, HUD)
   hero/hero3d.js      Three.js scene for the top page (3D logo)
 build.mjs             build script (esbuild + postcss)
 ```
@@ -27,10 +27,12 @@ npm run build    # src/ -> docs/assets/
 ```
 
 Commit `src/` and the regenerated `docs/assets/` together.
+The build drops CSS rules whose classes/ids appear in no page or script, so dead styles never ship.
 
 ## Security notes
 
-- Every page sets a Content-Security-Policy (meta tag): scripts only from this site, no inline scripts,
+- Every page sets a strict Content-Security-Policy (meta tag): scripts and styles only from this site,
+  no inline scripts, no inline style attributes (dynamic styling goes through the CSSOM / classes),
   no third-party fonts/CDNs, no frames, forms may only post to this site.
 - Fonts and all libraries (Three.js, Lenis) are bundled locally - the site makes no third-party requests.
 - External links use `rel="noopener noreferrer"`.

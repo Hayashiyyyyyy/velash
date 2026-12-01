@@ -1,43 +1,9 @@
-/* VE:LASH FX 2: scroll-velocity marquees, cursor-following news preview, 3D hover tilt, card spotlight */
+/* VE:LASH hover effects (desktop): cursor-following news preview, 3D tilt on imagery, card spotlight */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
   const fine = matchMedia('(min-width: 901px) and (pointer: fine)').matches;
   const lerp = (a, b, t) => a + (b - a) * t;
-
-  /* ---------- scroll velocity (shared) ---------- */
-  let vel = 0, lastY = scrollY;
-  (function sample() {
-    const raw = window.lenis ? window.lenis.velocity : scrollY - lastY;
-    lastY = scrollY;
-    vel = lerp(vel, raw, 0.15);
-    requestAnimationFrame(sample);
-  })();
-
-  /* ---------- marquees driven by scroll: faster when scrolling, reverse when scrolling up ---------- */
-  const tracks = [...document.querySelectorAll('.tape .marquee-track, .marquee .marquee-track')];
-  if (tracks.length) {
-    document.documentElement.classList.add('js-marquee');
-    const items = tracks.map((el, i) => ({ el, x: 0, dir: el.closest('.tape-b') ? 1 : -1, w: 0, vis: true }));
-    const measure = () => items.forEach((it) => { it.w = it.el.scrollWidth / 2; });
-    measure(); addEventListener('resize', measure); addEventListener('load', measure);
-    const io = new IntersectionObserver((es) => es.forEach((e) => { const it = items.find((i) => i.el === e.target); if (it) it.vis = e.isIntersecting; }));
-    items.forEach((it) => io.observe(it.el));
-    let flip = 1, last = performance.now();
-    (function loop(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (Math.abs(vel) > 0.4) flip = vel > 0 ? 1 : -1;
-      const speed = 60 + Math.min(900, Math.abs(vel) * 38);   // px per second
-      items.forEach((it) => {
-        if (!it.vis || !it.w) return;
-        it.x += it.dir * flip * speed * dt;
-        if (it.x <= -it.w) it.x += it.w;
-        if (it.x > 0) it.x -= it.w;
-        it.el.style.transform = `translate3d(${it.x.toFixed(2)}px,0,0)`;
-      });
-      requestAnimationFrame(loop);
-    })(last);
-  }
 
   if (!fine) return;
 
