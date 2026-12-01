@@ -474,6 +474,7 @@ composer.addPass(new OutputPass());
 const mouse = new THREE.Vector2(), target = new THREE.Vector2();
 let mouseVel = 0;
 addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;          // touch handled by swipe-to-spin below
   const nx = (e.clientX / innerWidth) * 2 - 1, ny = (e.clientY / innerHeight) * 2 - 1;
   mouseVel = Math.min(1, mouseVel + Math.hypot(nx - target.x, ny - target.y) * 2);
   target.set(nx, ny);
@@ -492,9 +493,22 @@ readScroll();
 
 // hold to warp
 let warpTarget = 0;
-hero.addEventListener('pointerdown', (e) => { if (!e.target.closest('a,button')) warpTarget = 1; });
-addEventListener('pointerup', () => { warpTarget = 0; });
-addEventListener('pointercancel', () => { warpTarget = 0; });
+hero.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('a,button')) return;
+  if (e.pointerType === 'touch') { swipe = { x: e.clientX, y: e.clientY, moved: false }; holdT = setTimeout(() => { if (swipe && !swipe.moved) warpTarget = 1; }, 280); }
+  else warpTarget = 1;
+});
+// phones: horizontal swipe spins the logo (vertical swipes still scroll the page)
+let swipe = null, holdT = 0, spinVel = 0, spin = 0;
+hero.addEventListener('pointermove', (e) => {
+  if (!swipe || e.pointerType !== 'touch') return;
+  const dx = e.clientX - swipe.x;
+  if (Math.abs(dx) > 6) { swipe.moved = true; warpTarget = 0; }
+  spinVel = dx / innerWidth * 2.4; spin += spinVel; swipe.x = e.clientX;
+});
+const endTouch = () => { swipe = null; clearTimeout(holdT); warpTarget = 0; };
+addEventListener('pointerup', endTouch);
+addEventListener('pointercancel', endTouch);
 
 let baseZ = 9;
 // opening: logo flies in from the distance after the intro screen
@@ -606,7 +620,8 @@ function tick() {
     g.scale.setScalar(0.001 + (rv > 0.98 ? w * u.big * (portrait ? 1.5 : 1) : 0));
     g.material.rotation = t * 0.4 + u.ph;
   }
-  logoGroup.rotation.y = mouse.x * 0.5 + Math.sin(t * 0.5) * 0.12 * ease - (1 - ease) * 0.85;   // turns in from an angle
+  if (!swipe) { spinVel *= 0.94; spin += spinVel; spin *= 0.93; }   // inertia, then springs back to front
+  logoGroup.rotation.y = spin + mouse.x * 0.5 + Math.sin(t * 0.5) * 0.12 * ease - (1 - ease) * 0.85;   // turns in from an angle
   const hs = scrollP * scrollP * (3 - 2 * scrollP);            // eased scroll progress
   logoGroup.rotation.x = mouse.y * 0.3 - hs * 0.35;
   logoGroup.position.y = logoY * (1 - hs) + Math.sin(t * 0.8) * 0.08 + (Math.random() - 0.5) * 0.04 * warp;

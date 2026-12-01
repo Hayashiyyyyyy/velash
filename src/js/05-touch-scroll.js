@@ -37,6 +37,7 @@
       if (r.bottom < 0 || r.top > H) continue;
       const d = (r.top + r.height / 2 - H / 2) / H;
       img.style.translate = `0 ${(d * -9).toFixed(2)}%`;
+      img.style.scale = (1 + Math.min(0.16, Math.max(0, d) * 0.22)).toFixed(4);   // eases out of a slight zoom as it rises into view
     }
   }
   let q = false;

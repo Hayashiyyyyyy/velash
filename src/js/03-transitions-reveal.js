@@ -84,7 +84,11 @@
   const wipes = [...document.querySelectorAll('.look-card, .look-split .big, .look-side > img, .product-media, .viewer-stage')];
   // (a fully clipped element never "intersects", so position is checked on scroll instead of IntersectionObserver)
   let pending = [];
-  wipes.forEach((el) => { el.classList.add('wipe'); if (reduce) el.classList.add('in'); else pending.push(el); });
+  wipes.forEach((el) => {
+    el.classList.add('wipe');
+    if (el.tagName !== 'IMG') { const s = document.createElement('i'); s.className = 'scanline'; s.setAttribute('aria-hidden', 'true'); el.append(s); }   // light edge that rides the reveal
+    if (reduce) el.classList.add('in'); else pending.push(el);
+  });
   const checkWipes = () => {
     if (!pending.length) return;
     pending = pending.filter((el) => {

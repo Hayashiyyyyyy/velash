@@ -46,3 +46,31 @@
 html.page-in main { animation: page-in 1.1s cubic-bezier(.16, 1, .3, 1) .25s both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(24px); } }
 @media (prefers-reduced-motion: reduce) { html.page-in main { animation: none; } }
+
+/* phones: swipe sideways on the hero to spin the logo; vertical swipe still scrolls */
+#hero-canvas, .hero { touch-action: pan-y; }
+
+/* ---------- near-future: scanner line rides each image reveal ---------- */
+.scanline {
+  position: absolute; left: 0; right: 0; top: 100%; height: 1px; z-index: 4; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95) 20%, #fff 50%, rgba(255, 255, 255, .95) 80%, transparent);
+  box-shadow: 0 0 14px 2px rgba(190, 215, 255, .55);
+  opacity: 0;
+}
+.wipe.in > .scanline { animation: scan 1.5s cubic-bezier(.77, 0, .18, 1) both; }
+@keyframes scan {
+  0% { top: 100%; opacity: 1; }
+  88% { top: 0; opacity: 1; }
+  100% { top: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .scanline { display: none; } }
+
+/* ---------- phones: minimal HUD on the hero (corner brackets + Tokyo time) ---------- */
+@media (max-width: 900px) {
+  .hud { display: block !important; }
+  .hud .hud-b, .hud .hud-c2, .hud .hud-ruler, .hud .hud-scan { display: none !important; }
+  .hud .hud-a span:first-child { display: none; }
+  .hud-c.tl, .hud-c.tr { top: 74px !important; }
+  .hud-c.bl, .hud-c.br { bottom: 14px !important; }
+  .hud-a { top: 80px !important; left: 32px !important; font-size: 10px !important; }
+}
