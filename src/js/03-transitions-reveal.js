@@ -4,8 +4,6 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(min-width: 901px) and (pointer: fine)').matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>';
-  const rnd = () => GL[(Math.random() * GL.length) | 0];
 
   /* ---------- page transition veil ---------- */
   const veil = document.createElement('div');
@@ -18,6 +16,7 @@
     sessionStorage.removeItem('velash-nav');
     arrived = true;
     veil.className = 'veil is-cover';
+    document.documentElement.classList.add('page-in');
     requestAnimationFrame(() => requestAnimationFrame(() => { veil.className = 'veil is-out'; }));
   }
   addEventListener('pageshow', (e) => { if (e.persisted) veil.className = 'veil'; });
@@ -31,36 +30,6 @@
     veil.className = 'veil is-in';
     setTimeout(() => { location.href = href; }, 720);
   });
-
-  /* ---------- decode effect (random glyphs settle into the real text) ---------- */
-  function decodeChars(chars, stagger = 24, dur = 380) {
-    if (reduce || !chars.length) return;
-    chars.forEach((c) => { c.style.width = c.getBoundingClientRect().width + 'px'; });
-    const t0 = performance.now();
-    (function f(now) {
-      let done = true;
-      const el = now - t0;
-      chars.forEach((c, i) => {
-        const o = c.dataset.c;
-        if (el >= i * stagger + dur) { if (c.textContent !== o) c.textContent = o; }
-        else { done = false; if (o.trim()) c.textContent = rnd(); }
-      });
-      if (done) chars.forEach((c) => { c.style.width = ''; });
-      else requestAnimationFrame(f);
-    })(t0);
-  }
-  // whole-string decode for small mono text (labels, links)
-  function decodeText(el, dur = 520) {
-    if (reduce || el.children.length || el._busy) return;
-    const o = el.textContent; el._busy = true;
-    const t0 = performance.now();
-    (function f(now) {
-      const p = clamp((now - t0) / dur);
-      const n = Math.floor(o.length * p);
-      el.textContent = o.slice(0, n) + o.slice(n).replace(/\S/g, rnd);
-      if (p < 1) requestAnimationFrame(f); else { el.textContent = o; el._busy = false; }
-    })(t0);
-  }
 
   /* ---------- split titles into masked chars ---------- */
   function split(el) {
@@ -89,14 +58,14 @@
     el._chars = chars;
   }
   const titles = [...document.querySelectorAll('.section-title, .look-text h3, .viewer-info h2')]
-    .filter((el) => !el.closest('.zoom-copy'));
+    ;
   titles.forEach(split);
   const labels = [...document.querySelectorAll('.section-label')].filter((el) => !el.children.length);
 
   const play = (el) => {
     el.classList.add('in');
-    if (el._chars) setTimeout(() => decodeChars(el._chars), 120);
-    else decodeText(el);
+    // (random-glyph decode removed: calm masked rise only)
+
   };
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { play(e.target); io.unobserve(e.target); }
@@ -180,7 +149,7 @@
       b.addEventListener('pointerleave', () => { b.style.translate = '0 0'; });
     });
     document.querySelectorAll('.site-nav .nl, .section-link, .footer-nav a, .t-buy, a.add-btn, .cart-btn, .news-cat').forEach((el) => {
-      el.addEventListener('mouseenter', () => decodeText(el, 420));
+      /* hover scramble removed */
     });
   }
 })();
