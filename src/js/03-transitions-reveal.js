@@ -81,12 +81,13 @@
     c.style.transitionDelay = d;
     const m = c.querySelector('.product-media'); if (m) m.style.transitionDelay = d;
   });
-  const wipes = [...document.querySelectorAll('.look-card, .look-split .big, .look-side > img, .product-media, .viewer-stage')];
+  const wipes = [...document.querySelectorAll('.look-card, .look-split .big, .look-side > img, .product-media, .t-media, .viewer-stage')];
   // (a fully clipped element never "intersects", so position is checked on scroll instead of IntersectionObserver)
   let pending = [];
   wipes.forEach((el) => {
     el.classList.add('wipe');
-    if (el.tagName !== 'IMG') { const s = document.createElement('i'); s.className = 'scanline'; s.setAttribute('aria-hidden', 'true'); el.append(s); }   // light edge that rides the reveal
+    // each kind of image gets its own reveal: blinds (lookbook), aperture (banners), focus pull (products)
+    el.dataset.rv = el.closest('.shoot') ? 'blinds' : el.matches('.product-media, .t-media, .viewer-stage') ? 'focus' : 'aperture';
     if (reduce) el.classList.add('in'); else pending.push(el);
   });
   const checkWipes = () => {
