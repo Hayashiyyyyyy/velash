@@ -17,6 +17,7 @@ const DEAD = [
   /\.cart-(drawer|head|items|line|empty|foot|total|note)\b/, /\.scrim\b/, /\.ring(-stage|-item|-hint)?\b/, /#cart\b/,
   /\.dock\b/, /\.dock-pill\b/, /\.has-dock\b/, /\.fab-(store|dot|arrow)\b/, /\.to-top\b/, /\.tt-(bg|fg)\b/,
   /\.garment3d\b/, /\.is-3d\b/, /\.viewer-tabs\b/, /#viewer-buy\b/, /\.viewer-hint\b/, /\.statement\b/,
+  /\.tapes?\b/, /\.tape-[ab]\b/, /\.marquee(?![-\w])/, /\.nav-pill\b/,
   /\.ripple\b/, /\.warp-ring\b/, /\.backdrop \.snow\b/, /\.zine\b/, /\.z-(photo|logo|head|note|in|scroll|a|b|c)\b/,
 ];
 const prune = () => ({

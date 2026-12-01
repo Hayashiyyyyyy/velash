@@ -1,6 +1,6 @@
 /* VE:LASH hero - Three.js scene
-   logo (stacked shader slices) / nebula background / neon grid floor /
-   light streaks (hold to warp) / chrome stars / bloom + RGB shift + grain + glitch
+   logo (stacked shader slices: diamond pave face + polished metal sides) / night sky /
+   light streaks (hold to warp) / snow / wreath / bloom + light post-processing
 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -9,7 +9,6 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const canvas = document.getElementById('hero-canvas');
 const hero = canvas.parentElement;
@@ -96,33 +95,6 @@ const nebula = new THREE.Mesh(
 nebula.position.set(0, 4, -60);
 scene.add(nebula);
 
-/* ---------- neon grid floor ---------- */
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(220, 140),
-  new THREE.ShaderMaterial({
-    uniforms: shared,
-    transparent: true,
-    depthWrite: false,
-    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: /* glsl */`
-      uniform float uTime; uniform float uWarp;
-      varying vec3 vW;
-      float line(float x, float w){ float d = abs(fract(x) - 0.5); float fw = fwidth(x); return 1.0 - smoothstep(w * fw, (w + 1.5) * fw, 0.5 - d); }
-      void main(){
-        float speed = 1.2 + uWarp * 14.0;
-        vec2 g = vec2(vW.x * 0.5, (vW.z + uTime * speed) * 0.5);
-        float l = max(line(g.x, 0.6), line(g.y, 0.6));
-        float dist = length(vW.xz - vec2(0.0, 6.0));
-        float fade = 1.0 - smoothstep(6.0, 70.0, dist);
-        vec3 col = mix(vec3(0.55, 0.88, 1.0), vec3(0.62, 0.42, 1.0), smoothstep(10.0, 60.0, dist)); // icy floor
-        gl_FragColor = vec4(col * 1.3, l * fade * 0.55);
-      }`,
-  })
-);
-floor.rotation.x = -Math.PI / 2;
-floor.position.y = -3.6;
-scene.add(floor);
-
 /* ---------- logo (stacked slices) ---------- */
 const logoGroup = new THREE.Group();
 scene.add(logoGroup);
@@ -191,7 +163,7 @@ const SLICES = lite ? 26 : 44;   // dense layers -> smooth, solid-looking sides
 const DEPTH = 0.42;
 
 const sliceGeo = new THREE.PlaneGeometry(LOGO_W, LOGO_H);
-const logoUniforms = { uTime: shared.uTime, map: { value: tex }, hmap: { value: htex }, uLift: { value: 0 }, uReveal: { value: 0 }, uSweep: { value: -1 } };
+const logoUniforms = { uTime: shared.uTime, map: { value: tex }, hmap: { value: htex }, uLift: { value: 0 }, uStone: { value: 10.5 }, uReveal: { value: 0 }, uSweep: { value: -1 } };
 
 for (let i = 0; i < SLICES; i++) {
   const layer = i / (SLICES - 1); // 0 = back, 1 = front
@@ -216,6 +188,7 @@ for (let i = 0; i < SLICES; i++) {
       uniform float uTime;
       uniform float uLayer;
       uniform float uLift;
+      uniform float uStone;
       uniform float uReveal;   // 0..1 light-scan reveal (bottom -> top)
       uniform float uSweep;    // x position of the finishing highlight sweep
       varying vec2 vUv;
@@ -251,7 +224,7 @@ for (let i = 0; i < SLICES; i++) {
           vec3 rimCol = env(reflect(-v, nRim)) * vec3(0.95, 0.96, 0.99) + pow(1.0 - max(dot(nRim, v), 0.0), 4.0) * 0.4;
           float pave = smoothstep(0.86, 0.93, hc);              // 0 on the rim, 1 inside the letter
           // ---- pave diamonds on a hex grid ----
-          vec2 p = vec2(vUv.x * 966.0, vUv.y * 410.0) / 10.5;   // larger stones: crisp at screen resolution
+          vec2 p = vec2(vUv.x * 966.0, vUv.y * 410.0) / uStone;   // larger stones: crisp at screen resolution
           float row = floor(p.y / 0.866);
           vec2 cell = vec2(p.x - mod(row, 2.0) * 0.5, p.y / 0.866);
           vec2 id = vec2(floor(cell.x), row);
@@ -427,65 +400,10 @@ addSnow(lite ? 120 : 260, 0.1, -24, -4, 0.7, 0.45);   // far, fine
 addSnow(lite ? 30 : 60, 0.16, -6, 3, 1.0, 0.5);      // mid
 addSnow(lite ? 6 : 14, 0.36, 2, 7, 1.4, 0.35);        // near, big soft flakes
 
-/* ---------- WINTER: floating ice-crystal snowflakes (six arms with branches) ---------- */
-const starGeo = (() => {
-  const parts = [];
-  const hub = new THREE.CylinderGeometry(0.2, 0.2, 0.08, 6); hub.rotateX(Math.PI / 2); parts.push(hub);
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    const arm = new THREE.BoxGeometry(0.1, 1.0, 0.07); arm.translate(0, 0.5, 0); arm.rotateZ(a); parts.push(arm);
-    for (const [at, len] of [[0.42, 0.34], [0.7, 0.24]]) {
-      for (const side of [-1, 1]) {
-        const br = new THREE.BoxGeometry(0.07, len, 0.06);
-        br.translate(0, len / 2, 0); br.rotateZ(side * Math.PI / 4); br.translate(0, at, 0); br.rotateZ(a);
-        parts.push(br);
-      }
-    }
-    const tip = new THREE.OctahedronGeometry(0.09); tip.translate(0, 1.0, 0); tip.rotateZ(a);
-    parts.push(tip);
-  }
-  // mixed indexed/non-indexed geometries can't merge: make all non-indexed
-  return mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)));
-})();
-const chrome = new THREE.MeshPhysicalMaterial({ color: 0xeef6ff, metalness: 0.1, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.6 });   // glossy ice
-const pinkChrome = new THREE.MeshPhysicalMaterial({ color: 0xffd6e8, metalness: 0.1, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.5 });
-
-const stars = [];
-const starDefs = [
-  [-4.6, 2.0, -1.5, 0.55, chrome], [4.8, -1.9, -0.8, 0.7, chrome], [3.4, -2.7, -3.5, 0.45, pinkChrome],
-  [-3.8, -2.3, -2.6, 0.5, pinkChrome], [-6.2, -0.2, -5, 0.8, chrome], [6.4, 0.8, -5.5, 0.6, chrome],
-  [0.4, -3.0, -4, 0.35, chrome], [-1.2, 3.1, -6, 0.5, pinkChrome],
-];
-starDefs.forEach(([x, y, z, s, mat], i) => {
-  const m = new THREE.Mesh(starGeo, mat);
-  m.position.set(x, y, z);
-  m.scale.setScalar(s * 0.72);
-  m.userData = { base: new THREE.Vector3(x, y, z), speed: 0.3 + (i % 4) * 0.12, phase: i * 1.7 };
-  scene.add(m);
-  stars.push(m);
-});
-
 // colored lights orbiting so the chrome picks up pink / blue
 const pinkLight = new THREE.PointLight(0x7fd8ff, 60, 30); // icy cyan
 const blueLight = new THREE.PointLight(0xff2f8e, 45, 30); // brand pink accent
 scene.add(pinkLight, blueLight);
-
-/* ---------- wireframe core + ring ---------- */
-const core = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(3.2, 1),
-  new THREE.MeshBasicMaterial({ color: 0x7d8cff, wireframe: true, transparent: true, opacity: 0.14 })
-);
-core.position.z = -3;
-// (wireframe core no longer added: read as cheap)
-
-const ring = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.012, 8, 200), new THREE.MeshBasicMaterial({ color: 0xff2f8e }));
-ring.rotation.x = Math.PI / 2.3;
-ring.position.z = -1.5;
-scene.add(ring);
-const ring2 = new THREE.Mesh(new THREE.TorusGeometry(5.4, 0.008, 8, 200), new THREE.MeshBasicMaterial({ color: 0x1fbf5f }));
-ring2.rotation.set(Math.PI / 1.8, 0.4, 0);
-ring2.position.z = -2;
-// (secondary green ring no longer added)
 
 /* ---------- light streaks ---------- */
 const SCOUNT = lite ? 110 : 320;
@@ -601,11 +519,9 @@ function resize() {
 let logoY = 0.7, logoScale = 1, portrait = false, skyLevel = 1;
 function layoutLogo(w, h) {
   portrait = w / h < 0.9;
-  stars.forEach((s) => { s.visible = false; });                // no floating snowflakes: the logo is the only object
-  wreathPivot.scale.setScalar(portrait ? 2.1 : 1.0);       // wreath must stay readable on a small screen
-  core.visible = ring2.visible = ring.visible = false;      // no rings / wireframe: the logo stands alone
-  floor.visible = false;                                     // black studio: no neon grid
+  wreathPivot.scale.setScalar(portrait ? 1.25 : 1.0);       // wreath must stay readable on a small screen
   logoUniforms.uLift.value = portrait ? 1 : 0;
+  logoUniforms.uStone.value = portrait ? 7.2 : 10.5;          // bigger stones on small screens -> crisp, not noisy
   // phones: cleaner, higher-contrast image (darker sky, less glow / grain / frost / colour fringing)
   fx.uniforms.uClean.value = 1;                                // no scanlines / frost; minimal grain
   bloom.strength = portrait ? 0.2 : 0.22;
@@ -618,7 +534,7 @@ function layoutLogo(w, h) {
   const bottom = (headline ? headline.offsetTop : h * 0.6) - 24;
   const pxPerWorld = h / (2 * baseZ * Math.tan(THREE.MathUtils.degToRad(20)));
   const availH = Math.max(60, bottom - top);
-  logoScale = Math.min(1.9, (w * 1.34) / (LOGO_W * pxPerWorld), (availH * 1.1) / (LOGO_H * pxPerWorld)); // letters bigger; spike tips may run off the edges
+  logoScale = Math.min(1.9, (w * 0.94) / (LOGO_W * pxPerWorld), (availH * 1.0) / (LOGO_H * pxPerWorld)); // whole logo on screen, like desktop // letters bigger; spike tips may run off the edges
   const centerPx = top + (bottom - top) * 0.62; // sit a little low in the band, closer to the headline
   logoY = 0.3 + (h / 2 - centerPx) / pxPerWorld;
 }
@@ -699,21 +615,10 @@ function tick() {
   nebula.rotation.z = Math.sin(t * 0.03) * 0.04;
   nebula.scale.setScalar(1.06 + Math.sin(t * 0.05) * 0.05);
 
-  stars.forEach((s) => {
-    const { base, speed, phase } = s.userData;
-    s.rotation.y = t * speed * (1 + warp * 3) + phase;
-    s.rotation.x = Math.sin(t * 0.4 + phase) * 0.6;
-    s.position.y = base.y + Math.sin(t * speed + phase) * 0.25;
-    s.position.x = base.x - mouse.x * 0.3 * (1 - base.z / 6);
-  });
 
   pinkLight.position.set(Math.cos(t * 0.7) * 7, 2, Math.sin(t * 0.7) * 7);
   blueLight.position.set(Math.cos(t * 0.7 + Math.PI) * 7, -2, Math.sin(t * 0.7 + Math.PI) * 7);
 
-  core.rotation.x = t * 0.08;
-  core.rotation.y = t * 0.12;
-  ring.rotation.z = t * 0.2;
-  ring2.rotation.z = -t * 0.15;
 
   // snow drifts down (and gets pulled toward the camera while warping)
   if (!reduce) {
