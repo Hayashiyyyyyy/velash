@@ -30,3 +30,15 @@
   .tapes.xmas .tape-a span { font-size: 17px !important; padding: 0 16px !important; }
   .tapes.xmas .tape-b span { font-size: 10px !important; letter-spacing: .24em !important; padding: 0 14px !important; }
 }
+
+/* logo band: the brand mark itself, no generic copy */
+.tapes.logo-band .tape-a {
+  background: #000 !important; padding: 22px 0 !important;
+  border-top: 1px solid rgba(236, 235, 242, .14) !important; border-bottom: 1px solid rgba(236, 235, 242, .14) !important;
+}
+.tapes.logo-band .marquee-track { display: inline-flex; align-items: center; }
+.tapes.logo-band .tl { height: 46px; width: auto; margin: 0 44px; opacity: .92; flex: none; }
+@media (max-width: 900px) {
+  .tapes.logo-band .tape-a { padding: 16px 0 !important; }
+  .tapes.logo-band .tl { height: 32px; margin: 0 26px; }
+}
