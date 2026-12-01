@@ -110,3 +110,4 @@ body::after { opacity: .025 !important; }
 .shoot .look-card.span-12 img { aspect-ratio: 16 / 9; object-position: 50% 35%; }
 @media (max-width: 900px) { .shoot .look-card img, .shoot .look-card.span-7 img, .shoot .look-card.span-8 img { aspect-ratio: 4 / 5; } .shoot .look-card.span-12 img { aspect-ratio: 4 / 5; } }
 .look-card.span-12 { grid-column: span 12; }
+.scroll-prog { display: none !important; }

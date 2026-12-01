@@ -179,7 +179,6 @@ const buildLogo = (img) => {
   tex.image = sharp; htex.image = soft;
   tex.needsUpdate = htex.needsUpdate = true;
   logoGroup.visible = true;
-  placeGlints(soft);
 };
 const loadLogo = (src) => { const i = new Image(); i.onload = () => buildLogo(i); i.src = src; };
 loadLogo('assets/img/logo-white.webp');
@@ -249,46 +248,13 @@ for (let i = 0; i < SLICES; i++) {
           vec3 nR = normalize(vec3(-hx * 7.0, -hy * 7.0, 1.0));
           vec3 nRim = normalize(vT * nR.x + vB * nR.y + vN * nR.z);
           vec3 rimCol = env(reflect(-v, nRim)) * vec3(0.95, 0.96, 0.99) + pow(1.0 - max(dot(nRim, v), 0.0), 4.0) * 0.4;
-          float pave = smoothstep(0.86, 0.93, hc);              // 0 on the rim, 1 inside the letter
-          // ---- pave diamonds on a hex grid ----
-          vec2 p = vec2(vUv.x * 966.0, vUv.y * 410.0) / 10.5;   // larger stones: crisp at screen resolution
-          float row = floor(p.y / 0.866);
-          vec2 cell = vec2(p.x - mod(row, 2.0) * 0.5, p.y / 0.866);
-          vec2 id = vec2(floor(cell.x), row);
-          vec2 q = vec2(fract(cell.x) - 0.5, (fract(cell.y) - 0.5) * 0.866);
-          float rr = length(q) / 0.44;                          // 0 centre .. 1 stone edge
-          float hsh = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453);
-          float ang = atan(q.y, q.x);
-          float sec = floor((ang + 3.14159) / 0.7854);          // 8 facets
-          float fa = (sec + 0.5) * 0.7854 - 3.14159;
-          float tilt = rr < 0.42 ? 0.0 : (rr - 0.42) * 1.6;      // flat table, angled crown facets
-          vec3 nD = normalize(vec3(cos(fa) * tilt, sin(fa) * tilt, 1.0) + vec3(0.0, 0.0, hsh * 0.05));
-          vec3 nDia = normalize(vT * nD.x + vB * nD.y + vN * nD.z);
-          vec3 rD = reflect(-v, nDia);
-          float fh = fract(sin(sec * 12.9898 + hsh * 78.233) * 43758.5453);
-          float envL = dot(env(rD + vec3(hsh - 0.5, fract(hsh * 7.3) - 0.5, 0.0) * 0.5), vec3(0.333));
-          float lum = mix(0.1, 1.75, pow(fh, 1.6)) * (0.55 + envL * 0.8);       // hard light / dark facets like real brilliants
-          lum *= 0.78 + 0.32 * sin(uTime * 0.7 + hsh * 19.0 + sec * 1.3);         // light rolls smoothly across facets (no popping)
-          float aa = fwidth(rr) * 1.5;
-          float detail = smoothstep(0.32, 0.12, fwidth(rr));                      // when stones get tiny on screen, calm facets instead of shimmering
-          lum = mix(0.85, lum, detail);
-          vec3 dia = vec3(lum) * vec3(0.96, 0.98, 1.04);
-          dia += vec3(fract(fh * 3.1), fract(fh * 5.7), fract(fh * 7.9)) * 0.12 * lum; // fire
-          float fl = abs(fract((ang + 3.14159) / 0.7854) - 0.5);
-          float edgeLine = smoothstep(0.5 - 0.06 - fwidth(fl), 0.5 - 0.06 + fwidth(fl), fl) * smoothstep(0.42 - aa, 0.42 + aa, rr) * detail;
-          dia *= 1.0 - edgeLine * 0.7;                                            // dark facet lines
-          dia *= 1.0 - smoothstep(0.40, 0.44, rr) * smoothstep(0.48, 0.44, rr) * 0.6; // table outline
-          float tw = pow(max(0.0, sin(uTime * (1.4 + hsh * 2.0) + hsh * 60.0)), 14.0);
-          dia += vec3(1.0) * tw * 2.6 * smoothstep(0.8, 0.0, rr);                // stone flashes
-          vec3 setting = env(reflect(-v, nRim)) * 0.22;           // metal between the stones
-          vec3 paveCol = mix(dia, setting, smoothstep(0.93 - aa, 0.93 + aa, rr));
-          col = mix(rimCol, paveCol, pave);
+          col = rimCol;                                          // solid polished metal face (no pave)
           col = mix(col, vec3(1.0), uLift * 0.12) * (1.0 + uLift * 0.2);
         } else {
           // polished silver sides: bright near the face, darker toward the back
           float d = smoothstep(0.0, 1.0, uLayer);
           vec3 nS = normalize(vec3(sin(vUv.x * 40.0) * 0.4, 0.2, 1.0));
-          col = env(reflect(-normalize(-vView), normalize(vT * nS.x + vB * nS.y + vN * nS.z))) * mix(0.35, 0.9, d);
+          col = env(reflect(-normalize(-vView), normalize(vT * nS.x + vB * nS.y + vN * nS.z))) * mix(0.55, 1.0, d) * vec3(0.93, 0.94, 0.97);   // polished metal sides
           col += vec3(0.85) * smoothstep(0.9, 0.99, uLayer) * 0.5;
         }
         // bright scan line at the reveal edge + one finishing highlight sweep across the face
@@ -389,7 +355,7 @@ const wreath = new THREE.Group();
   const knot = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 10), ribbon); knot.scale.set(1, 0.9, 0.7); bow.add(knot);
   bow.add(tube([V(-0.02, -0.02, 0), V(-0.06, -0.12, 0.02), V(-0.05, -0.22, 0.01)], 0.018));
   bow.add(tube([V(0.02, -0.02, 0), V(0.07, -0.11, 0.02), V(0.09, -0.2, 0)], 0.018));
-  wreath.add(bow);
+  // (ribbon bow removed)
 
   // lie the ring almost flat around the post, tipped toward the viewer so it reads as "dropped over" the bar
   wreath.rotation.x = -Math.PI / 2 + 0.78;
