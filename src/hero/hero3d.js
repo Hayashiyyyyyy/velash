@@ -519,7 +519,7 @@ function resize() {
 let logoY = 0.7, logoScale = 1, portrait = false, skyLevel = 1;
 function layoutLogo(w, h) {
   portrait = w / h < 0.9;
-  wreathPivot.scale.setScalar(portrait ? 1.25 : 1.0);       // wreath must stay readable on a small screen
+  wreathPivot.scale.setScalar(portrait ? 1.6 : 1.0);       // wreath must stay readable on a small screen
   logoUniforms.uLift.value = portrait ? 1 : 0;
   logoUniforms.uStone.value = portrait ? 7.2 : 10.5;          // bigger stones on small screens -> crisp, not noisy
   // phones: cleaner, higher-contrast image (darker sky, less glow / grain / frost / colour fringing)
