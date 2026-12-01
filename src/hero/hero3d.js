@@ -495,13 +495,14 @@ readScroll();
 let warpTarget = 0;
 hero.addEventListener('pointerdown', (e) => {
   if (e.target.closest('a,button')) return;
-  if (e.pointerType === 'touch') { swipe = { x: e.clientX, y: e.clientY, moved: false }; holdT = setTimeout(() => { if (swipe && !swipe.moved) warpTarget = 1; }, 280); }
-  else warpTarget = 1;
+  // touch or mouse: drag sideways to spin; press and hold without moving to warp
+  swipe = { x: e.clientX, y: e.clientY, moved: false };
+  holdT = setTimeout(() => { if (swipe && !swipe.moved) warpTarget = 1; }, 280);
 });
 // phones: horizontal swipe spins the logo (vertical swipes still scroll the page)
 let swipe = null, holdT = 0, spinVel = 0, spin = 0;
 hero.addEventListener('pointermove', (e) => {
-  if (!swipe || e.pointerType !== 'touch') return;
+  if (!swipe) return;
   const dx = e.clientX - swipe.x;
   if (Math.abs(dx) > 6) { swipe.moved = true; warpTarget = 0; }
   spinVel = dx / innerWidth * 2.4; spin += spinVel; swipe.x = e.clientX;
