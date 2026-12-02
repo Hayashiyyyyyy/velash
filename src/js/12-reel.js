@@ -42,8 +42,5 @@
     }
     if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
   }
-  let q = false;
-  addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; update(); }); } }, { passive: true });
-  addEventListener('resize', update);
-  update();
+  Frame.onScroll(update);
 })();

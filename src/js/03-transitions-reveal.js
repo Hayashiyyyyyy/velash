@@ -122,24 +122,22 @@
       p.el.style.translate = p.kind === 'img' ? `0 ${(d * -7).toFixed(2)}%` : `0 ${(d * p.s).toFixed(1)}px`;
     }
   }
-  let q = false;
-  addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; onScroll(); }); } }, { passive: true });
-  addEventListener('resize', onScroll);
-  onScroll();
+  Frame.onScroll(onScroll);
 
   /* ---------- velocity skew on grids (desktop) ---------- */
   const skews = fine && !reduce ? [...document.querySelectorAll('.look-grid, .product-grid')] : [];
   if (skews.length) {
     let lastY = scrollY, v = 0;
-    (function loop() {
+    const wake = Frame.loop(() => {
       const raw = window.lenis ? window.lenis.velocity : scrollY - lastY;
       lastY = scrollY;
       v += (raw - v) * 0.12;
       const s = clamp(v * 0.06, -2.2, 2.2);
       const t = Math.abs(s) > 0.01 ? `skewY(${s.toFixed(3)}deg)` : '';
       skews.forEach((el) => { if (el.style.transform !== t) el.style.transform = t; });
-      requestAnimationFrame(loop);
-    })();
+      return Math.abs(v) > 0.05 || Math.abs(raw) > 0.05;   // sleeps once the page is still
+    });
+    Frame.onScroll(wake);
   }
 
   /* ---------- magnetic buttons + hover decode (desktop) ---------- */

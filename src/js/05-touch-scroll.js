@@ -40,9 +40,7 @@
       img.style.scale = (1 + Math.min(0.16, Math.max(0, d) * 0.22)).toFixed(4);   // eases out of a slight zoom as it rises into view
     }
   }
-  let q = false;
-  addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; frame(); }); } }, { passive: true });
-  frame();
+  Frame.onScroll(frame);
 
   /* ---------- coverflow on the swipeable product rail ---------- */
   const rail = document.getElementById('track-rail');
@@ -69,15 +67,16 @@
       if (ev.gamma == null || ev.beta == null) return;
       if (!base) base = { g: ev.gamma, b: ev.beta };
       pending = ev;
+      wake();
     });
-    (function push() {
+    const wake = Frame.loop(() => {
       if (pending && scrollY < innerHeight) {
         const nx = clamp((pending.gamma - base.g) / 25, -1, 1);
         const ny = clamp((pending.beta - base.b) / 25, -1, 1);
         dispatchEvent(new PointerEvent('pointermove', { clientX: (nx + 1) / 2 * innerWidth, clientY: (ny + 1) / 2 * innerHeight }));
         pending = null;
       }
-      requestAnimationFrame(push);
-    })();
+      return false;   // one dispatch per orientation event
+    });
   }
 })();

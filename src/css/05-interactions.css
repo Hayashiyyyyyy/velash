@@ -76,7 +76,7 @@
 @media (max-width: 900px), (pointer: coarse) {
   .site-header { transition: translate .5s cubic-bezier(.16, 1, .3, 1), padding .3s; }
   .site-header.is-hidden { translate: 0 calc(-100% - 20px); }
-  .look-card, .product-card, .news-item, .look-split .big, .look-side > img, .contact-info dl, .viewer-stage { will-change: rotate, scale; }
+  .look-card, .product-card, .news-item, .look-split .big, .look-side > img, .contact-info dl, .viewer-stage { /* will-change removed: one GPU layer per card wasted phone memory */ }
   .t-card { transition: none; }
   .ripple {
     position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;

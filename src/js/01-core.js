@@ -46,8 +46,7 @@ function renderChrome() {
   document.body.prepend(header);
   header.querySelectorAll("[data-i]").forEach((a) => a.style.setProperty("--i", a.dataset.i));
   const onScroll = () => header.classList.toggle("scrolled", scrollY > 40);
-  addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  Frame.onScroll(onScroll);
 
   const footer = document.createElement('footer');
   footer.className = 'site-footer';
@@ -203,9 +202,7 @@ function initBackdrop() {
 function initParallax() {
   const words = [...document.querySelectorAll('.bg-word')];
   if (!words.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let queued = false;
   const update = () => {
-    queued = false;
     words.forEach((w) => {
       const r = w.parentElement.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return;
@@ -213,8 +210,7 @@ function initParallax() {
       w.style.transform = `translate3d(${p * +w.dataset.speed}px,0,0)`;
     });
   };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
+  Frame.onScroll(update);
 }
 
 /* ---------- news category filter ---------- */

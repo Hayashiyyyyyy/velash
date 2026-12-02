@@ -44,10 +44,8 @@
       });
       if (now) now.textContent = String(best + 1).padStart(2, '0');
     };
-    addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
     rail.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-    addEventListener('resize', update);
-    update();
+    Frame.onScroll(update);
   }
 
   if (!fine || reduce) return;
@@ -55,26 +53,27 @@
   /* ---------- header tucks away on scroll down, returns on scroll up ---------- */
   const header = document.querySelector('.site-header');
   let lastY = scrollY, acc = 0;
-  addEventListener('scroll', () => {
+  Frame.onScroll(() => {
     const y = scrollY, dy = y - lastY; lastY = y;
     acc = (Math.sign(dy) === Math.sign(acc) ? acc : 0) + dy;
     if (y < 120 || acc < -30) header.classList.remove('is-hidden');
     else if (acc > 60) header.classList.add('is-hidden');
-  }, { passive: true });
+  });
 
   /* ---------- ambient light that follows the cursor across the background ---------- */
   const glow = document.createElement('div');
   glow.className = 'ambient'; glow.setAttribute('aria-hidden', 'true');
   document.body.prepend(glow);
   let tx = innerWidth / 2, ty = innerHeight / 3, x = tx, y = ty;
-  addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; });
+  addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; wake(); });
 
   /* ---------- page hero: title and floor shift with the mouse ---------- */
   const ph = document.querySelector('.page-hero');
   let hx = 0, hy = 0, mx = 0, my = 0;
   if (ph) addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
 
-  (function loop() {
+  // follows the pointer, then sleeps once it has caught up (no idle 60fps work)
+  const wake = Frame.loop(() => {
     x = lerp(x, tx, 0.08); y = lerp(y, ty, 0.08);
     glow.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     if (ph && scrollY < ph.offsetHeight) {
@@ -83,6 +82,7 @@
       ph.style.setProperty('--hy', `${(hy * -18).toFixed(2)}px`);
       ph.style.setProperty('--fx', `${(hx * 60).toFixed(2)}px`);
     }
-    requestAnimationFrame(loop);
-  })();
+    return Math.abs(tx - x) + Math.abs(ty - y) > 0.5 || Math.abs(mx - hx) + Math.abs(my - hy) > 0.002;
+  });
+  wake();
 })();

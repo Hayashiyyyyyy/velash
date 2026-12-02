@@ -8,7 +8,17 @@
   /* ---------- smooth inertial scroll (desktop only; touch keeps native scrolling) ---------- */
   if (!reduce && desktop.matches && window.Lenis) {
     const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1 });
-    (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
+    // drive Lenis only while the page is moving; it sleeps when scrolling settles (no idle 60fps loop)
+    let settle = 0;
+    const wake = Frame.loop(() => {
+      lenis.raf(performance.now());
+      settle = lenis.isScrolling ? 0 : settle + 1;
+      return settle < 10;
+    });
+    ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown', 'scroll'].forEach((ev) => addEventListener(ev, wake, { passive: true }));
+    const scrollTo = lenis.scrollTo.bind(lenis);
+    lenis.scrollTo = (...args) => { wake(); return scrollTo(...args); };
+    wake();
     window.lenis = lenis;
   }
 
@@ -69,10 +79,6 @@
   }
 
   /* ---------- run all scenes on scroll / resize ---------- */
-  let queued = false;
-  function run() { queued = false; scenes.forEach((s) => s()); }
-  const request = () => { if (!queued) { queued = true; requestAnimationFrame(run); } };
-  addEventListener('scroll', request, { passive: true });
-  addEventListener('resize', request);
-  run();
+  function run() { scenes.forEach((s) => s()); }
+  Frame.onScroll(run);
 })();
