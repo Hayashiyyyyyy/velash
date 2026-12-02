@@ -19,14 +19,18 @@
       h.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
       v.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
       box.style.transform = read.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      const r = hero.getBoundingClientRect();
-      read.textContent = `X ${(x / r.width * 2 - 1).toFixed(3)}  Y ${(-(y / r.height * 2 - 1)).toFixed(3)}`;
-      if (on || Math.abs(tx - x) > .5) raf = requestAnimationFrame(loop);
+      // hero size comes from the last pointer event (no layout read inside the loop)
+      read.textContent = `X ${(x / hw * 2 - 1).toFixed(3)}  Y ${(-(y / hh * 2 - 1)).toFixed(3)}`;
+      // stop as soon as the crosshair has caught up with the pointer (it restarts on the next move)
+      if (Math.abs(tx - x) > .3 || Math.abs(ty - y) > .3) raf = requestAnimationFrame(loop); else running = false;
     };
+    let hw = 1, hh = 1, running = false;
     hero.addEventListener('pointermove', (e) => {
       const r = hero.getBoundingClientRect();
+      hw = r.width || 1; hh = r.height || 1;
       tx = e.clientX - r.left; ty = e.clientY - r.top;
-      if (!on) { on = true; x = tx; y = ty; ch.classList.add('on'); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+      if (on && !running) { running = true; raf = requestAnimationFrame(loop); }
+      if (!on) { on = true; x = tx; y = ty; ch.classList.add('on'); cancelAnimationFrame(raf); running = true; raf = requestAnimationFrame(loop); }
     });
     hero.addEventListener('pointerleave', () => { on = false; ch.classList.remove('on'); });
     hero.addEventListener('pointerdown', () => ch.classList.add('lock'));

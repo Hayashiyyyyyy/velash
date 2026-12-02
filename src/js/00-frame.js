@@ -12,20 +12,23 @@ const setClass = (el, name, on) => { if (el.classList.contains(name) !== on) el.
 const Frame = (() => {
   const subs = new Set();
   let queued = false;
-  const run = () => { queued = false; subs.forEach((fn) => fn()); };
+  let ranAt = NaN;
+  const run = () => { if (!queued) return; queued = false; ranAt = api.y; subs.forEach((fn) => fn()); };
   const request = () => { if (!queued) { queued = true; requestAnimationFrame(run); } };
   const api = {
     // scroll position captured in the scroll event (styles are clean there), so frame callbacks
     // can read it without forcing a style recalc
     y: scrollY,
     onScroll(fn) { subs.add(fn); fn(); },
+    // smooth scroll moved the page in this frame: update every scroll effect now (not one frame later)
+    flush() { api.y = scrollY; queued = true; run(); },
     loop(step) {
       let on = false;
       const tick = () => { if (step()) requestAnimationFrame(tick); else on = false; };
       return () => { if (!on) { on = true; requestAnimationFrame(tick); } };
     },
   };
-  addEventListener('scroll', () => { api.y = scrollY; request(); }, { passive: true });
+  addEventListener('scroll', () => { api.y = scrollY; if (api.y !== ranAt) request(); }, { passive: true });
   addEventListener('resize', request);
   return api;
 })();

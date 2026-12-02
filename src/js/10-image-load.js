@@ -9,5 +9,11 @@
   const scan = () => document.querySelectorAll('.product-media .tilt img, .t-media img:first-child').forEach(mark);
   scan();
   // product grids / rails are rendered from JS: watch for new images
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  // rescan only when elements are added (text updates such as the HUD clock used to trigger a full-page search every frame)
+  let queued = false;
+  new MutationObserver((ms) => {
+    if (queued || !ms.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1))) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; scan(); });
+  }).observe(document.body, { childList: true, subtree: true });
 })();

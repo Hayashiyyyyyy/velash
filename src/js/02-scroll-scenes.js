@@ -12,6 +12,7 @@
     let settle = 0;
     const wake = Frame.loop(() => {
       lenis.raf(performance.now());
+      Frame.flush();
       settle = lenis.isScrolling ? 0 : settle + 1;
       return settle < 10;
     });
