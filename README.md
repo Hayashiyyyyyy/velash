@@ -45,6 +45,6 @@ The build drops CSS rules whose classes/ids appear in no page or script, so dead
 
 ## Shop
 
-Product pages, cart and checkout are generated from .
-All purchase actions go through  (), so Shopify can be plugged in later
-without touching the pages. See .
+Product pages, cart and checkout are generated from `src/data/products.json`.
+All purchase actions go through `src/js/00-commerce.js` (`Commerce`), so Shopify can be plugged in later
+without touching the pages. See `SHOPIFY.md`.
