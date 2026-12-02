@@ -1,0 +1,46 @@
+/* =========================================================
+   DESKTOP: sharper layout (CSS only, nothing new to run)
+   - section heads: big title, one hairline row with the link at its right end (same as phones)
+   - shop grid: no repeated white buttons; the card is the link, the name underlines on hover
+   - product stories: bigger photo, bigger copy, less dead space
+   - news / footer: readable sizes on a wide screen
+   ========================================================= */
+@media (min-width: 901px) {
+  /* ---------- section heads ---------- */
+  .track-head, .section-head {
+    display: flex !important; align-items: flex-end; justify-content: space-between; gap: 24px;
+    padding-bottom: 18px !important; margin-bottom: 36px !important;
+    border-bottom: 1px solid rgba(236, 235, 242, .16) !important;
+  }
+  .track-head .section-link, .section-head .section-link {
+    margin-left: auto; border: 0 !important; padding: 0 0 6px !important;
+    font-family: var(--mono); font-size: 12px !important; letter-spacing: .18em; text-transform: uppercase;
+  }
+  .track-head .shelf-nav { margin-left: 18px; padding-bottom: 2px; }
+  .t-buy { display: none !important; }   /* New Drop: the whole card is the link */
+  .t-name { font-size: 17px; }
+
+  /* ---------- shop grid ---------- */
+  .product-grid .product-info .add-btn { display: none !important; }
+  .product-grid .product-name { font-size: 16px !important; transition: color .3s; }
+  .product-grid .product-row { font-size: 14px !important; }
+  .product-card:hover .product-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .product-grid { gap: 48px 24px !important; }
+  .product-media img.photo { padding: 0; object-fit: cover; }
+
+  /* ---------- product stories ---------- */
+  .story-body { grid-template-columns: 1.45fr 1fr; max-width: 1560px; gap: clamp(40px, 6vw, 120px); padding: 0 48px; }
+  .story-media { top: 8vh; height: 84vh; }
+  .story-frame { border-radius: 0; }
+  .story-step { min-height: 84vh; }
+  .story-step h3 { font-size: clamp(44px, 4.8vw, 84px); line-height: 1.06; }
+  .story-step h3 + p { font-size: clamp(17px, 1.35vw, 22px); }
+  .story-k { font-size: 13px; }
+
+  /* ---------- news + footer ---------- */
+  .news-item { padding: 26px 0 !important; }
+  .news-title { font-size: 19px !important; }
+  .news-date, .news-cat { font-size: 12px !important; }
+  .footer-nav { font-size: 14px; gap: 72px; }
+  .footer-nav ul { gap: 12px; }
+}
