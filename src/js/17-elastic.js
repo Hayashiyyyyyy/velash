@@ -6,14 +6,14 @@
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const phone = matchMedia('(max-width: 900px)').matches;
-  const amp = phone ? 1 : 0.55;   // desktop scrolls in smaller, smoother steps (Lenis): calmer amplitude
+  const amp = phone ? 0.6 : 0.55;   // desktop scrolls in smaller, smoother steps (Lenis): calmer amplitude
 
   const blocks = [...document.querySelectorAll(
     phone
-      ? '.fx-track, .track-rail, .look-grid, .product-grid, .news-list, .look-split, .viewer-stage, .pdp-gallery, .film-sticky'
+      ? '.product-grid, .news-list'   // phones: only plain blocks (moving swipe rails / photo grids broke layout and touch)
       : '.look-grid, .product-grid, .news-list, .look-split',
   )];
-  const cards = [...document.querySelectorAll('.look-grid > .look-card, .look-grid > .look-text')];
+  const cards = phone ? [] : [...document.querySelectorAll('.look-grid > .look-card, .look-grid > .look-text')];
   const titles = [...document.querySelectorAll('.section-title, .look-text h3, .pdp-title')];
   const charsOf = (t) => t._chars || [];
 
