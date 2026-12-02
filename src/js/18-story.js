@@ -1,44 +1,51 @@
-/* VE:LASH product story (Apple-style feature scroll)
-   - the photo stays pinned; each block of copy that reaches the middle of the screen becomes active
-   - the active photo cross-fades in with a slight settle (scale 1.06 -> 1); the others fade out
-   - the head (title / sub / links) eases up in proportion to scroll, not on a timer */
+/* VE:LASH product stories (Apple-style feature scroll), any number of .story sections
+   - the photo stays pinned; the block of copy that reaches the reading line becomes active
+   - photos simply cross-fade (no zoom, no sliding): calm and steady
+   - one shared scroll handler; sections far off screen are skipped */
 (() => {
-  const root = document.getElementById('story');
-  if (!root) return;
-  const imgs = [...root.querySelectorAll('.story-frame img')];
-  const steps = [...root.querySelectorAll('.story-step')];
-  const dots = [...root.querySelectorAll('.story-swatches i')];
-  const head = root.querySelector('.story-head');
-  const media = root.querySelector('.story-media');
-  const phone = matchMedia('(max-width: 900px)');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  imgs.forEach((im) => { if (im.dataset.pos) im.style.objectPosition = im.dataset.pos; });
+  const roots = [...document.querySelectorAll('.story')];
+  if (!roots.length) return;
 
-  let active = -1;
-  const set = (i) => {
-    if (i === active) return;
-    active = i;
-    imgs.forEach((im, k) => im.classList.toggle('on', k === i));
-    steps.forEach((s, k) => s.classList.toggle('on', k === i));
-    dots.forEach((d, k) => d.classList.toggle('on', k === i - 1));
-    // warm up the next photo so the cross-fade never shows an empty frame
-    const nx = imgs[i + 1]; if (nx && nx.loading === 'lazy') nx.loading = 'eager';
+  const stories = roots.map((root) => {
+    const imgs = [...root.querySelectorAll('.story-frame img')];
+    imgs.forEach((im) => { if (im.dataset.pos) im.style.objectPosition = im.dataset.pos; });
+    const steps = [...root.querySelectorAll('.story-step')];
+    // phones: captions live inside the pinned area (under the photo) and cross-fade; the step blocks only set the pace
+    const caps = document.createElement('div');
+    caps.className = 'story-caps';
+    steps.forEach((st) => { const c = document.createElement('div'); c.className = 'story-cap'; c.innerHTML = st.innerHTML; caps.append(c); });
+    const media = root.querySelector('.story-media');
+    media.append(caps);
+    return {
+      root, imgs,
+      steps, caps: [...caps.children],
+      dots: [...root.querySelectorAll('.story-swatches i')],
+      media,
+      active: -1,
+    };
+  });
+
+  const set = (s, i, pinned) => {
+    if (pinned) { const nx = s.imgs[i + 1]; if (nx && nx.loading === 'lazy') nx.loading = 'eager'; }
+    if (i === s.active) return;
+    s.active = i;
+    s.imgs.forEach((im, k) => im.classList.toggle('on', k === i));
+    s.steps.forEach((el, k) => el.classList.toggle('on', k === i));
+    s.caps.forEach((el, k) => el.classList.toggle('on', k === i));
+    s.dots.forEach((d, k) => d.classList.toggle('on', k === i - 1));
   };
 
   const run = () => {
     const H = innerHeight;
-    // phones: the pinned photo covers the top of the screen, so a block counts once it shows up just below the photo
-    const line = phone.matches && media ? Math.min(H * 0.92, media.getBoundingClientRect().bottom + 60) : H * 0.6;
-    const r = root.getBoundingClientRect();
-    if (r.bottom < -H || r.top > H * 2) return;
-    let best = 0;
-    steps.forEach((s, k) => { if (s.getBoundingClientRect().top < line) best = k; });
-    set(best);
-    if (!reduce && head) {
-      const hr = head.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (H - hr.top) / (H * 0.55)));
-      const e = 1 - Math.pow(1 - p, 3);
-      head.style.setProperty('--hp', e.toFixed(3));
+    for (const s of stories) {
+      const r = s.root.getBoundingClientRect();
+      if (r.bottom < -H || r.top > H * 1.8) continue;
+      if (s.imgs[0].loading === 'lazy') s.imgs[0].loading = 'eager';   // first photo: just before the section arrives
+      const line = H * 0.6;
+      let best = 0;
+      // the copy sits in the middle of each block, so judge by the block's centre (photo and text switch together)
+      s.steps.forEach((el, k) => { const b = el.getBoundingClientRect(); if (b.top + Math.min(b.height / 2, H * 0.3) < line) best = k; });
+      set(s, best, r.top < H * 0.2);   // pinned: prefetch the next photo so the cross-fade never shows an empty frame
     }
   };
   Frame.onScroll(run);

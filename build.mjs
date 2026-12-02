@@ -33,7 +33,7 @@ ${CSP}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${base ? `<base href="${base}">\n` : ''}<title>${h(title)}</title>
 <meta name="description" content="${h(desc)}">
-${canonical ? `<link rel="canonical" href="${canonical}">\n` : ''}<link rel="icon" type="image/webp" href="assets/img/logo-white.webp">
+${canonical ? `<link rel="canonical" href="${canonical}">\n` : ''}<link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preload" href="assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 ${head}</head>
@@ -73,7 +73,7 @@ for (const p of CATALOG.products) {
   const body = `  <section class="pdp" data-handle="${h(p.handle)}">
     <div class="pdp-media">
       <div class="pdp-gallery" id="pdp-gallery">
-        <figure class="pdp-shot${CATALOG.cutoutImages.includes(c.images[0]) ? '' : ' is-photo'}"><img decoding="async" src="${first.src}" srcset="${first.srcset}" sizes="(max-width: 900px) 100vw, 56vw" alt="${h(p.title)} ${h(c.name)}"></figure>
+        <figure class="pdp-shot${CATALOG.cutoutImages.includes(c.images[0]) ? '' : ' is-photo'}"><img decoding="async" src="${first.src}" srcset="${first.srcset}" sizes="(max-width: 900px) 85vw, 56vw" alt="${h(p.title)} ${h(c.name)}"></figure>
       </div>
       <p class="pdp-count" id="pdp-count" aria-hidden="true">1 / ${c.images.length}</p>
     </div>
