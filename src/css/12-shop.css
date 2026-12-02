@@ -88,3 +88,26 @@
   .cart-sum { position: static; }
 }
 .pdp-note { font-size: 12px; color: var(--muted); }
+
+/* ---------- phones: sticky buy bar + cleaner product grid ---------- */
+.buybar { display: none; }
+@media (max-width: 900px) {
+  .buybar {
+    display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(6, 6, 9, .92);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid rgba(236, 235, 242, .14);
+    transform: translateY(110%); transition: transform .45s cubic-bezier(.16, 1, .3, 1);
+  }
+  .buybar.show { transform: none; }
+  .bb-info { flex: 1; min-width: 0; display: grid; }
+  .bb-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bb-price { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .buybar .bb-cta { flex: none; padding: 13px 18px !important; font-size: 12px !important; }
+  .pdp-buy .pdp-add { min-height: 52px; display: grid; place-items: center; }
+  .pdp-desc { font-size: 15px; }
+  .pdp-price { font-size: 22px; }
+  /* shop grid: the whole card is the link; drop the repeated buttons and colour/size noise */
+  .product-grid .product-info .add-btn { display: none !important; }
+  .product-grid .product-name { font-size: 14px !important; }
+  .product-grid .product-row { font-size: 13px !important; }
+}

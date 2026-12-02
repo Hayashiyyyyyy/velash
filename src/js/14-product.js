@@ -66,3 +66,22 @@
   }
   setColor(color);
 })();
+
+/* phones: a buy bar pinned to the bottom while the main buy button is off screen */
+(() => {
+  const root = document.querySelector('[data-handle]');
+  const main = document.querySelector('.pdp-add');   // BASE mode: link without id; site mode: #pdp-add button
+  if (!root || !main || main.tagName !== 'A' && main.tagName !== 'BUTTON' || main.classList.contains('is-disabled')) return;
+  const p = CATALOG.products.find((x) => x.handle === root.dataset.handle);
+  if (!p) return;
+  const bar = document.createElement('div');
+  bar.className = 'buybar'; bar.setAttribute('aria-hidden', 'true');
+  bar.innerHTML = `<div class="bb-info"><span class="bb-name">${esc(p.title)}</span><span class="bb-price">${money(p.price)}</span></div>`;
+  const cta = main.cloneNode(true);
+  cta.removeAttribute('id'); cta.classList.remove('pdp-add'); cta.classList.add('bb-cta'); cta.tabIndex = -1;
+  if (cta.tagName === 'BUTTON') cta.addEventListener('click', () => main.click());   // site-checkout mode: same action as the main button
+  bar.append(cta);
+  document.body.append(bar);
+  // shown whenever the main buy button is off screen (also on first load, when it sits below the photo)
+  new IntersectionObserver(([e]) => bar.classList.toggle('show', !e.isIntersecting)).observe(main);
+})();
