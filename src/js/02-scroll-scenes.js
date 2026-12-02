@@ -38,7 +38,7 @@
     rail.innerHTML = PRODUCTS.map((p, i) => `
       <article class="t-card">
         <a class="t-media${p.photo ? ' is-photo' : ''}" href="${p.url}">
-          <img ${i > 1 && !desktop.matches ? 'loading="lazy" ' : ''}decoding="async" src="${IMG}${p.img}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 78vw, 34vw" alt="${p.name} ${p.color}">
+          <img ${i > 1 ? 'loading="lazy" ' : ''}decoding="async" src="${IMG}${p.img}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 72vw, 26vw" alt="${p.name} ${p.color}">
           ${p.hover ? `<img class="t-hover" decoding="async" loading="lazy" src="${IMG}${p.hover}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 78vw, 34vw" alt="">` : ''}
           ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
         </a>
@@ -50,30 +50,22 @@
         </div>
       </article>`).join('');
 
-    let overflow = 0;
-    const measure = () => {
-      if (!desktop.matches || reduce) { track.style.height = ''; overflow = 0; rail.style.transform = ''; return; }
-      overflow = Math.max(0, rail.scrollWidth - innerWidth + 64);
-      track.style.height = `${innerHeight + overflow}px`;
-    };
-    addEventListener('resize', measure);
-    addEventListener('load', measure);
-    measure();
-    const cards = [...rail.children];
+    // shelf: native horizontal scroll with snap (swipe / trackpad) + arrow buttons, like a store "latest" shelf
+    const head = track.querySelector('.track-head');
+    if (head) {
+      const nav = document.createElement('div');
+      nav.className = 'shelf-nav';
+      nav.innerHTML = '<button type="button" data-dir="-1" aria-label="前へ"></button><button type="button" data-dir="1" aria-label="次へ"></button>';
+      head.append(nav);
+      const [prev, next] = nav.children;
+      const step = () => (rail.children[0] ? rail.children[0].getBoundingClientRect().width + 24 : 300) * (desktop.matches ? 2 : 1);
+      nav.addEventListener('click', (e) => { const btn = e.target.closest('button'); if (btn) rail.scrollBy({ left: step() * Number(btn.dataset.dir), behavior: reduce ? 'auto' : 'smooth' }); });
+      const ends = () => { prev.disabled = rail.scrollLeft < 8; next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8; };
+      rail.addEventListener('scroll', () => requestAnimationFrame(ends), { passive: true });
+      addEventListener('resize', ends); ends();
+    }
     scenes.push(() => {
-      if (!overflow) {
-        if (bar) bar.style.transform = `scaleX(${clamp(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth))})`;
-        return;
-      }
-      const p = pinProgress(track);
-      rail.style.transform = `translate3d(${-p * overflow}px,0,0)`;
-      if (bar) bar.style.transform = `scaleX(${p})`;
-      // cards lean in slightly as they pass the centre of the screen
-      cards.forEach((c) => {
-        const r = c.getBoundingClientRect();
-        const d = clamp(Math.abs(r.left + r.width / 2 - innerWidth / 2) / innerWidth, 0, 1);
-        c.style.setProperty('--k', (1 - d).toFixed(3));
-      });
+      if (bar) bar.style.transform = `scaleX(${clamp(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth))})`;
     });
     rail.addEventListener('scroll', () => requestAnimationFrame(run), { passive: true });
   }
