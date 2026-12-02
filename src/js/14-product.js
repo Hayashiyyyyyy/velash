@@ -19,7 +19,7 @@
     const c = p.colors.find((x) => x.name === color);
     gallery.innerHTML = c.images.map((id, i) => {
       const s = imgSet(id);
-      return `<figure class="pdp-shot${id.startsWith('shoot/') ? ' is-photo' : ''}"><img ${i ? 'loading="lazy" ' : ''}decoding="async" src="${s.src}" srcset="${s.small} ${s.sw}w, ${s.src} ${s.w}w" sizes="(max-width: 900px) 100vw, 56vw" alt="${esc(p.title)} ${esc(color)} ${i + 1}"></figure>`;
+      return `<figure class="pdp-shot${CATALOG.cutoutImages.includes(id) ? '' : ' is-photo'}"><img ${i ? 'loading="lazy" ' : ''}decoding="async" src="${s.src}" srcset="${s.srcset}" sizes="(max-width: 900px) 100vw, 56vw" alt="${esc(p.title)} ${esc(color)} ${i + 1}"></figure>`;
     }).join('');
     gallery.scrollLeft = 0;
     if (count) count.textContent = `1 / ${c.images.length}`;
@@ -50,7 +50,7 @@
     $('pdp-qty').textContent = qty;
   }));
 
-  if (addBtn && isBuyable(p)) {
+  if (addBtn && isBuyable(p) && CATALOG.checkout !== 'base') {   // BASE mode: the button is a plain link to the store
     addBtn.addEventListener('click', async () => {
       if (!size) { msg.textContent = 'サイズを選択してください'; msg.className = 'pdp-msg is-error'; return; }
       addBtn.disabled = true;

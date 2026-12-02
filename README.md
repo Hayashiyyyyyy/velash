@@ -29,6 +29,9 @@ npm run build    # src/ -> docs/assets/
 ```
 
 Commit `src/` and the regenerated `docs/assets/` together.
+
+Photos: `node scripts/images.mjs` re-encodes every photo from the full-resolution originals
+(kept outside the repo) into WebP at 640/1000/1600 px (products) and 800/1200/2000 px (lookbook shoot).
 The build drops CSS rules whose classes/ids appear in no page or script, so dead styles never ship.
 
 ## Security notes

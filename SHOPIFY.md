@@ -3,12 +3,17 @@
 サイトの購入導線は、すべて `src/js/00-commerce.js` の `Commerce` を経由しています。
 ページ側（商品ページ・カート・チェックアウト）のコードは変えずに、裏側だけを Shopify に差し替えられます。
 
-## 今の動き（provider: 'local'）
+## 購入方法の切り替え（`src/data/products.json` の `checkout`）
+- `"base"`（現在）：商品ページの購入ボタン・ヘッダーの STORE は BASE（`base.url` / `baseStore`）へ移動。カート・チェックアウトページは生成しない
+- `"site"`：サイト内のカート → チェックアウト（下記 provider で動作）
+
+## site モード時の動き（provider: 'local'）
 - 商品情報：`src/data/products.json`（ビルド時にサイトへ埋め込み）
 - カート：ブラウザ内（localStorage）に保存
 - チェックアウト：`checkout.html`（注文内容の確認のみ。決済・個人情報の入力はなし）
 
 ## Shopify に切り替える手順
+0. `src/data/products.json` の `checkout` を `"site"` にする
 1. Shopify で商品を登録（色 × サイズのバリエーション）
 2. Shopify 管理画面 → アプリ → Headless（または Storefront API）で **公開用 Storefront アクセストークン**を発行
 3. `src/data/products.json` の各商品 `shopify.variants` に、バリエーションIDを記入

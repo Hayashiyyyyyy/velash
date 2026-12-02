@@ -18,7 +18,9 @@ const money = (n) => (n == null ? 'COMING SOON' : '¥' + Number(n).toLocaleStrin
 const fmtPrice = money;
 const imgSet = (id) => {
   const shoot = id.startsWith('shoot/');
-  return { src: `${IMG}${id}.webp`, small: `${IMG}${id}${shoot ? '-800' : '-640'}.webp`, w: shoot ? 1600 : 1200, sw: shoot ? 800 : 640 };
+  const src = `${IMG}${id}.webp`, small = `${IMG}${id}${shoot ? '-800' : '-640'}.webp`;
+  const srcset = shoot ? `${small} 800w, ${IMG}${id}-1200.webp 1200w, ${src} 2000w` : `${small} 640w, ${IMG}${id}-1000.webp 1000w, ${src} 1600w`;
+  return { src, small, srcset, w: shoot ? 2000 : 1600, sw: shoot ? 800 : 640 };
 };
 const productUrl = (p, color) => `products/${p.handle}.html${color && p.colors.length > 1 ? '?color=' + encodeURIComponent(color.toLowerCase()) : ''}`;
 const variantId = (p, color, size) => `${p.handle}:${color}:${size}`;

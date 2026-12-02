@@ -38,8 +38,8 @@
     rail.innerHTML = PRODUCTS.map((p, i) => `
       <article class="t-card">
         <a class="t-media${p.photo ? ' is-photo' : ''}" href="${p.url}">
-          <img decoding="async" src="${IMG}${p.img}" srcset="${IMG}${p.img.replace('.webp', '-640.webp')} 640w, ${IMG}${p.img} ${p.w}w" sizes="(max-width: 900px) 78vw, 34vw" alt="${p.name} ${p.color}">
-          ${p.hover ? `<img class="t-hover" decoding="async" src="${IMG}${p.hover}" alt="">` : ''}
+          <img ${i > 1 && !desktop.matches ? 'loading="lazy" ' : ''}decoding="async" src="${IMG}${p.img}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 78vw, 34vw" alt="${p.name} ${p.color}">
+          ${p.hover ? `<img class="t-hover" decoding="async" loading="lazy" src="${IMG}${p.hover}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 78vw, 34vw" alt="">` : ''}
           ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
         </a>
         <div class="t-info">

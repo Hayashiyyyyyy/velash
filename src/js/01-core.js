@@ -1,6 +1,10 @@
 /* VE:LASH shared UI: header / footer / menu, product grid, shop viewer */
 
 const IG_URL = 'https://www.instagram.com/ve_lash_official/';
+const VIA_BASE = CATALOG.checkout === 'base';
+const STORE_LINK = VIA_BASE
+  ? { href: CATALOG.baseStore, ext: ' target="_blank" rel="noopener noreferrer"', label: 'Online Store ↗' }
+  : { href: 'cart.html', ext: '', label: 'Cart' };
 
 // card list for grids / rails, derived from the catalogue (one card per colour for multi-colour items)
 const PRODUCTS = CATALOG.products.flatMap((p) => (p.card.perColor ? p.colors : [p.colors[0]]).map((c) => {
@@ -35,12 +39,12 @@ function renderChrome() {
       <p class="nav-head" aria-hidden="true"><span>// NAVIGATION</span><span>VE:LASH</span></p>
       ${nav.map(([href, label, key], i) => `<a href="${href}" data-i="${i}"${key === page ? ' aria-current="page"' : ''}><span class="nl" data-text="${label}">${label}</span></a>`).join('')}
       <div class="nav-foot">
-        <div class="nav-social"><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="cart.html">Cart</a></div>
+        <div class="nav-social"><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="${STORE_LINK.href}"${STORE_LINK.ext}>${STORE_LINK.label}</a></div>
         <div class="nav-tape" aria-hidden="true"><div class="marquee-track"><span>MERRY CHRISTMAS ✶ BREAK THE ORDINARY ✶ VE:LASH ✶&nbsp;</span><span>MERRY CHRISTMAS ✶ BREAK THE ORDINARY ✶ VE:LASH ✶&nbsp;</span></div></div>
       </div>
     </nav>
     <div class="hdr-actions">
-      <a class="cart-btn" href="cart.html" aria-label="カート">CART (<span data-cart-count>0</span>)</a>
+      ${VIA_BASE ? `<a class="cart-btn" href="${CATALOG.baseStore}" target="_blank" rel="noopener noreferrer">STORE ↗</a>` : '<a class="cart-btn" href="cart.html" aria-label="カート">CART (<span data-cart-count>0</span>)</a>'}
       <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">MENU</button>
     </div>`;
   document.body.prepend(header);
@@ -61,7 +65,7 @@ function renderChrome() {
       </div>
       <div class="footer-nav">
         <ul><li>SITE</li><li><a href="index.html">Home</a></li><li><a href="collection.html">Collection</a></li><li><a href="shop.html">Shop</a></li><li><a href="news.html">News</a></li><li><a href="contact.html">Contact</a></li></ul>
-        <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li><li><a href="cart.html">Cart</a></li></ul>
+        <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li><li><a href="${STORE_LINK.href}"${STORE_LINK.ext}>${STORE_LINK.label}</a></li></ul>
       </div>
     </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span>BREAK THE ORDINARY</span></div>`;
   document.body.append(footer);
@@ -97,8 +101,8 @@ function renderProductGrid() {
     <article class="product-card reveal">
       <a class="product-media" href="${p.url}" aria-label="${p.name} ${p.color}">
         ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
-        <div class="tilt"><img loading="lazy" decoding="async" src="${IMG}${p.img}" srcset="${IMG}${p.img.replace('.webp', '-640.webp')} 640w, ${IMG}${p.img} ${p.w}w" sizes="(max-width: 900px) 50vw, 33vw" alt="${p.name} ${p.color}" ${p.photo ? 'class="photo"' : ''}></div>
-        ${p.hover ? `<img class="hover-look" loading="lazy" decoding="async" src="${IMG}${p.hover}" alt="${p.name} 着用イメージ">` : ''}
+        <div class="tilt"><img loading="lazy" decoding="async" src="${IMG}${p.img}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${p.name} ${p.color}" ${p.photo ? 'class="photo"' : ''}></div>
+        ${p.hover ? `<img class="hover-look" loading="lazy" decoding="async" src="${IMG}${p.hover}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${p.name} 着用イメージ">` : ''}
         <div class="shine"></div>
       </a>
       <div class="product-info">

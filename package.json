@@ -7,8 +7,9 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
+    "lenis": "1.1.13",
     "postcss": "^8.4.49",
-    "three": "0.170.0",
-    "lenis": "1.1.13"
+    "sharp": "^0.33.5",
+    "three": "0.170.0"
   }
 }

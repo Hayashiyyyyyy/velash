@@ -1,0 +1,42 @@
+// Re-encode site photos from the full-resolution originals (not stored in the repo).
+//   node scripts/images.mjs
+// sharp: Lanczos downscale + mild sharpening + high-quality WebP (better detail than browser canvas encoding).
+import sharp from 'sharp';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+
+const DL = 'C:/Users/taka1/Downloads';
+const SHOOT = `${DL}/gigafile-1207-a0405546b8927f08a37ce75bded317af`;
+const BASE = 'C:/Users/taka1/AppData/Local/Temp/claude/996f94365e1c94fb/018e2ea2-8231-4dc3-9c31-3018966db883/scratchpad/base/img';
+const OUT = 'docs/assets/img';
+
+const jobs = [];
+// lookbook shoot (5387x8080 originals): 2000 / 1200 / 800px (phones get 1200, not the desktop size)
+for (const f of readdirSync(`${OUT}/shoot`).filter((f) => /^dsc\d+\.webp$/.test(f))) {
+  const n = f.replace('.webp', '');
+  jobs.push({ src: `${SHOOT}/${n.toUpperCase()}.jpg`, out: [[`${OUT}/shoot/${n}.webp`, 2000, 78], [`${OUT}/shoot/${n}-1200.webp`, 1200, 78], [`${OUT}/shoot/${n}-800.webp`, 800, 78]] });
+}
+// product / early look photos: up to 1600px (or native) + 640px
+const legacy = {
+  '142651814_1': 'hoodie-flat-front', '142651814_3': 'hoodie-detail', '142651814_5': 'hoodie-look-night', '142651814_6': 'hoodie-look-street',
+  '156145271_1': 'heart-tee', '156145271_2': 'heart-tee-look1', '156145271_3': 'heart-tee-look2',
+  '156146666_1': 'classic-tee', '156146666_2': 'classic-tee-look-duo', '156146666_3': 'classic-tee-look', '156146666_4': 'classic-tee-look-night',
+};
+for (const [k, n] of Object.entries(legacy)) jobs.push({ src: `${BASE}/${k}.jpg`, out: [[`${OUT}/${n}.webp`, 1600, 80], [`${OUT}/${n}-1000.webp`, 1000, 79], [`${OUT}/${n}-640.webp`, 640, 78]] });
+const line = { S__56754180_0: 'sweat-black', S__56754181_0: 'look-tee', S__56754182_0: 'look-street', S__56754183_0: 'sweat-navy', S__56754184_0: 'sweat-pink' };
+for (const [k, n] of Object.entries(line)) jobs.push({ src: `${DL}/${k}.jpg`, out: [[`${OUT}/${n}.webp`, 1600, 80], [`${OUT}/${n}-1000.webp`, 1000, 79], [`${OUT}/${n}-640.webp`, 640, 78]] });
+
+// grainy backgrounds (asphalt) explode in size when sharpened: encode them softer
+const NOISY = new Set(['hoodie-flat-front', 'hoodie-detail', 'hoodie-look-street']);
+let before = 0, after = 0;
+for (const j of jobs) {
+  if (!existsSync(j.src)) { console.log('missing original:', j.src); continue; }
+  for (const [file, width, quality] of j.out) {
+    if (existsSync(file)) before += statSync(file).size;
+    const noisy = [...NOISY].some((n) => file.includes('/' + n));
+    let img = sharp(j.src).rotate().resize({ width: noisy ? Math.min(width, 1400) : width, withoutEnlargement: true, kernel: 'lanczos3' });
+    img = noisy ? img.median(3) : img.sharpen({ sigma: 0.6, m1: 0.5, m2: 1.5 });
+    await img.webp({ quality: noisy ? quality - 8 : quality, smartSubsample: true, effort: 6 }).toFile(file);
+    after += statSync(file).size;
+  }
+}
+console.log(`images: ${jobs.length} photos, ${(before / 1048576).toFixed(1)} MB -> ${(after / 1048576).toFixed(1)} MB`);

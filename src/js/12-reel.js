@@ -16,7 +16,7 @@
   // warm the next images once the reel is close, so frames never pop in blank
   new IntersectionObserver(([e], o) => {
     if (e.isIntersecting) { imgs.forEach((i) => { i.loading = 'eager'; }); o.disconnect(); }
-  }, { rootMargin: '100% 0px' }).observe(reel);
+  }, { rootMargin: '30% 0px' }).observe(reel);   // start fetching just before the reel arrives, not on page load
 
   function update() {
     const r = reel.getBoundingClientRect();

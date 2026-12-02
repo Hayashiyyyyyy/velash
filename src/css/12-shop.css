@@ -87,3 +87,4 @@
   .cl-img img { width: 76px; height: 96px; }
   .cart-sum { position: static; }
 }
+.pdp-note { font-size: 12px; color: var(--muted); }

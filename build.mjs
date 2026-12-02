@@ -19,7 +19,10 @@ const SITE_URL = 'https://hayashiyyyyyy.github.io/velash/';
 const CSP = read('docs/shop.html').match(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/)[0];
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const yen = (n) => (n == null ? 'COMING SOON' : '¥' + n.toLocaleString('ja-JP'));
-const img = (id) => { const s = id.startsWith('shoot/'); return { src: `assets/img/${id}.webp`, small: `assets/img/${id}${s ? '-800' : '-640'}.webp`, w: s ? 1600 : 1200, sw: s ? 800 : 640 }; };
+const img = (id) => {
+  const s = id.startsWith('shoot/'), src = `assets/img/${id}.webp`, small = `assets/img/${id}${s ? '-800' : '-640'}.webp`;
+  return { src, small, srcset: s ? `${small} 800w, assets/img/${id}-1200.webp 1200w, ${src} 2000w` : `${small} 640w, assets/img/${id}-1000.webp 1000w, ${src} 1600w` };
+};
 const page = ({ title, desc, body, base = '', canonical, head = '', pageKey = 'shop' }) => `<!doctype html>
 <html lang="ja">
 <head>
@@ -47,7 +50,7 @@ ${body}
 const card = (p) => { const c = p.colors[0], i = img(p.card.image); return `
       <article class="product-card">
         <a class="product-media" href="products/${p.handle}.html" aria-label="${h(p.title)}">${p.status === 'coming_soon' ? '<span class="badge">COMING SOON</span>' : ''}
-          <div class="tilt"><img loading="lazy" decoding="async" src="${i.src}" srcset="${i.small} ${i.sw}w, ${i.src} ${i.w}w" sizes="(max-width: 900px) 50vw, 25vw" alt="${h(p.title)}"${p.card.photo ? ' class="photo"' : ''}></div>
+          <div class="tilt"><img loading="lazy" decoding="async" src="${i.src}" srcset="${i.srcset}" sizes="(max-width: 900px) 50vw, 25vw" alt="${h(p.title)}"${p.card.photo ? ' class="photo"' : ''}></div>
         </a>
         <div class="product-info">
           <h3 class="product-name">${h(p.title)}</h3>
@@ -60,6 +63,7 @@ mkdirSync('docs/products', { recursive: true });
 for (const p of CATALOG.products) {
   const c = p.colors[0], first = img(c.images[0]);
   const buyable = p.status === 'active' && p.price != null;
+  const viaBase = CATALOG.checkout === 'base';   // current: purchases happen on the BASE store
   const chart = p.sizeChart ? `
           <details class="pdp-acc" open><summary>Size guide（${h(p.sizeChart.unit)}）</summary>
             <table class="size-table"><thead><tr><th>Size</th>${p.sizeChart.cols.map((x) => `<th>${h(x)}</th>`).join('')}</tr></thead>
@@ -69,7 +73,7 @@ for (const p of CATALOG.products) {
   const body = `  <section class="pdp" data-handle="${h(p.handle)}">
     <div class="pdp-media">
       <div class="pdp-gallery" id="pdp-gallery">
-        <figure class="pdp-shot"><img decoding="async" src="${first.src}" srcset="${first.small} ${first.sw}w, ${first.src} ${first.w}w" sizes="(max-width: 900px) 100vw, 56vw" alt="${h(p.title)} ${h(c.name)}"></figure>
+        <figure class="pdp-shot${CATALOG.cutoutImages.includes(c.images[0]) ? '' : ' is-photo'}"><img decoding="async" src="${first.src}" srcset="${first.srcset}" sizes="(max-width: 900px) 100vw, 56vw" alt="${h(p.title)} ${h(c.name)}"></figure>
       </div>
       <p class="pdp-count" id="pdp-count" aria-hidden="true">1 / ${c.images.length}</p>
     </div>
@@ -86,7 +90,10 @@ for (const p of CATALOG.products) {
         <p class="opt-label">Size</p>
         <div class="pdp-sizes">${p.sizes.map((s) => `<button type="button" data-size="${h(s)}" aria-pressed="false">${h(s)}</button>`).join('')}</div>
       </div>
-      ${buyable ? `<div class="pdp-buy">
+      ${buyable && viaBase && p.base ? `<div class="pdp-buy">
+        <a class="add-btn pdp-add" href="${h(p.base.url)}" target="_blank" rel="noopener noreferrer">Buy on BASE ↗</a>
+      </div>
+      <p class="pdp-note">ご購入はオンラインストア（BASE）で承っています。</p>` : buyable ? `<div class="pdp-buy">
         <div class="qty" role="group" aria-label="数量"><button type="button" data-step="-1" aria-label="1つ減らす">−</button><span id="pdp-qty">1</span><button type="button" data-step="1" aria-label="1つ増やす">+</button></div>
         <button type="button" class="add-btn pdp-add" id="pdp-add">Add to cart</button>
       </div>` : '<div class="pdp-buy"><span class="add-btn is-disabled pdp-add" aria-disabled="true">Coming soon</span></div>'}
@@ -107,12 +114,14 @@ for (const p of CATALOG.products) {
     head: `<meta property="og:type" content="product">\n<meta property="og:title" content="${h(p.title)}">\n<meta property="og:image" content="${SITE_URL}${first.src}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
   }));
 }
-writeFileSync('docs/cart.html', page({ title: 'Cart | VE:LASH', desc: 'VE:LASH カート', pageKey: 'cart', body: `  <section class="page-hero"><h1 class="section-title">Cart</h1></section>
+const siteCheckout = CATALOG.checkout !== 'base';
+if (!siteCheckout) { rmSync('docs/cart.html', { force: true }); rmSync('docs/checkout.html', { force: true }); }
+if (siteCheckout) writeFileSync('docs/cart.html', page({ title: 'Cart | VE:LASH', desc: 'VE:LASH カート', pageKey: 'cart', body: `  <section class="page-hero"><h1 class="section-title">Cart</h1></section>
   <section class="section cart" id="cart-root"><p class="cart-empty">読み込み中…</p></section>` }));
-writeFileSync('docs/checkout.html', page({ title: 'Checkout | VE:LASH', desc: 'VE:LASH ご注文内容の確認', pageKey: 'cart', body: `  <section class="page-hero"><h1 class="section-title">Checkout</h1>
+if (siteCheckout) writeFileSync('docs/checkout.html', page({ title: 'Checkout | VE:LASH', desc: 'VE:LASH ご注文内容の確認', pageKey: 'cart', body: `  <section class="page-hero"><h1 class="section-title">Checkout</h1>
     <ol class="co-steps" aria-label="購入の流れ"><li>Cart</li><li aria-current="step">Review</li><li>Payment</li></ol></section>
   <section class="section cart" id="checkout-root"><p class="cart-empty">読み込み中…</p></section>` }));
-console.log(`pages: ${CATALOG.products.length} products + cart + checkout`);
+console.log(`pages: ${CATALOG.products.length} products${siteCheckout ? ' + cart + checkout' : ' (checkout via BASE)'}`);
 
 /* ---------- CSS: concatenate in order, drop rules for classes/ids that no page or script uses, minify ---------- */
 // every word that appears in the pages and scripts counts as "in use" (conservative: also catches classes added from JS)
