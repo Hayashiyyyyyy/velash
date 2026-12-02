@@ -20,8 +20,6 @@ const Frame = (() => {
     // can read it without forcing a style recalc
     y: scrollY,
     onScroll(fn) { subs.add(fn); fn(); },
-    // smooth scroll moved the page in this frame: update every scroll effect now (not one frame later)
-    flush() { api.y = scrollY; queued = true; run(); },
     loop(step) {
       let on = false;
       const tick = () => { if (step()) requestAnimationFrame(tick); else on = false; };

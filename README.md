@@ -16,7 +16,7 @@ docs/                 published site (only this folder is public)
 src/                  source (edit here)
   data/products.json  product catalogue (prices, colours, sizes, images, size charts, Shopify ids)
   css/00-11-*.css     loaded in number order; later files override earlier ones
-  js/01-13-*.js       concatenated in number order (core, scroll scenes, reveals, hover, touch, desktop, intro, reel, HUD)
+  js/00-19-*.js       concatenated in number order (frame scheduler, commerce, core UI, scenes, reveals, stories, product/cart)
   hero/hero3d.js      Three.js scene for the top page (3D logo)
 build.mjs             build script (esbuild + postcss)
 ```
@@ -39,7 +39,7 @@ The build drops CSS rules whose classes/ids appear in no page or script, so dead
 - Every page sets a strict Content-Security-Policy (meta tag): scripts and styles only from this site,
   no inline scripts, no inline style attributes (dynamic styling goes through the CSSOM / classes),
   no third-party fonts/CDNs, no frames, forms may only post to this site.
-- Fonts and all libraries (Three.js, Lenis) are bundled locally - the site makes no third-party requests.
+- Fonts and the only library (Three.js) are bundled locally - the site makes no third-party requests.
 - External links use `rel="noopener noreferrer"`.
 - The newsletter and contact forms are prototypes: they do not send data anywhere yet.
   When connecting a form service, add its domain to `form-action` / `connect-src` in the CSP.

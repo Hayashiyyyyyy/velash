@@ -152,14 +152,10 @@ const css = await transform(pruned, { loader: 'css', minify: true, target: ['chr
 writeFileSync(`${OUT}/css/site.css`, css.code);
 console.log(`css: dropped ${dropped} unused selectors`);
 
-/* ---------- JS: vendor (Lenis) + site scripts, minified, one classic script ---------- */
-const vendor = await build({
-  stdin: { contents: "import Lenis from 'lenis'; window.Lenis = Lenis;", resolveDir: '.' },
-  bundle: true, minify: true, format: 'iife', write: false, target: ['es2020'],
-});
+/* ---------- JS: site scripts, minified, one classic script ---------- */
 const siteSrc = files('src/js', '.js').map(read).join('\n;\n');
 const site = await transform(siteSrc, { loader: 'js', minify: true, target: ['es2020'] });
-writeFileSync(`${OUT}/js/site.js`, vendor.outputFiles[0].text + '\nconst CATALOG=' + JSON.stringify(CATALOG) + ';\n' + site.code);
+writeFileSync(`${OUT}/js/site.js`, 'const CATALOG=' + JSON.stringify(CATALOG) + ';\n' + site.code);
 
 /* ---------- 3D hero: Three.js bundled with only what is used (tree-shaken), ES module ---------- */
 await build({

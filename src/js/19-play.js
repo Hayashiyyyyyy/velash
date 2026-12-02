@@ -14,7 +14,7 @@
   const prefetch = (a) => {
     const href = a && a.getAttribute('href');
     if (!href || a.target === '_blank' || /^(https?:|mailto:|tel:|#)/.test(href)) return;
-    const url = new URL(href, location.href);
+    const url = new URL(a.href);   // a.href is already resolved (respects <base> on product pages)
     if (url.origin !== location.origin || done.has(url.pathname)) return;
     done.add(url.pathname);
     const l = document.createElement('link');
@@ -39,7 +39,7 @@
       const go = () => {
         const st = steps[k + 1]; if (!st) return;
         const y = scrollY + st.getBoundingClientRect().top - innerHeight * 0.6 + Math.min(st.offsetHeight / 2, innerHeight * 0.3) + 4;
-        if (window.lenis) window.lenis.scrollTo(y, { duration: 1.1 }); else scrollTo({ top: y, behavior: 'smooth' });
+        scrollTo({ top: y, behavior: 'smooth' });
       };
       dot.addEventListener('click', go);
       dot.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });

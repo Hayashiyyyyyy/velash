@@ -50,9 +50,6 @@
   .site-header .brand:hover .brand-logo { transform: none; }
 }
 
-/* scroll-speed bend for headings: each letter offsets by its index, driven by one --bend value per heading */
-.split .ch { translate: 0 calc(var(--bend, 0) * (.3 + var(--i, 0) / var(--n, 1) * 2.2) * 1px); }
-.split.hop .ch, .section-title.split.in:hover .ch { --bend: 0; }
 /* the menu's scrolling tape only runs while the menu is open */
 .site-nav:not(.open) .marquee-track { animation-play-state: paused; }
 

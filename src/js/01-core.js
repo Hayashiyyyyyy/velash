@@ -49,7 +49,16 @@ function renderChrome() {
     </div>`;
   document.body.prepend(header);
   header.querySelectorAll("[data-i]").forEach((a) => a.style.setProperty("--i", a.dataset.i));
-  const onScroll = () => setClass(header, 'scrolled', Frame.y > 40);
+  // header: tucks away while scrolling down, returns on scroll up
+  let lastY = Frame.y, acc = 0;
+  const onScroll = () => {
+    const y = Frame.y, dy = y - lastY; lastY = y;
+    setClass(header, 'scrolled', y > 40);
+    if (document.body.classList.contains('menu-open')) return;
+    acc = (Math.sign(dy) === Math.sign(acc) ? acc : 0) + dy;
+    if (y < 100 || acc < -24) setClass(header, 'is-hidden', false);
+    else if (acc > 40) setClass(header, 'is-hidden', true);
+  };
   Frame.onScroll(onScroll);
 
   const footer = document.createElement('footer');

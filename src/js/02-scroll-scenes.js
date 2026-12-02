@@ -1,27 +1,9 @@
-/* VE:LASH scroll scenes: smooth scroll (desktop) + pinned horizontal product track */
+/* VE:LASH scroll scenes: New Drop shelf (native scrolling everywhere: lighter and smoother than a JS smooth-scroll) */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const desktop = matchMedia('(min-width: 901px) and (pointer: fine)');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (x) => 1 - Math.pow(1 - x, 3);
-
-  /* ---------- smooth inertial scroll (desktop only; touch keeps native scrolling) ---------- */
-  if (!reduce && desktop.matches && window.Lenis) {
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1 });
-    // drive Lenis only while the page is moving; it sleeps when scrolling settles (no idle 60fps loop)
-    let settle = 0;
-    const wake = Frame.loop(() => {
-      lenis.raf(performance.now());
-      Frame.flush();
-      settle = lenis.isScrolling ? 0 : settle + 1;
-      return settle < 10;
-    });
-    ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown', 'scroll'].forEach((ev) => addEventListener(ev, wake, { passive: true }));
-    const scrollTo = lenis.scrollTo.bind(lenis);
-    lenis.scrollTo = (...args) => { wake(); return scrollTo(...args); };
-    wake();
-    window.lenis = lenis;
-  }
 
   // progress of a tall section while its sticky child is pinned: 0 at pin start, 1 at pin end
   const pinProgress = (el) => {

@@ -1,5 +1,5 @@
 /* VE:LASH FX (all pages): page transitions, split + decode titles, shutter reveals,
-   scroll progress, parallax depth, velocity skew, magnetic buttons, hover decode */
+   scroll progress */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(min-width: 901px) and (pointer: fine)').matches;
@@ -108,37 +108,12 @@
 
   /* ---------- scroll-driven: progress, sub-page hero exit, parallax depth ---------- */
   const pageHero = document.querySelector('.page-hero');
-  const para = fine && !reduce ? [
-    ...[...document.querySelectorAll('.look-card:not(.contain) img, .look-split .big img')].map((el) => ({ el, kind: 'img' })),
-    ...[...document.querySelectorAll('.look-card')].map((el, i) => ({ el, kind: 'card', s: [0, 46, -34][i % 3] })),
-  ] : [];
   function onScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
-    prog.style.transform = `scaleX(${clamp(scrollY / Math.max(1, max))})`;
+    setStyle(prog, 'transform', `scaleX(${clamp(Frame.y / Math.max(1, max)).toFixed(4)})`);
     checkWipes();
-    if (pageHero) pageHero.style.setProperty('--ph', clamp(scrollY / (pageHero.offsetHeight * 0.9)).toFixed(4));
-    for (const p of para) {
-      const r = p.el.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > innerHeight + 200) continue;
-      const d = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-      p.el.style.translate = p.kind === 'img' ? `0 ${(d * -7).toFixed(2)}%` : `0 ${(d * p.s).toFixed(1)}px`;
-    }
+    if (pageHero) setStyle(pageHero, '--ph', clamp(Frame.y / (pageHero.offsetHeight * 0.9)).toFixed(3));
   }
   Frame.onScroll(onScroll);
 
-  /* ---------- magnetic buttons + hover decode (desktop) ---------- */
-  if (fine && !reduce) {
-    document.querySelectorAll('.add-btn, .section-link, .submit-btn, .t-buy, .cart-btn, .news-filter button').forEach((b) => {
-      const base = getComputedStyle(b).transition;
-      b.style.transition = (base && base !== 'all 0s ease 0s' ? base + ', ' : '') + 'translate .6s cubic-bezier(.16,1,.3,1)';
-      b.addEventListener('pointermove', (e) => {
-        const r = b.getBoundingClientRect();
-        b.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.22).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1)}px`;
-      });
-      b.addEventListener('pointerleave', () => { b.style.translate = '0 0'; });
-    });
-    document.querySelectorAll('.site-nav .nl, .section-link, .footer-nav a, .t-buy, a.add-btn, .cart-btn, .news-cat').forEach((el) => {
-      /* hover scramble removed */
-    });
-  }
 })();
