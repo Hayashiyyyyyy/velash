@@ -6,13 +6,15 @@ Static site published with GitHub Pages from the `docs/` folder.
 
 ```
 docs/                 published site (only this folder is public)
-  *.html              pages: index / collection / shop / news / contact
+  *.html              pages: index / collection / shop / news / contact (+ cart / checkout: generated)
+  products/*.html     one page per product (generated from src/data/products.json - do not edit)
   assets/css/site.css built CSS  (generated - do not edit)
   assets/js/site.js   built JS   (generated - do not edit)
   assets/js/hero.js   built 3D hero incl. Three.js (generated - do not edit)
   assets/img/         product / lookbook images (WebP, 640px variants for phones)
   assets/fonts/       self-hosted fonts (Unbounded, JetBrains Mono)
 src/                  source (edit here)
+  data/products.json  product catalogue (prices, colours, sizes, images, size charts, Shopify ids)
   css/00-11-*.css     loaded in number order; later files override earlier ones
   js/01-13-*.js       concatenated in number order (core, scroll scenes, reveals, hover, touch, desktop, intro, reel, HUD)
   hero/hero3d.js      Three.js scene for the top page (3D logo)
@@ -40,3 +42,9 @@ The build drops CSS rules whose classes/ids appear in no page or script, so dead
   When connecting a form service, add its domain to `form-action` / `connect-src` in the CSP.
 - GitHub Pages cannot set HTTP headers, so `frame-ancestors` (clickjacking protection) and HSTS
   are not available here; they can be added when moving to a host that supports headers (e.g. Cloudflare Pages, Netlify).
+
+## Shop
+
+Product pages, cart and checkout are generated from .
+All purchase actions go through  (), so Shopify can be plugged in later
+without touching the pages. See .

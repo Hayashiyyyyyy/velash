@@ -1,0 +1,64 @@
+{
+  "_note": "Single source of truth for the catalogue. Shape mirrors Shopify (product -> options -> variants) so the Shopify adapter can map 1:1. When Shopify is connected, fill shopify.variants with the Storefront API variant GIDs (key = 'Color / Size').",
+  "currency": "JPY",
+  "products": [
+    {
+      "handle": "full-zip-hoodie",
+      "title": "VE:LASH Full-Zip Hoodie",
+      "status": "active",
+      "price": 9000,
+      "description": "胸に大きくVE:LASHロゴ、袖と背面にもロゴを配したフルジップパーカー。",
+      "colors": [
+        { "name": "Black", "swatch": "#111111", "images": ["hoodie-flat-front", "hoodie-detail", "hoodie-look-night", "hoodie-look-street"] }
+      ],
+      "sizes": ["S", "M", "L"],
+      "sizeChart": { "unit": "cm", "cols": ["身丈", "身幅", "肩幅", "袖丈"], "rows": { "S": [60, 58, 55, 57], "M": [63, 61, 58, 58], "L": [66, 64, 61, 59] } },
+      "card": { "image": "hoodie-flat-front", "hover": "hoodie-look-night", "photo": true },
+      "shopify": { "productId": null, "variants": {} }
+    },
+    {
+      "handle": "heart-logo-t-shirt",
+      "title": "VE:LASH Heart Logo T-Shirt",
+      "status": "active",
+      "price": 4500,
+      "description": "迷彩柄のハートロゴを胸に配したホワイトTシャツ。",
+      "colors": [
+        { "name": "White", "swatch": "#f4f4f4", "images": ["heart-tee", "heart-tee-look1", "heart-tee-look2", "look-street"] }
+      ],
+      "sizes": ["S", "M", "L"],
+      "sizeChart": { "unit": "cm", "cols": ["身丈", "身幅", "肩幅", "袖丈"], "rows": { "S": [63, 47, 42, 18], "M": [68, 52, 46, 22], "L": [72, 55, 50, 22] } },
+      "card": { "image": "heart-tee", "hover": "heart-tee-look2" },
+      "shopify": { "productId": null, "variants": {} }
+    },
+    {
+      "handle": "classic-t-shirt",
+      "title": "VE:LASH Classic T-Shirt",
+      "status": "active",
+      "price": 4500,
+      "description": "ブランドのマニフェストを全面にプリントしたブラックTシャツ。",
+      "colors": [
+        { "name": "Black", "swatch": "#111111", "images": ["classic-tee", "classic-tee-look", "classic-tee-look-duo", "classic-tee-look-night", "look-tee"] }
+      ],
+      "sizes": ["S", "M", "L"],
+      "sizeChart": { "unit": "cm", "cols": ["身丈", "身幅", "肩幅", "袖丈"], "rows": { "S": [63, 47, 42, 18], "M": [68, 52, 46, 22], "L": [72, 55, 50, 22] } },
+      "card": { "image": "classic-tee", "hover": "classic-tee-look" },
+      "shopify": { "productId": null, "variants": {} }
+    },
+    {
+      "handle": "graffiti-logo-crew-sweat",
+      "title": "Graffiti Logo Crew Sweat",
+      "status": "coming_soon",
+      "price": null,
+      "description": "タギングをモチーフにした立体刺繍ロゴのクルーネックスウェット。Black / Navy / Pink の3色展開。",
+      "colors": [
+        { "name": "Black", "swatch": "#111111", "images": ["sweat-black", "shoot/dsc08616", "shoot/dsc08622", "shoot/dsc08741"] },
+        { "name": "Navy", "swatch": "#1b2340", "images": ["sweat-navy", "shoot/dsc08689", "shoot/dsc08707", "shoot/dsc08692"] },
+        { "name": "Pink", "swatch": "#f2a6c8", "images": ["sweat-pink", "shoot/dsc08596", "shoot/dsc08585", "shoot/dsc08660"] }
+      ],
+      "sizes": ["S", "M", "L", "XL"],
+      "sizeChart": null,
+      "card": { "image": "sweat-black", "perColor": true },
+      "shopify": { "productId": null, "variants": {} }
+    }
+  ]
+}

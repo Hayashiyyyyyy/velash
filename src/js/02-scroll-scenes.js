@@ -27,7 +27,7 @@
   if (track && rail && typeof PRODUCTS !== 'undefined') {
     rail.innerHTML = PRODUCTS.map((p, i) => `
       <article class="t-card">
-        <a class="t-media${p.photo ? ' is-photo' : ''}" href="${p.url || 'shop.html'}"${p.url ? ' target="_blank" rel="noopener noreferrer"' : ''}>
+        <a class="t-media${p.photo ? ' is-photo' : ''}" href="${p.url}">
           <img decoding="async" src="${IMG}${p.img}" srcset="${IMG}${p.img.replace('.webp', '-640.webp')} 640w, ${IMG}${p.img} ${p.w}w" sizes="(max-width: 900px) 78vw, 34vw" alt="${p.name} ${p.color}">
           ${p.hover ? `<img class="t-hover" decoding="async" src="${IMG}${p.hover}" alt="">` : ''}
           ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
@@ -36,7 +36,7 @@
           <span class="t-num">${String(i + 1).padStart(2, '0')}</span>
           <h3 class="t-name">${p.name}</h3>
           <p class="t-meta"><span>${p.color}</span><span>${fmtPrice(p.price)}</span></p>
-          ${p.url ? `<a class="t-buy" href="${p.url}" target="_blank" rel="noopener noreferrer">Buy on BASE ↗</a>` : '<span class="t-buy is-disabled">Coming soon</span>'}
+          <a class="t-buy" href="${p.url}">${p.price == null ? 'View item →' : 'Shop now →'}</a>
         </div>
       </article>`).join('');
 

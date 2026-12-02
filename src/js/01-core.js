@@ -1,21 +1,19 @@
-/* VE:LASH prototype - shared UI (header / footer / cart / effects) */
+/* VE:LASH shared UI: header / footer / menu, product grid, shop viewer */
 
-const IMG = 'assets/img/';
-
-const BASE_URL = 'https://velash.base.shop/';
 const IG_URL = 'https://www.instagram.com/ve_lash_official/';
 
-// in-stock items mirror the BASE store (prices/links from velash.base.shop); sweats are not on BASE yet
-const PRODUCTS = [
-  { id: 'hoodie', name: 'VE:LASH Full-Zip Hoodie', color: 'Black', img: 'hoodie-flat-front.webp', hover: 'hoodie-look-night.webp', price: 9000, sizes: 'S / M / L', swatch: '#111', photo: true, w: 1000, url: BASE_URL + 'items/142651814' },
-  { id: 'heart-tee', name: 'VE:LASH Heart Logo T-Shirt', color: 'White', img: 'heart-tee.webp', hover: 'heart-tee-look2.webp', price: 4500, sizes: 'S / M / L', swatch: '#f4f4f4', w: 1200, url: BASE_URL + 'items/156145271' },
-  { id: 'classic-tee', name: 'VE:LASH Classic T-Shirt', color: 'Black', img: 'classic-tee.webp', hover: 'classic-tee-look.webp', price: 4500, sizes: 'S / M / L', swatch: '#111', w: 1200, url: BASE_URL + 'items/156146666' },
-  { id: 'sweat-black', name: 'Graffiti Logo Crew Sweat', color: 'Black', img: 'sweat-black.webp', price: null, badge: 'COMING SOON', sizes: 'S / M / L / XL', swatch: '#111', w: 1200 },
-  { id: 'sweat-navy',  name: 'Graffiti Logo Crew Sweat', color: 'Navy',  img: 'sweat-navy.webp',  price: null, badge: 'COMING SOON', sizes: 'S / M / L / XL', swatch: '#1b2340', w: 1200 },
-  { id: 'sweat-pink',  name: 'Graffiti Logo Crew Sweat', color: 'Pink',  img: 'sweat-pink.webp',  price: null, badge: 'COMING SOON', sizes: 'S / M / L / XL', swatch: '#f2a6c8', w: 1200 },
-];
-
-const fmtPrice = (p) => (p == null ? 'COMING SOON' : '¥' + p.toLocaleString('ja-JP'));
+// card list for grids / rails, derived from the catalogue (one card per colour for multi-colour items)
+const PRODUCTS = CATALOG.products.flatMap((p) => (p.card.perColor ? p.colors : [p.colors[0]]).map((c) => {
+  const image = p.card.perColor ? c.images[0] : p.card.image;
+  return {
+    id: p.card.perColor ? 'sweat-' + c.name.toLowerCase() : p.handle,
+    handle: p.handle, name: p.title, color: c.name, swatch: c.swatch,
+    img: image + '.webp', hover: p.card.hover ? p.card.hover + '.webp' : null, photo: !!p.card.photo,
+    w: imgSet(image).w, price: p.price, sizes: p.sizes.join(' / '),
+    badge: p.status === 'coming_soon' ? 'COMING SOON' : null,
+    url: productUrl(p, c.name),
+  };
+}));
 
 /* ---------- header / footer / cart ---------- */
 function renderChrome() {
@@ -37,12 +35,12 @@ function renderChrome() {
       <p class="nav-head" aria-hidden="true"><span>// NAVIGATION</span><span>VE:LASH</span></p>
       ${nav.map(([href, label, key], i) => `<a href="${href}" data-i="${i}"${key === page ? ' aria-current="page"' : ''}><span class="nl" data-text="${label}">${label}</span></a>`).join('')}
       <div class="nav-foot">
-        <div class="nav-social"><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="${BASE_URL}" target="_blank" rel="noopener noreferrer">Online Store ↗</a></div>
+        <div class="nav-social"><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="cart.html">Cart</a></div>
         <div class="nav-tape" aria-hidden="true"><div class="marquee-track"><span>MERRY CHRISTMAS ✶ BREAK THE ORDINARY ✶ VE:LASH ✶&nbsp;</span><span>MERRY CHRISTMAS ✶ BREAK THE ORDINARY ✶ VE:LASH ✶&nbsp;</span></div></div>
       </div>
     </nav>
     <div class="hdr-actions">
-      <a class="cart-btn" href="${BASE_URL}" target="_blank" rel="noopener noreferrer">STORE ↗</a>
+      <a class="cart-btn" href="cart.html" aria-label="カート">CART (<span data-cart-count>0</span>)</a>
       <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">MENU</button>
     </div>`;
   document.body.prepend(header);
@@ -64,7 +62,7 @@ function renderChrome() {
       </div>
       <div class="footer-nav">
         <ul><li>SITE</li><li><a href="index.html">Home</a></li><li><a href="collection.html">Collection</a></li><li><a href="shop.html">Shop</a></li><li><a href="news.html">News</a></li><li><a href="contact.html">Contact</a></li></ul>
-        <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li><li><a href="${BASE_URL}" target="_blank" rel="noopener noreferrer">Online Store ↗</a></li></ul>
+        <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li><li><a href="cart.html">Cart</a></li></ul>
       </div>
     </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span>BREAK THE ORDINARY</span></div>`;
   document.body.append(footer);
@@ -98,19 +96,17 @@ function renderProductGrid() {
   if (!grid) return;
   grid.innerHTML = PRODUCTS.map((p) => `
     <article class="product-card reveal">
-      <div class="product-media">
+      <a class="product-media" href="${p.url}" aria-label="${p.name} ${p.color}">
         ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
         <div class="tilt"><img loading="lazy" decoding="async" src="${IMG}${p.img}" srcset="${IMG}${p.img.replace('.webp', '-640.webp')} 640w, ${IMG}${p.img} ${p.w}w" sizes="(max-width: 900px) 50vw, 33vw" alt="${p.name} ${p.color}" ${p.photo ? 'class="photo"' : ''}></div>
         ${p.hover ? `<img class="hover-look" loading="lazy" decoding="async" src="${IMG}${p.hover}" alt="${p.name} 着用イメージ">` : ''}
         <div class="shine"></div>
-      </div>
+      </a>
       <div class="product-info">
         <h3 class="product-name">${p.name}</h3>
         <div class="product-row"><span>${p.color}</span><span>${fmtPrice(p.price)}</span></div>
         <div class="product-row"><div class="swatches"><i data-swatch="${p.swatch}"></i></div><span>${p.sizes}</span></div>
-        ${p.url
-          ? `<a class="add-btn" href="${p.url}" target="_blank" rel="noopener noreferrer">Buy on BASE ↗</a>`
-          : `<span class="add-btn is-disabled" aria-disabled="true">Coming soon</span>`}
+        <a class="add-btn" href="${p.url}">${p.price == null ? 'View item' : 'Shop now'}</a>
       </div>
     </article>`).join('');
   grid.querySelectorAll('[data-swatch]').forEach((e) => { e.style.background = e.dataset.swatch; });
@@ -168,6 +164,7 @@ function initViewer() {
     const p = PRODUCTS.find((x) => x.id === current);
     imgs.forEach((im) => im.src = IMG + p.img);
     const vc = document.getElementById('viewer-color'); if (vc) vc.textContent = p.color.toUpperCase();
+    const vl = document.getElementById('viewer-link'); if (vl) vl.href = p.url;
   });
   document.querySelectorAll('.size-pick button').forEach((b) => b.onclick = () => {
     document.querySelectorAll('.size-pick button').forEach((x) => x.setAttribute('aria-pressed', 'false'));

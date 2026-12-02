@@ -4,7 +4,7 @@
 //   npm run build
 import { build, transform } from 'esbuild';
 import postcss from 'postcss';
-import { readFileSync, readdirSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, statSync, rmSync } from 'node:fs';
 
 const OUT = 'docs/assets';
 const read = (p) => readFileSync(p, 'utf8');
@@ -12,10 +12,112 @@ const files = (dir, ext) => readdirSync(dir).filter((f) => f.endsWith(ext)).sort
 mkdirSync(`${OUT}/css`, { recursive: true });
 mkdirSync(`${OUT}/js`, { recursive: true });
 
+/* ---------- catalogue -> product pages, cart + checkout pages (static, work without JS) ---------- */
+const CATALOG = JSON.parse(read('src/data/products.json'));
+delete CATALOG._note;
+const SITE_URL = 'https://hayashiyyyyyy.github.io/velash/';
+const CSP = read('docs/shop.html').match(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/)[0];
+const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const yen = (n) => (n == null ? 'COMING SOON' : '¥' + n.toLocaleString('ja-JP'));
+const img = (id) => { const s = id.startsWith('shoot/'); return { src: `assets/img/${id}.webp`, small: `assets/img/${id}${s ? '-800' : '-640'}.webp`, w: s ? 1600 : 1200, sw: s ? 800 : 640 }; };
+const page = ({ title, desc, body, base = '', canonical, head = '', pageKey = 'shop' }) => `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+${CSP}
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${base ? `<base href="${base}">\n` : ''}<title>${h(title)}</title>
+<meta name="description" content="${h(desc)}">
+${canonical ? `<link rel="canonical" href="${canonical}">\n` : ''}<link rel="icon" type="image/webp" href="assets/img/logo-white.webp">
+<link rel="preload" href="assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+${head}</head>
+<body data-page="${pageKey}">
+
+<main>
+${body}
+</main>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
+`;
+const card = (p) => { const c = p.colors[0], i = img(p.card.image); return `
+      <article class="product-card">
+        <a class="product-media" href="products/${p.handle}.html" aria-label="${h(p.title)}">${p.status === 'coming_soon' ? '<span class="badge">COMING SOON</span>' : ''}
+          <div class="tilt"><img loading="lazy" decoding="async" src="${i.src}" srcset="${i.small} ${i.sw}w, ${i.src} ${i.w}w" sizes="(max-width: 900px) 50vw, 25vw" alt="${h(p.title)}"${p.card.photo ? ' class="photo"' : ''}></div>
+        </a>
+        <div class="product-info">
+          <h3 class="product-name">${h(p.title)}</h3>
+          <div class="product-row"><span>${p.colors.map((x) => h(x.name)).join(' / ')}</span><span>${yen(p.price)}</span></div>
+        </div>
+      </article>`; };
+
+rmSync('docs/products', { recursive: true, force: true });
+mkdirSync('docs/products', { recursive: true });
+for (const p of CATALOG.products) {
+  const c = p.colors[0], first = img(c.images[0]);
+  const buyable = p.status === 'active' && p.price != null;
+  const chart = p.sizeChart ? `
+          <details class="pdp-acc" open><summary>Size guide（${h(p.sizeChart.unit)}）</summary>
+            <table class="size-table"><thead><tr><th>Size</th>${p.sizeChart.cols.map((x) => `<th>${h(x)}</th>`).join('')}</tr></thead>
+            <tbody>${Object.entries(p.sizeChart.rows).map(([s, v]) => `<tr><th>${h(s)}</th>${v.map((n) => `<td>${n}</td>`).join('')}</tr>`).join('')}</tbody></table>
+          </details>` : `
+          <details class="pdp-acc" open><summary>Size guide</summary><p>サイズ詳細は発売時に掲載します。</p></details>`;
+  const body = `  <section class="pdp" data-handle="${h(p.handle)}">
+    <div class="pdp-media">
+      <div class="pdp-gallery" id="pdp-gallery">
+        <figure class="pdp-shot"><img decoding="async" src="${first.src}" srcset="${first.small} ${first.sw}w, ${first.src} ${first.w}w" sizes="(max-width: 900px) 100vw, 56vw" alt="${h(p.title)} ${h(c.name)}"></figure>
+      </div>
+      <p class="pdp-count" id="pdp-count" aria-hidden="true">1 / ${c.images.length}</p>
+    </div>
+    <div class="pdp-info">
+      <nav class="crumbs" aria-label="パンくず"><a href="shop.html">Shop</a><span>/</span><span>${h(p.title)}</span></nav>
+      <h1 class="pdp-title">${h(p.title)}</h1>
+      <p class="pdp-price">${yen(p.price)}</p>
+      <p class="pdp-desc">${h(p.description)}</p>
+      <div class="pdp-opt">
+        <p class="opt-label">Color — <span id="pdp-color">${h(c.name)}</span></p>
+        <div class="pdp-colors">${p.colors.map((x, i) => `<button type="button" data-color="${h(x.name)}" data-swatch="${h(x.swatch)}" aria-pressed="${i === 0}" aria-label="${h(x.name)}"></button>`).join('')}</div>
+      </div>
+      <div class="pdp-opt">
+        <p class="opt-label">Size</p>
+        <div class="pdp-sizes">${p.sizes.map((s) => `<button type="button" data-size="${h(s)}" aria-pressed="false">${h(s)}</button>`).join('')}</div>
+      </div>
+      ${buyable ? `<div class="pdp-buy">
+        <div class="qty" role="group" aria-label="数量"><button type="button" data-step="-1" aria-label="1つ減らす">−</button><span id="pdp-qty">1</span><button type="button" data-step="1" aria-label="1つ増やす">+</button></div>
+        <button type="button" class="add-btn pdp-add" id="pdp-add">Add to cart</button>
+      </div>` : '<div class="pdp-buy"><span class="add-btn is-disabled pdp-add" aria-disabled="true">Coming soon</span></div>'}
+      <p class="pdp-msg" id="pdp-msg" role="status" aria-live="polite"></p>${chart}
+      <details class="pdp-acc"><summary>Shipping &amp; Returns</summary><p>送料・お届け日数・返品について記載予定です。</p></details>
+    </div>
+  </section>
+
+  <section class="section pdp-more">
+    <h2 class="section-title">More items</h2>
+    <div class="product-grid pdp-related">${CATALOG.products.filter((x) => x.handle !== p.handle).map(card).join('')}
+    </div>
+  </section>`;
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.description, image: SITE_URL + first.src, brand: { '@type': 'Brand', name: 'VE:LASH' },
+    ...(buyable ? { offers: { '@type': 'Offer', priceCurrency: CATALOG.currency, price: p.price, availability: 'https://schema.org/InStock', url: `${SITE_URL}products/${p.handle}.html` } } : {}) };
+  writeFileSync(`docs/products/${p.handle}.html`, page({
+    title: `${p.title} | VE:LASH`, desc: p.description, body, base: '../', canonical: `${SITE_URL}products/${p.handle}.html`,
+    head: `<meta property="og:type" content="product">\n<meta property="og:title" content="${h(p.title)}">\n<meta property="og:image" content="${SITE_URL}${first.src}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
+  }));
+}
+writeFileSync('docs/cart.html', page({ title: 'Cart | VE:LASH', desc: 'VE:LASH カート', pageKey: 'cart', body: `  <section class="page-hero"><h1 class="section-title">Cart</h1></section>
+  <section class="section cart" id="cart-root"><p class="cart-empty">読み込み中…</p></section>` }));
+writeFileSync('docs/checkout.html', page({ title: 'Checkout | VE:LASH', desc: 'VE:LASH ご注文内容の確認', pageKey: 'cart', body: `  <section class="page-hero"><h1 class="section-title">Checkout</h1>
+    <ol class="co-steps" aria-label="購入の流れ"><li>Cart</li><li aria-current="step">Review</li><li>Payment</li></ol></section>
+  <section class="section cart" id="checkout-root"><p class="cart-empty">読み込み中…</p></section>` }));
+console.log(`pages: ${CATALOG.products.length} products + cart + checkout`);
+
 /* ---------- CSS: concatenate in order, drop rules for classes/ids that no page or script uses, minify ---------- */
 // every word that appears in the pages and scripts counts as "in use" (conservative: also catches classes added from JS)
 const used = new Set();
-for (const f of [...files('docs', '.html'), ...files('src/js', '.js'), ...files('src/hero', '.js')]) {
+for (const f of [...files('docs', '.html'), ...files('docs/products', '.html'), ...files('src/js', '.js'), ...files('src/hero', '.js')]) {
   for (const w of read(f).match(/[A-Za-z_][\w-]*/g) || []) used.add(w);
 }
 const unusedIn = (sel) => {
@@ -48,7 +150,7 @@ const vendor = await build({
 });
 const siteSrc = files('src/js', '.js').map(read).join('\n;\n');
 const site = await transform(siteSrc, { loader: 'js', minify: true, target: ['es2020'] });
-writeFileSync(`${OUT}/js/site.js`, vendor.outputFiles[0].text + '\n' + site.code);
+writeFileSync(`${OUT}/js/site.js`, vendor.outputFiles[0].text + '\nconst CATALOG=' + JSON.stringify(CATALOG) + ';\n' + site.code);
 
 /* ---------- 3D hero: Three.js bundled with only what is used (tree-shaken), ES module ---------- */
 await build({
