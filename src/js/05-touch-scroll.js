@@ -51,7 +51,7 @@
       cards.forEach((card) => {
         const r = card.getBoundingClientRect();
         const d = clamp((r.left + r.width / 2 - c) / innerWidth, -1, 1);
-        card.style.transform = `perspective(900px) rotateY(${(-d * 28).toFixed(2)}deg) scale(${(1 - Math.abs(d) * 0.12).toFixed(3)})`;
+        card.style.transform = `perspective(900px) rotateY(${(-d * 48).toFixed(2)}deg) translateZ(${(-Math.abs(d) * 120).toFixed(1)}px) scale(${(1 - Math.abs(d) * 0.1).toFixed(3)})`;
         card.style.opacity = (1 - Math.abs(d) * 0.45).toFixed(3);
       });
     };
