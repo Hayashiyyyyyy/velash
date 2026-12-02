@@ -20,15 +20,17 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { veil.className = 'veil is-out'; }));
   }
   addEventListener('pageshow', (e) => { if (e.persisted) veil.className = 'veil'; });
+  // browsers with cross-page View Transitions get a native, seamless page change (see 15-play.css); the veil is the fallback
+  const nativeVT = 'PageRevealEvent' in window && CSS.supports('view-transition-name: none');
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a');
-    if (!a || reduce) return;
+    if (!a || reduce || nativeVT) return;
     const href = a.getAttribute('href');
     if (!href || a.target === '_blank' || href.startsWith('#') || /^(https?:|mailto:|tel:)/.test(href) || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
     sessionStorage.setItem('velash-nav', '1');
     veil.className = 'veil is-in';
-    setTimeout(() => { location.href = href; }, 720);
+    setTimeout(() => { location.href = href; }, 480);
   });
 
   /* ---------- split titles into masked chars ---------- */
