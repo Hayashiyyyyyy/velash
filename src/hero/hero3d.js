@@ -588,9 +588,13 @@ function adapt(now, ready) {
   }
 }
 
+// phones: while the finger is scrolling the page, draw the 3D logo every other frame so the scroll itself stays fluid
+let scrolling = 0, odd = false;
+if (lite) addEventListener('scroll', () => { scrolling = performance.now(); }, { passive: true });
 function tick() {
   requestAnimationFrame(tick);
   if (!visible || document.hidden) { fpsT0 = -1; return; }
+  if (lite && performance.now() - scrolling < 150) { odd = !odd; if (odd) { fpsT0 = -1; return; } }
   const now = clock.getElapsedTime();
   const dt = Math.min(0.05, now - last); last = now;
   const t = reduce ? 0 : now;

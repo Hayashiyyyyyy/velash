@@ -11,34 +11,39 @@
   let lastY = scrollY, acc = 0;
 
   /* ---------- scroll-driven 3D rise + photo depth ---------- */
-  const rise = [...document.querySelectorAll('.look-card, .product-card, .news-item, .look-split .big, .look-side > img, .contact-info dl, .viewer-stage')];
-  const depth = [...document.querySelectorAll('.look-card:not(.contain) img, .look-split .big img')];
+  // browsers with native scroll-driven animations run the rise / depth in CSS (15-play.css), off the JS main thread
+  const native = CSS.supports('animation-timeline: view()');
+  const rise = native ? [] : [...document.querySelectorAll('.look-card, .product-card, .news-item, .look-split .big, .look-side > img, .contact-info dl, .viewer-stage')];
+  const depth = native ? [] : [...document.querySelectorAll('.look-card:not(.contain) img, .look-split .big img')];
 
   function frame() {
-    const y = scrollY, dy = y - lastY; lastY = y;
+    const y = Frame.y, dy = y - lastY; lastY = y;
     if (header && !document.body.classList.contains('menu-open')) {
       acc = (Math.sign(dy) === Math.sign(acc) ? acc : 0) + dy;
-      if (y < 80 || acc < -24) header.classList.remove('is-hidden');
-      else if (acc > 30) header.classList.add('is-hidden');
+      if (y < 80 || acc < -24) setClass(header, 'is-hidden', false);
+      else if (acc > 30) setClass(header, 'is-hidden', true);
     }
     const H = innerHeight;
-    for (const el of rise) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < -40 || r.top > H + 40) continue;
+    // read every position first, then write: interleaving reads and writes forced a style recalc per element
+    const rr = rise.map((el) => el.getBoundingClientRect());
+    const dr = depth.map((img) => img.parentElement.getBoundingClientRect());
+    rise.forEach((el, i) => {
+      const r = rr[i];
+      if (r.bottom < -40 || r.top > H + 40) return;
       // 0 when the element's top is at the bottom edge, 1 once it reaches 62% of the screen height
       const p = clamp((H - r.top) / (H * 0.38));
       const e = 1 - Math.pow(1 - p, 3);
-      el.style.rotate = `x ${((1 - e) * 22).toFixed(2)}deg`;
-      el.style.scale = (0.9 + e * 0.1).toFixed(4);
-      el.style.transformOrigin = '50% 100%';
-    }
-    for (const img of depth) {
-      const r = img.parentElement.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > H) continue;
+      setStyle(el, 'rotate', e > 0.999 ? '' : `x ${((1 - e) * 22).toFixed(1)}deg`);
+      setStyle(el, 'scale', e > 0.999 ? '' : (0.9 + e * 0.1).toFixed(3));
+      setStyle(el, 'transformOrigin', '50% 100%');
+    });
+    depth.forEach((img, i) => {
+      const r = dr[i];
+      if (r.bottom < 0 || r.top > H) return;
       const d = (r.top + r.height / 2 - H / 2) / H;
-      img.style.translate = `0 ${(d * -9).toFixed(2)}%`;
-      img.style.scale = (1 + Math.min(0.16, Math.max(0, d) * 0.22)).toFixed(4);   // eases out of a slight zoom as it rises into view
-    }
+      setStyle(img, 'translate', `0 ${(d * -9).toFixed(1)}%`);
+      setStyle(img, 'scale', (1 + Math.min(0.16, Math.max(0, d) * 0.22)).toFixed(3));   // eases out of a slight zoom as it rises into view
+    });
   }
   Frame.onScroll(frame);
 

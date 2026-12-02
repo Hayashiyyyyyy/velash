@@ -28,10 +28,14 @@
   measure(); addEventListener('resize', measure); addEventListener('load', measure);
 
   let lastY = scrollY, w = 0, vel = 0, idle = 0;
-  const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -80 && r.top < innerHeight + 80; };
+  // on-screen flags come from an IntersectionObserver: no layout reads inside the animation loop
+  // (reading positions between style writes forced a full style recalc every element, every frame)
+  const vis = new IntersectionObserver((es) => es.forEach((e) => { e.target._vis = e.isIntersecting; }), { rootMargin: '80px 0px' });
+  [...blocks, ...cards, ...titles].forEach((el) => vis.observe(el));
+  const visible = (el) => el._vis === true;
 
   const step = () => {
-    const y = scrollY, dy = y - lastY; lastY = y;
+    const y = Frame.y, dy = y - lastY; lastY = y;
     const target = Math.max(-16, Math.min(16, dy * 0.32)) * amp;
     // under-damped spring: follows the scroll, then overshoots a little and wobbles back
     vel += (target - w) * 0.14;
@@ -41,18 +45,18 @@
     if (still) { w = 0; vel = 0; }
 
     for (const b of blocks) {
-      if (!visible(b)) { if (b.style.transform) b.style.transform = ''; continue; }
-      b.style.transform = still ? '' : `perspective(1000px) rotateX(${(w * 0.75).toFixed(2)}deg) skewY(${(w * 0.16).toFixed(2)}deg)`;
+      setStyle(b, 'transform', still || !visible(b) ? '' : `perspective(1000px) rotateX(${(w * 0.75).toFixed(1)}deg) skewY(${(w * 0.16).toFixed(2)}deg)`);
     }
     for (const c of cards) {
-      if (still || !visible(c)) { if (c.style.translate) c.style.translate = ''; continue; }
+      if (still || !visible(c)) { setStyle(c, 'translate', ''); continue; }
       const f = 0.4 + (col.get(c) ?? 0.5) * 1.6;
-      c.style.translate = still ? '' : `0 ${(-w * f * 2.2).toFixed(2)}px`;
+      setStyle(c, 'translate', `0 ${(-w * f * 2.2).toFixed(1)}px`);
     }
     for (const t of titles) {
-      const cs = charsOf(t), n = Math.max(1, cs.length - 1);
-      if (still || !visible(t)) { cs.forEach((ch) => { if (ch.style.translate) ch.style.translate = ''; }); continue; }
-      cs.forEach((ch, i) => { ch.style.translate = still ? '' : `0 ${(-w * (0.3 + (i / n) * 2.2)).toFixed(2)}px`; });
+      if (!t._n) { t._n = Math.max(1, charsOf(t).length - 1); t.style.setProperty('--n', t._n); }
+      // letters read --bend from their heading (see 15-play.css): one write per heading, not per letter
+      const v = still || !visible(t) ? '0' : (-w).toFixed(1);
+      if (t._bend !== v) { t._bend = v; t.style.setProperty('--bend', v); }
     }
     if (still) { idle++; return idle < 2; }
     idle = 0;

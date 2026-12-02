@@ -49,7 +49,7 @@ function renderChrome() {
     </div>`;
   document.body.prepend(header);
   header.querySelectorAll("[data-i]").forEach((a) => a.style.setProperty("--i", a.dataset.i));
-  const onScroll = () => header.classList.toggle("scrolled", scrollY > 40);
+  const onScroll = () => setClass(header, 'scrolled', Frame.y > 40);
   Frame.onScroll(onScroll);
 
   const footer = document.createElement('footer');

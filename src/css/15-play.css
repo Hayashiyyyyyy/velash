@@ -49,3 +49,25 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   .site-header .brand:hover .brand-logo { transform: none; }
 }
+
+/* scroll-speed bend for headings: each letter offsets by its index, driven by one --bend value per heading */
+.split .ch { translate: 0 calc(var(--bend, 0) * (.3 + var(--i, 0) / var(--n, 1) * 2.2) * 1px); }
+.split.hop .ch, .section-title.split.in:hover .ch { --bend: 0; }
+/* the menu's scrolling tape only runs while the menu is open */
+.site-nav:not(.open) .marquee-track { animation-play-state: paused; }
+
+/* phones: scroll-linked rise + photo depth as native scroll-driven animations (compositor, no per-frame JS) */
+@supports (animation-timeline: view()) {
+  @media (max-width: 900px), (pointer: coarse) {
+    .look-card, .product-card, .news-item, .look-split .big, .look-side > img, .contact-info dl, .viewer-stage {
+      transform-origin: 50% 100%;
+      animation: sd-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%;
+    }
+    .look-card:not(.contain) img, .look-split .big img {
+      animation: sd-depth linear both; animation-timeline: view(); animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes sd-rise { from { rotate: x 22deg; scale: .9; } to { rotate: none; scale: 1; } }
+@keyframes sd-depth { 0% { translate: 0 -5%; scale: 1.14; } 50% { translate: 0 0; scale: 1; } 100% { translate: 0 5%; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .look-card, .product-card, .news-item, .look-card img { animation: none !important; } }
