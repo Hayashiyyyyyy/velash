@@ -28,6 +28,8 @@ try {
 // sharp by default (up to 2x); lowered automatically if the device can't keep up (see tick)
 const MAX_PR = Math.min(devicePixelRatio, 2);
 let pr = MAX_PR;
+// pixel budget: big desktop screens get a lower ratio so the GPU fills at most ~2.3M pixels per frame
+const BUDGET = lite ? 3.2e6 : 2.3e6;
 renderer.setPixelRatio(pr);
 renderer.toneMapping = THREE.NeutralToneMapping;   // keeps whites white and silver neutral (ACES greyed them)
 renderer.toneMappingExposure = 1.0;
@@ -523,6 +525,8 @@ else addEventListener('velash:intro-done', startIntro);
 
 function resize() {
   const w = hero.clientWidth, h = hero.clientHeight;
+  const cap = Math.max(1, Math.min(MAX_PR, Math.sqrt(BUDGET / Math.max(1, w * h))));
+  if (pr > cap) { pr = cap; renderer.setPixelRatio(pr); try { composer.setPixelRatio(pr); } catch (e) { /* first resize runs before the composer exists */ } }
   renderer.setSize(w, h, false);
   composer.setSize(w, h);
   fx.uniforms.uRes.value.set(w, h);
@@ -563,7 +567,8 @@ document.fonts && document.fonts.ready.then(resize); // headline height changes 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
 let visible = true;
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
+// while the opaque 3D hero is on screen, the page backdrop (snow, glow) behind it is invisible: stop drawing it
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; document.documentElement.classList.toggle('hero-in-view', visible); }).observe(hero);
 let warp = 0, nextGlitch = 3, glitch = 0, last = 0;
 let frames = 0, fpsT0 = -1;
 

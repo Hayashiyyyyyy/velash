@@ -127,3 +127,24 @@
   .film-rail { padding: 0 8vw 6px !important; gap: 0 !important; scroll-padding: 0 8vw; }
   .film-item { flex-basis: 84vw !important; scroll-snap-align: center; }
 }
+
+/* =========================================================
+   PERFORMANCE (desktop was heavy): no full-screen repaints while idle
+   ========================================================= */
+/* background floor: its lines are vertical only, so the old background-position animation moved nothing
+   but repainted the whole screen every frame */
+.backdrop .grid { animation: none !important; }
+/* film grain overlay sat above everything at 2.5% opacity (invisible) yet forced a full-screen blend */
+body::after { display: none !important; }
+/* big soft flakes: drop the blur filter (re-rasterised a 100%+880px layer) */
+.backdrop::after { filter: none !important; }
+/* cursor light: plain alpha instead of a full-screen screen-blend */
+.ambient { mix-blend-mode: normal !important; opacity: .8; }
+.backdrop .blob { mix-blend-mode: normal !important; }
+/* phones: no featured slides under the logo (user request); the New Drop shelf follows the hero directly */
+@media (max-width: 900px) { .feature { display: none; } }
+/* backdrop: 5 always-animating full-screen layers -> 2 (glow is static, mid snow layer dropped) */
+.backdrop .blob { animation: none !important; }
+.backdrop .s2 { display: none; }
+.hero-in-view .backdrop { visibility: hidden; }
+.hero-in-view .backdrop .snow, .hero-in-view .backdrop::after { animation-play-state: paused; }

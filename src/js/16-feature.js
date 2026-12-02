@@ -6,7 +6,7 @@
    - pauses off screen, on hover (desktop), while the tab is hidden and via play/pause; respects reduced motion */
 (() => {
   const root = document.getElementById('feature');
-  if (!root) return;
+  if (!root || matchMedia('(max-width: 900px)').matches) return;   // hidden on phones
   const track = document.getElementById('fx-track');
   const slides = [...track.children];
   const dots = [...root.querySelectorAll('.fx-dots button')];
