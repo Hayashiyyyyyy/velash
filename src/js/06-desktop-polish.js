@@ -41,6 +41,8 @@
         it.style.setProperty('--fd', clamp(1 - Math.abs(d) * 1.4).toFixed(3));
         const img = it.querySelector('img');
         if (img) img.style.translate = `${(d * -12).toFixed(2)}% 0`;
+        const k = Math.max(-1, Math.min(1, d * (fine ? 1.6 : 1.3)));
+        it.style.transform = `perspective(1100px) rotateY(${(-k * (fine ? 26 : 44)).toFixed(2)}deg) translateZ(${(-Math.abs(k) * (fine ? 80 : 120)).toFixed(1)}px)`;
       });
       if (now) now.textContent = String(best + 1).padStart(2, '0');
     };

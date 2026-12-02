@@ -121,3 +121,9 @@
   .feature .fx-track { transform: none; opacity: 1; }
   .fx-dots button.is-active i { animation: none; transform: none; }
 }
+
+/* ---------- collection film strip: centred swipe on phones (pairs with the 3D swing in 06-desktop-polish.js) ---------- */
+@media (max-width: 900px) {
+  .film-rail { padding: 0 8vw 6px !important; gap: 0 !important; scroll-padding: 0 8vw; }
+  .film-item { flex-basis: 84vw !important; scroll-snap-align: center; }
+}

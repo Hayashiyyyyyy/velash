@@ -124,22 +124,6 @@
   }
   Frame.onScroll(onScroll);
 
-  /* ---------- velocity skew on grids (desktop) ---------- */
-  const skews = fine && !reduce ? [...document.querySelectorAll('.look-grid, .product-grid')] : [];
-  if (skews.length) {
-    let lastY = scrollY, v = 0;
-    const wake = Frame.loop(() => {
-      const raw = window.lenis ? window.lenis.velocity : scrollY - lastY;
-      lastY = scrollY;
-      v += (raw - v) * 0.12;
-      const s = clamp(v * 0.06, -2.2, 2.2);
-      const t = Math.abs(s) > 0.01 ? `skewY(${s.toFixed(3)}deg)` : '';
-      skews.forEach((el) => { if (el.style.transform !== t) el.style.transform = t; });
-      return Math.abs(v) > 0.05 || Math.abs(raw) > 0.05;   // sleeps once the page is still
-    });
-    Frame.onScroll(wake);
-  }
-
   /* ---------- magnetic buttons + hover decode (desktop) ---------- */
   if (fine && !reduce) {
     document.querySelectorAll('.add-btn, .section-link, .submit-btn, .t-buy, .cart-btn, .news-filter button').forEach((b) => {

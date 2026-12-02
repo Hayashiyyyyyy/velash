@@ -1,0 +1,63 @@
+/* VE:LASH scroll-speed "elastic" motion (phones + desktop)
+   - the scroll speed drives a spring; blocks lean back in 3D and skew while you scroll fast, then wobble back into place
+   - lookbook grids: columns lag behind each other (the right column trails), so the grid ripples as you scroll
+   - big titles bend letter by letter (the letters on the right trail behind)
+   - the loop sleeps as soon as everything has settled */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const phone = matchMedia('(max-width: 900px)').matches;
+  const amp = phone ? 1 : 0.55;   // desktop scrolls in smaller, smoother steps (Lenis): calmer amplitude
+
+  const blocks = [...document.querySelectorAll(
+    phone
+      ? '.fx-track, .track-rail, .look-grid, .product-grid, .news-list, .look-split, .viewer-stage, .pdp-gallery, .film-sticky'
+      : '.look-grid, .product-grid, .news-list, .look-split',
+  )];
+  const cards = [...document.querySelectorAll('.look-grid > .look-card, .look-grid > .look-text')];
+  const titles = [...document.querySelectorAll('.section-title, .look-text h3, .pdp-title')];
+  const charsOf = (t) => t._chars || [];
+
+  // column factor: 0 for the left edge of its grid, 1 for the right edge
+  let col = new Map();
+  const measure = () => {
+    col = new Map(cards.map((c) => {
+      const g = c.parentElement.getBoundingClientRect(), r = c.getBoundingClientRect();
+      return [c, g.width ? (r.left + r.width / 2 - g.left) / g.width : 0.5];
+    }));
+  };
+  measure(); addEventListener('resize', measure); addEventListener('load', measure);
+
+  let lastY = scrollY, w = 0, vel = 0, idle = 0;
+  const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -80 && r.top < innerHeight + 80; };
+
+  const step = () => {
+    const y = scrollY, dy = y - lastY; lastY = y;
+    const target = Math.max(-16, Math.min(16, dy * 0.32)) * amp;
+    // under-damped spring: follows the scroll, then overshoots a little and wobbles back
+    vel += (target - w) * 0.14;
+    vel *= 0.8;
+    w += vel;
+    const still = Math.abs(w) < 0.02 && Math.abs(vel) < 0.02 && dy === 0;
+    if (still) { w = 0; vel = 0; }
+
+    for (const b of blocks) {
+      if (!visible(b)) { if (b.style.transform) b.style.transform = ''; continue; }
+      b.style.transform = still ? '' : `perspective(1000px) rotateX(${(w * 0.75).toFixed(2)}deg) skewY(${(w * 0.16).toFixed(2)}deg)`;
+    }
+    for (const c of cards) {
+      if (still || !visible(c)) { if (c.style.translate) c.style.translate = ''; continue; }
+      const f = 0.4 + (col.get(c) ?? 0.5) * 1.6;
+      c.style.translate = still ? '' : `0 ${(-w * f * 2.2).toFixed(2)}px`;
+    }
+    for (const t of titles) {
+      const cs = charsOf(t), n = Math.max(1, cs.length - 1);
+      if (still || !visible(t)) { cs.forEach((ch) => { if (ch.style.translate) ch.style.translate = ''; }); continue; }
+      cs.forEach((ch, i) => { ch.style.translate = still ? '' : `0 ${(-w * (0.3 + (i / n) * 2.2)).toFixed(2)}px`; });
+    }
+    if (still) { idle++; return idle < 2; }
+    idle = 0;
+    return true;
+  };
+  const wake = Frame.loop(step);
+  Frame.onScroll(wake);
+})();
