@@ -4,7 +4,7 @@
 ページ側（商品ページ・カート・チェックアウト）のコードは変えずに、裏側だけを Shopify に差し替えられます。
 
 ## 購入方法の切り替え（`src/data/products.json` の `checkout`）
-- `"base"`（現在）：商品ページの購入ボタン・ヘッダーの STORE は BASE（`base.url` / `baseStore`）へ移動。カート・チェックアウトページは生成しない
+- `"base"`（現在）：商品ページの購入ボタン・ヘッダーの STORE は BASE（`base.url` / `baseStore`）へ移動。カート・チェックアウトページとそのスクリプト（15-cart.js）は生成・配信しない
 - `"site"`：サイト内のカート → チェックアウト（下記 provider で動作）
 
 ## site モード時の動き（provider: 'local'）

@@ -190,7 +190,7 @@ function initBackdrop() {
   const bd = document.createElement('div');
   bd.className = 'backdrop';
   bd.setAttribute('aria-hidden', 'true');
-  bd.innerHTML = '<i class="blob b1"></i><i class="blob b2"></i><i class="grid"></i><i class="snow s1"></i><i class="snow s2"></i>';
+  bd.innerHTML = '<i class="blob b1"></i><i class="blob b2"></i><i class="grid"></i><i class="snow s1"></i>';
   document.body.prepend(bd);
 }
 

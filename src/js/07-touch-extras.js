@@ -27,7 +27,7 @@
       const b = ds.findIndex((d) => d.classList.contains('on'));
       if (b !== lastBest) { if (lastBest !== -1) buzz(4); lastBest = b; }
     }), { passive: true });
-    upd();
+    requestAnimationFrame(upd);
   });
 
   /* ---------- light haptics on taps ---------- */

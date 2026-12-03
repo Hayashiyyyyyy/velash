@@ -153,14 +153,15 @@ writeFileSync(`${OUT}/css/site.css`, css.code);
 console.log(`css: dropped ${dropped} unused selectors`);
 
 /* ---------- JS: site scripts, minified, one classic script ---------- */
-const siteSrc = files('src/js', '.js').map(read).join('\n;\n');
-const site = await transform(siteSrc, { loader: 'js', minify: true, target: ['es2020'] });
+// the cart / checkout pages only exist in on-site checkout mode; in BASE mode their script is not shipped
+const siteSrc = files('src/js', '.js').filter((f) => siteCheckout || !/15-cart\.js$/.test(f)).map(read).join('\n;\n');
+const site = await transform(siteSrc, { loader: 'js', minify: !process.env.NOMIN, target: ['es2020'] });
 writeFileSync(`${OUT}/js/site.js`, 'const CATALOG=' + JSON.stringify(CATALOG) + ';\n' + site.code);
 
 /* ---------- 3D hero: Three.js bundled with only what is used (tree-shaken), ES module ---------- */
 await build({
   entryPoints: ['src/hero/hero3d.js'], outfile: `${OUT}/js/hero.js`,
-  bundle: true, minify: true, format: 'esm', target: ['es2020'], legalComments: 'none',
+  bundle: true, minify: !process.env.NOMIN, format: 'esm', target: ['es2020'], legalComments: 'none',
 });
 
 for (const f of [`${OUT}/css/site.css`, `${OUT}/js/site.js`, `${OUT}/js/hero.js`]) {

@@ -45,7 +45,7 @@
       nav.addEventListener('click', (e) => { const btn = e.target.closest('button'); if (btn) rail.scrollBy({ left: step() * Number(btn.dataset.dir), behavior: reduce ? 'auto' : 'smooth' }); });
       const ends = () => { prev.disabled = rail.scrollLeft < 8; next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8; };
       rail.addEventListener('scroll', () => requestAnimationFrame(ends), { passive: true });
-      addEventListener('resize', ends); ends();
+      addEventListener('resize', ends); requestAnimationFrame(ends);
     }
     scenes.push(() => {
       if (bar) bar.style.transform = `scaleX(${clamp(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth))})`;

@@ -134,13 +134,11 @@ const glintTex = (() => {
   return new THREE.CanvasTexture(c);
 })();
 const glints = [];
-function placeGlints(soft) {
-  const d = soft.getContext("2d").getImageData(0, 0, soft.width, soft.height).data;
-  const N = lite ? 9 : 16; let tries = 0;
-  while (glints.length < N && tries++ < 4000) {
-    const x = Math.random(), y = Math.random();
-    const a = d[((Math.floor(y * (soft.height - 1)) * soft.width) + Math.floor(x * (soft.width - 1))) * 4 + 3] / 255;
-    if (a < 0.9) continue;
+// spots on solid parts of the logo, measured once from logo-white.webp (no pixel reading at runtime)
+const GLINT_SPOTS = [[0.289, 0.211], [0.684, 0.468], [0.123, 0.513], [0.333, 0.532], [0.505, 0.689], [0.708, 0.251], [0.587, 0.351], [0.331, 0.391],
+  [0.457, 0.593], [0.765, 0.42], [0.235, 0.405], [0.203, 0.723], [0.273, 0.647], [0.556, 0.481], [0.777, 0.764], [0.708, 0.738]];
+function placeGlints() {
+  for (const [x, y] of GLINT_SPOTS.slice(0, lite ? 9 : 16)) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, fog: false }));
     s.position.set((x - 0.5) * LOGO_W, (0.5 - y) * LOGO_H, DEPTH / 2 + 0.03);
     s.userData = { ph: Math.random() * 10, sp: 0.6 + Math.random() * 0.9, big: 0.45 + Math.random() * 0.45 };
@@ -156,7 +154,7 @@ const buildLogo = (img) => {
   tex.image = sharp; htex.image = soft;
   tex.needsUpdate = htex.needsUpdate = true;
   logoGroup.visible = true;
-  placeGlints(soft);
+  placeGlints();
 };
 const loadLogo = (src) => { const i = new Image(); i.onload = () => buildLogo(i); i.src = src; };
 loadLogo('assets/img/logo-white.webp');
@@ -688,4 +686,11 @@ function tick() {
   composer.render();
   adapt(now, k >= 1);
 }
-tick();
+// compile the shaders off the main thread first (KHR_parallel_shader_compile where available),
+// so the first frame doesn't freeze the page while the GPU programs are built
+// (the logo is still hidden until its image loads; show it just while the compile list is collected)
+const logoWasVisible = logoGroup.visible;
+logoGroup.visible = true;
+const compiling = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve();
+logoGroup.visible = logoWasVisible;
+compiling.catch(() => {}).finally(tick);

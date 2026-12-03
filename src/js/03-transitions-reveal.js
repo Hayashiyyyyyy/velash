@@ -108,8 +108,9 @@
 
   /* ---------- scroll-driven: progress, sub-page hero exit, parallax depth ---------- */
   const pageHero = document.querySelector('.page-hero');
+  let max = 1;
+  new ResizeObserver(() => { max = Math.max(1, document.documentElement.scrollHeight - innerHeight); }).observe(document.body);
   function onScroll() {
-    const max = document.documentElement.scrollHeight - innerHeight;
     setStyle(prog, 'transform', `scaleX(${clamp(Frame.y / Math.max(1, max)).toFixed(4)})`);
     checkWipes();
     if (pageHero) setStyle(pageHero, '--ph', clamp(Frame.y / (pageHero.offsetHeight * 0.9)).toFixed(3));

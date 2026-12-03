@@ -19,7 +19,7 @@ const Frame = (() => {
     // scroll position captured in the scroll event (styles are clean there), so frame callbacks
     // can read it without forcing a style recalc
     y: scrollY,
-    onScroll(fn) { subs.add(fn); fn(); },
+    onScroll(fn) { subs.add(fn); queued = false; request(); },
     loop(step) {
       let on = false;
       const tick = () => { if (step()) requestAnimationFrame(tick); else on = false; };
