@@ -20,16 +20,16 @@
   if (track && rail && typeof PRODUCTS !== 'undefined') {
     rail.innerHTML = PRODUCTS.map((p, i) => `
       <article class="t-card">
-        <a class="t-media${p.photo ? ' is-photo' : ''}" href="${p.url}">
-          <img ${i > 1 ? 'loading="lazy" ' : ''}decoding="async" src="${IMG}${p.img}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 72vw, 26vw" alt="${p.name} ${p.color}">
-          ${p.hover ? `<img class="t-hover" decoding="async" loading="lazy" src="${IMG}${p.hover}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 78vw, 34vw" alt="">` : ''}
-          ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
+        <a class="t-media${p.photo ? ' is-photo' : ''}" href="${esc(p.url)}">
+          <img ${i > 1 ? 'loading="lazy" ' : ''}decoding="async" src="${IMG}${esc(p.img)}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 72vw, 26vw" alt="${esc(p.name)} ${esc(p.color)}">
+          ${p.hover ? `<img class="t-hover" decoding="async" loading="lazy" src="${IMG}${esc(p.hover)}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 78vw, 34vw" alt="">` : ''}
+          ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
         </a>
         <div class="t-info">
           <span class="t-num">${String(i + 1).padStart(2, '0')}</span>
-          <h3 class="t-name">${p.name}</h3>
-          <p class="t-meta"><span>${p.color}</span><span>${fmtPrice(p.price)}</span></p>
-          <a class="t-buy" href="${p.url}">${p.price == null ? 'View item →' : 'Shop now →'}</a>
+          <h3 class="t-name">${esc(p.name)}</h3>
+          <p class="t-meta"><span>${esc(p.color)}</span><span>${fmtPrice(p.price)}</span></p>
+          <a class="t-buy" href="${esc(p.url)}">${p.price == null ? 'View item →' : 'Shop now →'}</a>
         </div>
       </article>`).join('');
 

@@ -70,7 +70,7 @@ function renderChrome() {
         <p class="nl-head">ニュースレター</p>
         <p class="nl-sub">新作・再入荷のお知らせをメールでお届けします。</p>
         <form class="newsletter" novalidate>
-          <input type="email" required placeholder="your@email.com" aria-label="メールアドレス">
+          <input type="email" required maxlength="254" autocomplete="email" placeholder="your@email.com" aria-label="メールアドレス">
           <button type="submit">JOIN</button>
         </form>
       </div>
@@ -113,16 +113,16 @@ function renderProductGrid() {
   if (count) count.textContent = `${list.length} items`;
   grid.innerHTML = list.map((p) => `
     <article class="product-card reveal">
-      <a class="product-media" href="${p.url}" aria-label="${p.name} ${p.color}">
-        ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
-        <div class="tilt"><img loading="lazy" decoding="async" src="${IMG}${p.img}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${p.name} ${p.color}" ${p.photo ? 'class="photo"' : ''}></div>
-        ${p.hover ? `<img class="hover-look" loading="lazy" decoding="async" src="${IMG}${p.hover}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${p.name} 着用イメージ">` : ''}
+      <a class="product-media" href="${esc(p.url)}" aria-label="${esc(p.name)} ${esc(p.color)}">
+        ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
+        <div class="tilt"><img loading="lazy" decoding="async" src="${IMG}${esc(p.img)}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${esc(p.name)} ${esc(p.color)}" ${p.photo ? 'class="photo"' : ''}></div>
+        ${p.hover ? `<img class="hover-look" loading="lazy" decoding="async" src="${IMG}${esc(p.hover)}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${esc(p.name)} 着用イメージ">` : ''}
         <div class="shine"></div>
       </a>
       <div class="product-info">
-        <h3 class="product-name">${p.name}</h3>
-        <div class="product-row"><span>${p.color}</span><span>${fmtPrice(p.price)}</span></div>
-        <a class="add-btn" href="${p.url}">${p.price == null ? 'View item' : 'Shop now'}</a>
+        <h3 class="product-name">${esc(p.name)}</h3>
+        <div class="product-row"><span>${esc(p.color)}</span><span>${fmtPrice(p.price)}</span></div>
+        <a class="add-btn" href="${esc(p.url)}">${p.price == null ? 'View item' : 'Shop now'}</a>
       </div>
     </article>`).join('');
 

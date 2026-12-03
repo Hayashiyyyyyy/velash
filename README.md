@@ -15,8 +15,10 @@ docs/                 published site (only this folder is public)
   assets/fonts/       self-hosted fonts (Unbounded, JetBrains Mono)
 src/                  source (edit here)
   data/products.json  product catalogue (prices, colours, sizes, images, size charts, Shopify ids)
-  css/00-11-*.css     loaded in number order; later files override earlier ones
-  js/00-19-*.js       concatenated in number order (frame scheduler, commerce, core UI, scenes, reveals, stories, product/cart)
+  css/*.css           loaded in number order; later files override earlier ones (16 phones, 17 desktop, 18-20 pages)
+  js/*.js            concatenated in number order: frame scheduler, commerce, core UI, New Drop shelf, reveals,
+                      film strip, rail dots, clock, intro, image fade-in, heading fit, lookbook reel, product page,
+                      cart (on-site checkout only), stories, page transitions, collection jump bar
   hero/hero3d.js      Three.js scene for the top page (3D logo)
 build.mjs             build script (esbuild + postcss)
 ```

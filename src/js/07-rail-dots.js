@@ -2,7 +2,6 @@
 (() => {
   const touch = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   if (!touch) return;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 
   /* ---------- pagination dots for swipe rails ---------- */

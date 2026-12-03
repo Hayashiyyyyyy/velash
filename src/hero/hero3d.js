@@ -162,7 +162,7 @@ loadLogo('assets/img/logo-white.webp');
 
 const LOGO_W = 6.4;
 const LOGO_H = LOGO_W * (410 / 966);
-const SLICES = lite ? 26 : 44;   // dense layers -> smooth, solid-looking sides
+const SLICES = lite ? 22 : 36;   // layers for the extruded sides (enough to read as solid; fewer = less GPU fill)
 const DEPTH = 0.42;
 
 const sliceGeo = new THREE.PlaneGeometry(LOGO_W, LOGO_H);
@@ -431,7 +431,7 @@ scene.add(streakLines);
 
 /* ---------- post ---------- */
 // MSAA on the main render target when the screen isn't already high-density (removes jaggies)
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));   // always MSAA: clean silver edges
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: lite ? 2 : 4 }));   // MSAA for clean silver edges (2x on phones: high pixel density already)
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.3, 0.92);   // restrained glow
 // glow is soft anyway: compute it at half resolution (big saving, no visible loss)
