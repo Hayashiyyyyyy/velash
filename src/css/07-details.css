@@ -75,7 +75,7 @@ p { text-wrap: pretty; }
 .site-footer { border-top: 1px solid var(--hair) !important; padding: 88px 32px 28px !important; background: #050507; }
 .footer-top { display: grid !important; grid-template-columns: 1.2fr 1fr; gap: 48px; margin-bottom: 72px !important; align-items: start; }
 .footer-top > div:first-child::before {
-  content: "Stay in the loop"; display: block; margin-bottom: 18px;
+  content: none; display: none;
   font-family: var(--display); font-weight: 900; font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -.02em; line-height: 1;
 }
 .newsletter { max-width: 460px !important; }

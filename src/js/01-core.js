@@ -40,7 +40,7 @@ function renderChrome() {
       ${nav.map(([href, label, key], i) => `<a href="${href}" data-i="${i}"${key === page ? ' aria-current="page"' : ''}><span class="nl" data-text="${label}">${label}</span></a>`).join('')}
       <div class="nav-foot">
         <div class="nav-social"><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="${STORE_LINK.href}"${STORE_LINK.ext}>${STORE_LINK.label}</a></div>
-        <div class="nav-tape" aria-hidden="true"><div class="marquee-track"><span>MERRY CHRISTMAS ✶ BREAK THE ORDINARY ✶ VE:LASH ✶&nbsp;</span><span>MERRY CHRISTMAS ✶ BREAK THE ORDINARY ✶ VE:LASH ✶&nbsp;</span></div></div>
+        <div class="nav-tape" aria-hidden="true"><div class="marquee-track"><span>MERRY CHRISTMAS ✶ VE:LASH ✶ COLLECTION 01 ✶&nbsp;</span><span>MERRY CHRISTMAS ✶ VE:LASH ✶ COLLECTION 01 ✶&nbsp;</span></div></div>
       </div>
     </nav>
     <div class="hdr-actions">
@@ -67,6 +67,8 @@ function renderChrome() {
     <div class="footer-top">
       <div>
         <p class="section-label">Newsletter</p>
+        <p class="nl-head">ニュースレター</p>
+        <p class="nl-sub">新作・再入荷のお知らせをメールでお届けします。</p>
         <form class="newsletter" novalidate>
           <input type="email" required placeholder="your@email.com" aria-label="メールアドレス">
           <button type="submit">JOIN</button>
@@ -76,7 +78,7 @@ function renderChrome() {
         <ul><li>SITE</li><li><a href="index.html">Home</a></li><li><a href="collection.html">Collection</a></li><li><a href="shop.html">Shop</a></li><li><a href="news.html">News</a></li><li><a href="contact.html">Contact</a></li></ul>
         <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li><li><a href="${STORE_LINK.href}"${STORE_LINK.ext}>${STORE_LINK.label}</a></li></ul>
       </div>
-    </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span>BREAK THE ORDINARY</span></div>`;
+    </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span></span></div>`;
   document.body.append(footer);
   // newsletter (prototype: not sent anywhere yet) - handled here, not via inline handler, so CSP can forbid inline script
   const nl = footer.querySelector(".newsletter");
