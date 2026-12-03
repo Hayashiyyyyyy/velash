@@ -1,4 +1,4 @@
-/* VE:LASH hover effects (desktop): cursor-following news preview, 3D tilt on imagery, card spotlight */
+/* VE:LASH hover (desktop): photo preview that follows the cursor over news rows */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
@@ -40,26 +40,4 @@
     });
   }
 
-  /* ---------- 3D tilt toward the cursor on imagery ---------- */
-  document.querySelectorAll('.look-card, .look-split .big, .t-media').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      if (el.classList.contains('reveal') && !el.classList.contains('in')) return;
-      const r = el.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
-      el.style.transform = `perspective(1000px) rotateX(${(-ny * 7).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg) scale(1.015)`;
-      el.style.setProperty('--mx', `${((nx + 0.5) * 100).toFixed(1)}%`);
-      el.style.setProperty('--my', `${((ny + 0.5) * 100).toFixed(1)}%`);
-    });
-    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
-  });
-
-  /* ---------- spotlight that follows the cursor across cards ---------- */
-  document.querySelectorAll('.news-item, .contact-info dl, .product-card, .t-card').forEach((el) => {
-    el.classList.add('spot');
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--sx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--sy', `${e.clientY - r.top}px`);
-    });
-  });
 })();

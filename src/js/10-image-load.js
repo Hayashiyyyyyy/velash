@@ -2,7 +2,7 @@
 (() => {
   const mark = (img) => {
     if (img.classList.contains('is-loaded')) return;
-    const done = () => img.classList.add('is-loaded');
+    const done = () => { img.classList.add('is-loaded'); const f = img.closest('.product-media, .t-media'); if (f && !img.classList.contains('photo')) f.classList.add('has-img'); };
     if (img.complete && img.naturalWidth) done();
     else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
   };

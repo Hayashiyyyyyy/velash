@@ -31,19 +31,13 @@
         p = clamp(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth));
       }
       if (bar) setStyle(bar, 'transform', `scaleX(${p.toFixed(3)})`);
-      // each frame: depth by distance from screen centre + inner image drift
+      // which scene is nearest the centre (for the counter)
       let best = 0, bestD = 9;
       items.forEach((it, i) => {
         const r = it.getBoundingClientRect();
         if (r.bottom < -50 || r.top > innerHeight + 50) return;   // off screen vertically: nothing to update
         const d = (r.left + r.width / 2 - innerWidth / 2) / innerWidth;
         if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
-        if (reduce) return;
-        setStyle(it, '--fd', clamp(1 - Math.abs(d) * 1.4).toFixed(2));
-        const img = it.querySelector('img');
-        if (img) setStyle(img, 'translate', `${(d * -12).toFixed(1)}% 0`);
-        const k = Math.max(-1, Math.min(1, d * (fine ? 1.6 : 1.3)));
-        setStyle(it, 'transform', `perspective(1100px) rotateY(${(-k * (fine ? 26 : 44)).toFixed(2)}deg) translateZ(${(-Math.abs(k) * (fine ? 80 : 120)).toFixed(1)}px)`);
       });
       const label = String(best + 1).padStart(2, '0');
       if (now && now.textContent !== label) now.textContent = label;

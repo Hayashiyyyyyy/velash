@@ -124,19 +124,6 @@ function renderProductGrid() {
       </div>
     </article>`).join('');
 
-  // 3D tilt on hover
-  grid.querySelectorAll('.product-media').forEach((m) => {
-    const tilt = m.querySelector('.tilt');
-    m.addEventListener('pointermove', (e) => {
-      const r = m.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      tilt.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg) scale(1.04)`;
-      m.style.setProperty('--mx', `${(x + 0.5) * 100}%`);
-      m.style.setProperty('--my', `${(y + 0.5) * 100}%`);
-    });
-    m.addEventListener('pointerleave', () => { tilt.style.transform = ''; });
-  });
 }
 
 /* run an animation loop only while the element is on screen */

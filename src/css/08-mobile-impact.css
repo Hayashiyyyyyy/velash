@@ -39,7 +39,7 @@
   .zoom-copy .section-title { font-size: clamp(58px, 18vw, 96px) !important; margin: 0 0 18px !important; }
 
   /* ---------- collection: photos edge to edge, no frames ---------- */
-  .section:has(.look-grid) { padding-left: 0 !important; padding-right: 0 !important; }
+  .section.lookbook { padding-left: 0 !important; padding-right: 0 !important; }
   .look-grid { gap: 2px !important; }
   .look-card { border-radius: 0 !important; }
   .look-card .num { font-size: 13px !important; left: 14px !important; bottom: 14px !important; }
@@ -53,7 +53,7 @@
   .page-hero .section-title { font-size: clamp(60px, 19vw, 100px) !important; letter-spacing: -.055em !important; line-height: .84 !important; }
 
   /* ---------- shop grid: bigger tiles, less chrome ---------- */
-  .section:has(.product-grid) { padding-left: 10px !important; padding-right: 10px !important; }
+  .section.shop-items { padding-left: 10px !important; padding-right: 10px !important; }
   .product-grid { gap: 30px 8px !important; }
 
   /* ---------- news rows: big type ---------- */

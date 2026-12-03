@@ -61,7 +61,7 @@
   .look-nav a.on { color: var(--bg); background: var(--fg); border-color: var(--fg); }
   .look-text, .look-card[id] { scroll-margin-top: 150px; }
 
-  .section:has(.look-grid) { max-width: 1480px; margin: 0 auto; padding-top: 48px !important; padding-bottom: 48px !important; }
+  .section.lookbook { max-width: 1480px; margin: 0 auto; padding-top: 48px !important; padding-bottom: 48px !important; }
   /* justified rows: every row is filled edge to edge at an even height (no holes at the end of a look) */
   .look-grid { display: flex !important; flex-wrap: wrap; gap: 8px !important; }
   .look-card { --r: .75; flex: calc(var(--r) * 1000) 1 calc(var(--r) * 340px); max-width: calc(var(--r) * 560px); grid-column: auto !important; margin: 0; min-width: 0; }
