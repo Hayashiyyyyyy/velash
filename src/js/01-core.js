@@ -211,6 +211,7 @@ function initParallax() {
 
 /* ---------- news category filter ---------- */
 function initNewsFilter() {
+  document.querySelectorAll('#news-list img[data-pos]').forEach((im) => { im.style.objectPosition = im.dataset.pos; });
   const btns = document.querySelectorAll('.news-filter button');
   if (!btns.length) return;
   btns.forEach((b) => b.onclick = () => {
