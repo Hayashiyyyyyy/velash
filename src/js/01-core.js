@@ -106,7 +106,10 @@ function renderChrome() {
 function renderProductGrid() {
   const grid = document.getElementById('product-grid');
   if (!grid) return;
-  grid.innerHTML = PRODUCTS.map((p) => `
+  const list = grid.dataset.filter === 'available' ? PRODUCTS.filter((p) => p.price != null) : PRODUCTS;
+  const count = document.getElementById('item-count');
+  if (count) count.textContent = `${list.length} items`;
+  grid.innerHTML = list.map((p) => `
     <article class="product-card reveal">
       <a class="product-media" href="${p.url}" aria-label="${p.name} ${p.color}">
         ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
@@ -117,11 +120,9 @@ function renderProductGrid() {
       <div class="product-info">
         <h3 class="product-name">${p.name}</h3>
         <div class="product-row"><span>${p.color}</span><span>${fmtPrice(p.price)}</span></div>
-        <div class="product-row"><div class="swatches"><i data-swatch="${p.swatch}"></i></div><span>${p.sizes}</span></div>
         <a class="add-btn" href="${p.url}">${p.price == null ? 'View item' : 'Shop now'}</a>
       </div>
     </article>`).join('');
-  grid.querySelectorAll('[data-swatch]').forEach((e) => { e.style.background = e.dataset.swatch; });
 
   // 3D tilt on hover
   grid.querySelectorAll('.product-media').forEach((m) => {
@@ -168,7 +169,7 @@ function initViewer() {
     garment.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
   });
 
-  let size = 'M', current = 'sweat-black';
+  let current = 'sweat-black';
   document.querySelectorAll('.color-pick button').forEach((b) => b.onclick = () => {
     document.querySelectorAll('.color-pick button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
     b.setAttribute('aria-pressed', 'true');
@@ -177,11 +178,6 @@ function initViewer() {
     imgs.forEach((im) => im.src = IMG + p.img);
     const vc = document.getElementById('viewer-color'); if (vc) vc.textContent = p.color.toUpperCase();
     const vl = document.getElementById('viewer-link'); if (vl) vl.href = p.url;
-  });
-  document.querySelectorAll('.size-pick button').forEach((b) => b.onclick = () => {
-    document.querySelectorAll('.size-pick button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-    b.setAttribute('aria-pressed', 'true');
-    size = b.textContent.trim();
   });
 }
 

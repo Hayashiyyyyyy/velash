@@ -78,3 +78,10 @@
   .look-text h3 { font-size: clamp(36px, 11vw, 52px) !important; }
   .look-text p:not(.section-label) { font-size: 15px !important; line-height: 1.75; color: rgba(236, 235, 242, .78); }
 }
+
+/* ---------- shop (phones): first item large, the rest in two columns ---------- */
+@media (max-width: 900px) {
+  .product-grid .product-card:first-child { grid-column: 1 / -1; }
+  .product-grid .product-card:first-child .product-name { font-size: 16px !important; }
+  .soon .viewer { margin-top: 4px; }
+}

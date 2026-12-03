@@ -19,7 +19,18 @@
     <h1 class="section-title">Shop</h1>
   </section>
 
-  <section class="section">
+  <section class="section" data-flush>
+    <h2 class="mini-head"><span>Available now</span><span id="item-count"></span></h2>
+    <div class="product-grid" id="product-grid" data-filter="available"></div>
+  </section>
+
+  <section class="section soon">
+    <div class="section-head reveal">
+      <div>
+        <p class="section-label">Coming Soon</p>
+        <h2 class="section-title">Coming Soon</h2>
+      </div>
+    </div>
     <div class="viewer">
       <div class="viewer-stage" id="viewer-stage" aria-label="商品の3Dビュー（ドラッグで回転）">
         <span class="viewer-label">3D VIEW — <span class="hint-mouse">DRAG</span><span class="hint-touch">SWIPE</span> TO ROTATE</span>
@@ -40,27 +51,9 @@
           <button data-id="sweat-navy" aria-pressed="false" aria-label="Navy" data-c="navy"></button>
           <button data-id="sweat-pink" aria-pressed="false" aria-label="Pink" data-c="pink"></button>
         </div>
-        <p class="opt-label">Size</p>
-        <div class="size-pick">
-          <button aria-pressed="false">S</button>
-          <button aria-pressed="true">M</button>
-          <button aria-pressed="false">L</button>
-          <button aria-pressed="false">XL</button>
-        </div>
-        <span class="add-btn is-disabled" id="viewer-add" aria-disabled="true">Coming soon</span>
         <a class="add-btn" href="products/graffiti-logo-crew-sweat.html" id="viewer-link" data-gap>View item →</a>
       </div>
     </div>
-  </section>
-
-  <section class="section" data-flush>
-    <div class="section-head reveal">
-      <div>
-        <p class="section-label">All Items</p>
-        <h2 class="section-title">Items</h2>
-      </div>
-    </div>
-    <div class="product-grid" id="product-grid"></div>
   </section>
 </main>
 
