@@ -1,0 +1,25 @@
+{
+  // 改行・インデントをチーム共通に（.editorconfig と同じ）
+  "files.eol": "\n",
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "files.insertFinalNewline": true,
+
+  // ビルドで作られるファイルは読み取り専用（直接編集してもビルドで上書きされるため。編集は src/ で）
+  "files.readonlyInclude": {
+    "docs/assets/css/site.css": true,
+    "docs/assets/js/site.js": true,
+    "docs/assets/js/hero.js": true,
+    "docs/products/**": true
+  },
+
+  // 検索結果に生成物・依存パッケージを出さない
+  "search.exclude": {
+    "node_modules": true,
+    "docs/assets/css/site.css": true,
+    "docs/assets/js/*.js": true,
+    "docs/products": true,
+    "package-lock.json": true
+  },
+  "files.exclude": { "node_modules": true }
+}

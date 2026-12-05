@@ -12,6 +12,7 @@
 
 ```
 npm ci             # 初回のみ
+npm run dev        # 手元で表示（http://localhost:5173/）＋ src/ を保存すると自動ビルド
 npm run build      # src/ → docs/assets/ と商品ページを生成
 npm run check      # セキュリティ・商品データ・容量の自動チェック
 npm run images     # 写真の再書き出し（元データが手元にある人のみ）

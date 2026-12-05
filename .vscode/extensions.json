@@ -1,0 +1,7 @@
+{
+  // フォルダを開くと「おすすめの拡張機能」として表示されます
+  "recommendations": [
+    "MS-CEINTL.vscode-language-pack-ja",
+    "EditorConfig.EditorConfig"
+  ]
+}

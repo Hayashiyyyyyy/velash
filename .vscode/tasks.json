@@ -1,0 +1,16 @@
+{
+  // ターミナル → タスクの実行 から選べます（Ctrl+Shift+B で「開発サーバー」）
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "開発サーバー（http://localhost:5173）",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": { "pattern": { "regexp": "^x$" }, "background": { "activeBegins": true, "beginsPattern": "サイト:", "endsPattern": "ビルド完了|ビルド失敗" } }
+    },
+    { "label": "ビルド（src → docs）", "type": "npm", "script": "build", "problemMatcher": [] },
+    { "label": "チェック（セキュリティ・商品データ・容量）", "type": "npm", "script": "check", "problemMatcher": [] }
+  ]
+}

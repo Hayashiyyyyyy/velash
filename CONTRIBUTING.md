@@ -13,15 +13,26 @@
    ```
 3. エディタは `.editorconfig` に対応したもの（VS Code など）を推奨。改行コードは自動で LF に揃います
 
-## 2. 毎回の作業手順
+## 2. VS Code で作業する
+
+1. VS Code で `velash-site` フォルダを開く（メニュー「ファイル → フォルダーを開く」）
+2. 右下に出る「おすすめの拡張機能」をインストール（日本語化・書式の統一）
+3. `Ctrl + Shift + B` で **開発サーバー** が起動 → ブラウザで http://localhost:5173/ を開く
+4. `src/` のファイルを編集して保存すると自動でビルドされるので、ブラウザを再読み込みして確認
+5. 終わったら「ターミナル → タスクの実行 → チェック」で問題がないか確認
+
+- 生成されるファイル（`docs/assets/css/site.css`・`docs/assets/js/*.js`・`docs/products/`）は VS Code 上で**読み取り専用**です。編集は `src/` で
+- ページの文章・構成は `docs/*.html`（index / collection / shop / news / contact）を直接編集します
+- スマホ表示は、ブラウザの開発者ツール（F12）の「デバイス表示」で確認できます
+
+## 3. 毎回の作業手順
 
 ```
 git switch main && git pull
 git switch -c feature/<内容>      # 例：feature/news-real-articles
-（src/ や docs/*.html を編集）
-npm run build                      # src → docs/assets と商品ページを生成
+npm run dev                        # 手元で表示（http://localhost:5173/）＋ 保存で自動ビルド
+（src/ や docs/*.html を編集 → ブラウザを再読み込みして確認）
 npm run check                      # セキュリティ・商品データ・容量のチェック
-（ブラウザで docs/ を開き、PC とスマホ幅で確認）
 git add -A && git commit
 git push -u origin feature/<内容>
 （GitHub でプルリクエストを作成 → テンプレートのチェック項目を埋める）
@@ -29,9 +40,9 @@ git push -u origin feature/<内容>
 
 - `main` へ直接 push しない。必ずプルリクエスト経由
 - CI（自動チェック）が失敗したらマージしない
-- ローカル確認は `docs/` を簡易サーバーで配信して行う（例：`npx serve docs`）。`file://` で直接開くと一部が動きません
+- 手元の確認は `npm run dev`（http://localhost:5173/）。HTML ファイルを直接ダブルクリックで開くと一部が動きません
 
-## 3. ブランチ名・コミット
+## 4. ブランチ名・コミット
 
 | 種類 | ブランチ名 | 例 |
 |------|------|------|
@@ -41,7 +52,7 @@ git push -u origin feature/<内容>
 
 コミットメッセージは「何を・なぜ」を日本語で1行目に。例：`ニュース記事を実データに差し替え（ダミー記事を削除）`
 
-## 4. よくある作業
+## 5. よくある作業
 
 ### 商品を追加・変更する
 1. `src/data/products.json` を編集（項目の意味は設計書 §4）
@@ -55,7 +66,7 @@ git push -u origin feature/<内容>
 ### 文言を変える
 - 英語は名前・ラベルのみ、文章は日本語（設計書 §8）
 
-## 5. やってはいけないこと
+## 6. やってはいけないこと
 
 - `docs/assets/css/site.css`・`docs/assets/js/*.js`・`docs/products/*.html` を直接編集する（ビルドで上書きされる）
 - `src/css/02-adjust.css` にスタイルを足す（整理中の調整層。新しいスタイルは内容に合ったファイルへ）
