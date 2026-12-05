@@ -1,4 +1,4 @@
-/* VE:LASH scroll scenes: New Drop shelf (native scrolling everywhere: lighter and smoother than a JS smooth-scroll) */
+/* VE:LASH New Drop shelf (top page): product cards, arrows, progress bar. Native scrolling everywhere. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const desktop = matchMedia('(min-width: 901px) and (pointer: fine)');

@@ -1,4 +1,4 @@
-/* VE:LASH FX (all pages): page transitions, split + decode titles, shutter reveals,
+/* VE:LASH (all pages): page-change veil (fallback when View Transitions are unsupported), heading letter split, photo reveals,
    scroll progress */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,7 +19,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { veil.className = 'veil is-out'; }));
   }
   addEventListener('pageshow', (e) => { if (e.persisted) veil.className = 'veil'; });
-  // browsers with cross-page View Transitions get a native, seamless page change (see 15-play.css); the veil is the fallback
+  // browsers with cross-page View Transitions get a native, seamless page change (see 06-interaction.css); the veil is the fallback
   const nativeVT = 'PageRevealEvent' in window && CSS.supports('view-transition-name: none');
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a');

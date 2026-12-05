@@ -1,6 +1,5 @@
-/* =========================================================
-   SHOP: product page, cart, checkout preview
-   ========================================================= */
+/* ショップ：商品ページ（ギャラリー・色・サイズ・下部の購入バー）・カート・注文確認 */
+
 /* ---------- product page ---------- */
 .pdp { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; padding: 112px 32px 64px; align-items: start; }
 .pdp-media { position: relative; }

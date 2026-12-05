@@ -1,7 +1,5 @@
-/* =========================================================
-   CALMER, LESS GENERIC: one Japanese brand line in the hero, smaller section heads,
-   plain Japanese newsletter copy. English is kept for names and labels only.
-   ========================================================= */
+/* トーン調整：ヒーローの日本語の一行・見出しの大きさ・ニュースレターの文言 */
+
 /* hero line: the brand's own words, set quietly under the 3D logo */
 .hero-copy.hero-jp {
   font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif !important;

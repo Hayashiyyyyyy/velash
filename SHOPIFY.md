@@ -1,10 +1,10 @@
 # Shopify 接続手順（2027年予定）
 
-サイトの購入導線は、すべて `src/js/00-commerce.js` の `Commerce` を経由しています。
+サイトの購入導線は、すべて `src/js/01-commerce.js` の `Commerce` を経由しています。
 ページ側（商品ページ・カート・チェックアウト）のコードは変えずに、裏側だけを Shopify に差し替えられます。
 
 ## 購入方法の切り替え（`src/data/products.json` の `checkout`）
-- `"base"`（現在）：商品ページの購入ボタン・ヘッダーの STORE は BASE（`base.url` / `baseStore`）へ移動。カート・チェックアウトページとそのスクリプト（15-cart.js）は生成・配信しない
+- `"base"`（現在）：商品ページの購入ボタン・ヘッダーの STORE は BASE（`base.url` / `baseStore`）へ移動。カート・チェックアウトページとそのスクリプト（14-cart.js）は生成・配信しない
 - `"site"`：サイト内のカート → チェックアウト（下記 provider で動作）
 
 ## site モード時の動き（provider: 'local'）
@@ -20,7 +20,7 @@
    ```json
    "shopify": { "productId": "gid://shopify/Product/123", "variants": { "Black / M": "gid://shopify/ProductVariant/456" } }
    ```
-4. `src/js/00-commerce.js` の `SHOP_CONFIG` を設定
+4. `src/js/01-commerce.js` の `SHOP_CONFIG` を設定
    ```js
    provider: 'shopify',
    shopify: { domain: 'velash.myshopify.com', storefrontToken: '（公開トークン）', apiVersion: '2025-01' }

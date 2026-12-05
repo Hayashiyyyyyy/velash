@@ -58,6 +58,7 @@ git push -u origin feature/<内容>
 ## 5. やってはいけないこと
 
 - `docs/assets/css/site.css`・`docs/assets/js/*.js`・`docs/products/*.html` を直接編集する（ビルドで上書きされる）
+- `src/css/02-adjust.css` にスタイルを足す（整理中の調整層。新しいスタイルは内容に合ったファイルへ）
 - インラインの `<script>`・`onclick=""`・`style=""` を書く（CSP で動かない／安全性が下がる）
 - 外部の CDN・フォント・解析タグを追加する（設計方針として第三者への通信ゼロ。必要なら事前に相談し CSP と設計書を更新）
 - API の管理用トークン・パスワードなどの秘密情報をコミットする

@@ -1,6 +1,5 @@
-/* =========================================================
-   NEWS page: photo cards (lead story large), category always visible
-   ========================================================= */
+/* ニュース：写真付き記事カード・カテゴリ */
+
 .news-cards { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 56px 20px !important; border-top: 0 !important; }
 .news-cards .news-item {
   display: flex !important; flex-direction: column; gap: 16px; padding: 0 !important; border: 0 !important;

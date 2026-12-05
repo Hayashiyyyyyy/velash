@@ -154,7 +154,7 @@ console.log(`css: dropped ${dropped} unused selectors`);
 
 /* ---------- JS: site scripts, minified, one classic script ---------- */
 // the cart / checkout pages only exist in on-site checkout mode; in BASE mode their script is not shipped
-const siteSrc = files('src/js', '.js').filter((f) => siteCheckout || !/15-cart\.js$/.test(f)).map(read).join('\n;\n');
+const siteSrc = files('src/js', '.js').filter((f) => siteCheckout || !/-cart\.js$/.test(f)).map(read).join('\n;\n');
 const site = await transform(siteSrc, { loader: 'js', minify: !process.env.NOMIN, target: ['es2020'] });
 writeFileSync(`${OUT}/js/site.js`, 'const CATALOG=' + JSON.stringify(CATALOG) + ';\n' + site.code);
 

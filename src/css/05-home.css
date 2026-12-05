@@ -1,0 +1,123 @@
+/* トップ：New Drop の棚・背景の軽量化設定・製品ストーリー（写真固定＋説明の切替） */
+
+/* ---------- featured gallery ---------- */
+.feature { position: relative; padding: 72px 0 40px; background: #000; overflow: hidden; }
+/* slow push-in while a slide is on show */
+/* the whole gallery rises into place when it first comes on screen */
+/* arrows */
+/* progress pills + play/pause (Apple gallery) */
+
+/* ---------- New Drop shelf (no longer pinned) ---------- */
+.track { height: auto !important; }
+.track-sticky { position: relative !important; height: auto !important; padding: 96px 0 40px !important; overflow: visible; }
+.track-head { align-items: end; }
+.track-rail {
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 4px 32px 8px !important; scroll-padding: 0 32px; gap: 24px !important;
+}
+.track-rail::-webkit-scrollbar { display: none; }
+.t-card { flex: 0 0 clamp(260px, 26vw, 400px) !important; scroll-snap-align: start; }
+@media (min-width: 901px) { .track-rail { transform: none !important; } .t-card { transform: none !important; opacity: 1 !important; } }
+
+.shelf-nav { display: flex; gap: 10px; margin-left: auto; }
+.shelf-nav button { position: relative; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); transition: background .3s, opacity .3s; }
+.shelf-nav button::before { content: ""; position: absolute; inset: 0; margin: auto; width: 9px; height: 9px; border-top: 2px solid var(--fg); border-right: 2px solid var(--fg); }
+.shelf-nav button[data-dir="-1"]::before { transform: translateX(2px) rotate(-135deg); }
+.shelf-nav button[data-dir="1"]::before { transform: translateX(-2px) rotate(45deg); }
+.shelf-nav button:hover:not(:disabled) { background: rgba(255, 255, 255, .16); }
+.shelf-nav button:disabled { opacity: .3; cursor: default; }
+
+@media (max-width: 900px) {
+  .feature { padding: 64px 0 28px; }
+  /* phones: 3D coverflow - neighbours swing away on a hinge as you swipe */
+  .track-sticky { padding: 64px 0 32px !important; }
+  .track-rail { perspective: 900px; }
+  .t-card { scroll-snap-align: center; }
+  .shelf-nav { display: none; }
+}
+
+/* ---------- collection film strip: centred swipe on phones (pairs with the 3D swing in 06-desktop-polish.js) ---------- */
+@media (max-width: 900px) {
+  .film-rail { padding: 0 8vw 6px !important; gap: 0 !important; scroll-padding: 0 8vw; }
+  .film-item { flex-basis: 84vw !important; scroll-snap-align: center; }
+}
+
+/* background floor: its lines are vertical only, so the old background-position animation moved nothing
+   but repainted the whole screen every frame */
+.backdrop .grid { animation: none !important; }
+/* film grain overlay sat above everything at 2.5% opacity (invisible) yet forced a full-screen blend */
+body::after { display: none !important; }
+/* big soft flakes: drop the blur filter (re-rasterised a 100%+880px layer) */
+.backdrop::after { filter: none !important; }
+/* cursor light: plain alpha instead of a full-screen screen-blend */
+.ambient { mix-blend-mode: normal !important; opacity: .8; }
+.backdrop .blob { mix-blend-mode: normal !important; }
+/* phones: no featured slides under the logo (user request); the New Drop shelf follows the hero directly */
+@media (max-width: 900px) { .feature { display: none; } }
+/* backdrop: 5 always-animating full-screen layers -> 2 (glow is static, mid snow layer dropped) */
+.backdrop .blob { animation: none !important; }
+.hero-in-view .backdrop { visibility: hidden; }
+.hero-in-view .backdrop .snow, .hero-in-view .backdrop::after { animation-play-state: paused; }
+
+.story { position: relative; background: #000; padding: 140px 0 120px; }
+.story-head {
+  max-width: 900px; margin: 0 auto 96px; padding: 0 24px; text-align: center;
+}
+.story-eyebrow { font-size: 15px; font-weight: 600; color: #ff7ab8; margin-bottom: 14px; }
+.story-title { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .9; letter-spacing: -.045em; }
+.story-sub { margin: 26px auto 0; max-width: 620px; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.6; color: rgba(236, 235, 242, .72); }
+.story-links { display: flex; justify-content: center; gap: 34px; margin-top: 26px; }
+.story-links a { font-size: 17px; font-weight: 600; color: #7fd8ff; }
+.story-links a::after { content: " \203A"; display: inline-block; transition: translate .35s cubic-bezier(.16, 1, .3, 1); }
+.story-links a:hover::after { translate: 4px 0; }
+
+.story-body { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 5vw, 96px); max-width: 1380px; margin: 0 auto; padding: 0 40px; }
+.story-media { position: sticky; top: 10vh; height: 80vh; align-self: start; }
+.story-frame { position: relative; height: calc(100% - 56px); overflow: hidden; border-radius: 6px; background: #0b0b0e; }
+.story-frame img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity .8s ease;
+}
+.story-frame img.on { opacity: 1; }
+.story-swatches { display: flex; justify-content: center; gap: 14px; margin-top: 22px; }
+.story-swatches i { width: 18px; height: 18px; border-radius: 50%; outline: 1.5px solid transparent; outline-offset: 3px; }
+.story-swatches i.on { outline-color: rgba(236, 235, 242, .9); }
+.story-body.no-swatches .story-frame { height: 100%; }
+.sw-black { background: #1b1b1f; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+.sw-navy { background: #1f2a4a; }
+.sw-pink { background: #f2bcd3; }
+
+.story-steps { padding: 20vh 0 30vh; }
+.story-step { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; opacity: .22; transition: opacity .6s ease; }
+.story-step.on { opacity: 1; }
+.story-k { font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: rgba(236, 235, 242, .55); margin-bottom: 18px; }
+.story-step h3 { font-size: clamp(34px, 4vw, 64px); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
+.story-step h3 + p { margin-top: 20px; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.7; color: rgba(236, 235, 242, .72); max-width: 30em; }
+
+@media (max-width: 900px) {
+  .story { padding: 96px 0 40px; }
+  .story-head { margin-bottom: 40px; }
+  .story-links { gap: 26px; }
+  .story-body { display: block; padding: 0; }
+  /* the whole screen pins: photo on top, caption below it; both only cross-fade */
+  .story-media { top: 0; height: 100svh; z-index: 1; padding: 64px 12px 0; background: #000; display: flex; flex-direction: column; }
+  .story-frame, .story-body.no-swatches .story-frame { flex: none; height: 56svh; border-radius: 4px; }
+  .story-swatches { margin-top: 14px; }
+  .story-caps { position: relative; flex: 1; margin-top: 18px; }
+  .story-cap { position: absolute; inset: 0 8px; opacity: 0; transition: opacity .5s ease; }
+  .story-cap.on { opacity: 1; }
+  .story-cap h3 { font-size: clamp(28px, 8.4vw, 40px); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
+  .story-cap h3 + p { margin-top: 12px; font-size: 15px; line-height: 1.7; color: rgba(236, 235, 242, .72); }
+  /* the step blocks stay invisible under the pinned screen and only set how long each caption shows */
+  .story-steps { position: relative; z-index: 0; padding: 0; margin-top: -40svh; visibility: hidden; }
+  .story-step { min-height: 45svh; }
+  .story-step h3 { font-size: clamp(30px, 9vw, 44px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-frame img, .story-step { transition: none; }
+}
+/* steady: the pinned photo is its own layer and nothing inside it moves except opacity */
+.story-media { contain: layout paint; }
+.story-caps { display: none; }
+@media (max-width: 900px) { .story-caps { display: block; } }
+.story-frame { transform: translateZ(0); }

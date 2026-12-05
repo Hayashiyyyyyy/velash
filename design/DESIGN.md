@@ -1,6 +1,6 @@
 # VE:LASH 公式サイト 設計書
 
-最終更新：2026-12-05　／　対象リポジトリ：`Hayashiyyyyyy/velash`（`main` ブランチ）
+最終更新：2026-12-05（CSS・JS整理、CSP強化を反映）　／　対象リポジトリ：`Hayashiyyyyyy/velash`（`main` ブランチ）
 
 ---
 
@@ -68,7 +68,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | コンタクト | `docs/contact.html` | 問い合わせ先カード＋フォーム（**送信先未接続の試作**） |
 | カート／注文確認 | `docs/cart.html` ほか | サイト内購入モード（`checkout: "site"`）のときだけ生成 |
 
-ヘッダー・フッター・メニュー・背景は `src/js/01-core.js` が全ページ共通で描画します。
+ヘッダー・フッター・メニュー・背景は `src/js/03-core.js` が全ページ共通で描画します。
 
 ---
 
@@ -109,12 +109,12 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 
 | ファイル | 役割 | 動くページ |
 |------|------|------|
-| `00-commerce.js` | 商品データの参照・価格表示・画像サイズ・`esc()`（エスケープ）・カート処理（`Commerce`） | 全ページ |
-| `00-frame.js` | **スクロール処理の共通基盤**（`Frame`）と、変化時だけ書き込む `setStyle` / `setClass` | 全ページ |
-| `00-guard.js` | 他サイトの枠内表示を拒否（クリックジャッキング対策） | 全ページ |
-| `01-core.js` | ヘッダー・メニュー・フッター・背景・商品一覧・ショップの3Dビュー・ニュース絞り込み | 全ページ |
-| `02-scroll-scenes.js` | New Drop の棚（矢印・進行バー） | トップ |
-| `03-transitions-reveal.js` | ページ切替の幕（非対応ブラウザ用）・見出しの文字分割・写真の出現・スクロール進行線 | 全ページ |
+| `00-guard.js` | 他サイトの枠内表示を拒否（クリックジャッキング対策）。最初に実行 | 全ページ |
+| `01-commerce.js` | 商品データの参照・価格表示・画像サイズ・`esc()`（エスケープ）・カート処理（`Commerce`） | 全ページ |
+| `02-frame.js` | **スクロール処理の共通基盤**（`Frame`）と、変化時だけ書き込む `setStyle` / `setClass` | 全ページ |
+| `03-core.js` | ヘッダー・メニュー・フッター・背景・商品一覧・ショップの3Dビュー・ニュース絞り込み | 全ページ |
+| `04-new-drop.js` | New Drop の棚（カード・矢印・進行バー） | トップ |
+| `05-reveal.js` | ページ切替の幕（View Transition 非対応ブラウザ用）・見出しの文字分割・写真の出現・スクロール進行線 | 全ページ |
 | `06-film-strip.js` | コレクションのシーン列（PCは縦スクロールで横移動） | コレクション |
 | `07-rail-dots.js` | 横スワイプ列の位置ドット・軽い振動 | スマホ |
 | `08-clock.js` | フッターの東京時刻 | 全ページ |
@@ -122,11 +122,13 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | `10-image-load.js` | 商品画像の読み込み完了後フェードイン | 全ページ |
 | `11-fit-type.js` | スマホで大見出しを画面幅に収める | 全ページ |
 | `12-reel.js` | ルックブック（固定して写真が切り替わる） | トップ |
-| `14-product.js` | 商品ページ（色・サイズ・ギャラリー・下部購入バー） | 商品ページ |
-| `15-cart.js` | カート・注文確認（サイト内購入モードのみ配信） | カート |
-| `18-story.js` | 製品ストーリー（写真固定＋説明の切替） | トップ |
-| `19-play.js` | リンク先の先読み・棚のドラッグ・色の丸・見出しのタップ・タブ名 | 全ページ |
-| `20-look-nav.js` | コレクションの項目ジャンプバー | コレクション |
+| `13-product.js` | 商品ページ（色・サイズ・ギャラリー・下部購入バー） | 商品ページ |
+| `14-cart.js` | カート・注文確認（サイト内購入モードのみ配信） | カート |
+| `15-story.js` | 製品ストーリー（写真固定＋説明の切替） | トップ |
+| `16-interaction.js` | リンク先の先読み・棚のドラッグ・色の丸・見出しのタップ・タブ名 | 全ページ |
+| `17-look-nav.js` | コレクションの項目ジャンプバー | コレクション |
+
+実行順＝番号順。`04-new-drop.js` が描いたカードに `05-reveal.js` が出現演出を付けるなど、順番に依存する箇所があるため、番号を入れ替える時は動作を確認すること。
 
 **実装ルール（滑らかさ・安全のため必須）**
 
@@ -143,14 +145,16 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | ファイル | 役割 |
 |------|------|
 | `00-fonts.css` | 自前配信フォント（Unbounded / JetBrains Mono） |
-| `01-base.css` 〜 `08-mobile-impact.css` | 初期デザインの土台（※過去の改修の上書きが重なっている。下記「技術的負債」） |
-| `10-motion.css` / `11-utilities.css` | 動き・小物 |
-| `12-shop.css` | 商品ページ・カート |
-| `13-slides.css` | New Drop の棚・軽量化設定 |
-| `14-story.css` | 製品ストーリー |
-| `15-play.css` | ページ遷移・スクロール連動アニメ・写真の出現 |
-| `16-mobile.css` / `17-desktop.css` | スマホ／PCの最終レイアウト調整 |
-| `18-news.css` / `19-calm.css` / `20-contact.css` | ニュース・トーン調整・コンタクト |
+| `01-base.css` | 土台：変数・リセット・全ページ共通のレイアウトと部品の基本形 |
+| `02-adjust.css` | 調整層：過去の改修で重ねたスマホ／PC別の見た目調整（**新規追加禁止**・将来 01 へ統合） |
+| `03-motion.css` | トップのルックブック・見出しの線・小物クラス |
+| `04-shop.css` | 商品ページ・カート・注文確認 |
+| `05-home.css` | New Drop の棚・背景の軽量化・製品ストーリー |
+| `06-interaction.css` | ページ遷移・スクロール連動・触った時の反応・写真の出現 |
+| `07-responsive.css` | スマホ／PCの最終レイアウト（見出し・カード・コレクション・ショップ） |
+| `08-news.css` / `09-tone.css` / `10-contact.css` | ニュース・トーン調整・コンタクト |
+
+ファイルは番号順に結合され、**後ろのファイルほど優先**されます（同じ強さの指定なら後勝ち）。2026-12-05 に、どのページでも使われていないルール・後ろで必ず上書きされて効いていない指定・未使用のアニメーションを削除しました（ソース 170KB → 126KB、見た目は画素比較で完全一致を確認）。
 
 - 新しいスタイルは**内容に合った番号付きファイルを新設するか、該当ファイルに追記**する。`01-base.css` には足さない。
 - インラインの `style=""` は CSP で無効になるため禁止。動的な値は JS から `setStyle()`（CSSOM）で入れる。
@@ -170,7 +174,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 
 | 対策 | 内容 |
 |------|------|
-| CSP（読み込み許可ルール） | 全ページに同一のポリシー：`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests` |
+| CSP（読み込み許可ルール） | 全ページに同一のポリシー：`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests` |
 | インライン禁止 | `<script>` の中身・`onclick` などのイベント属性・`style=""` を使わない（CSPで動作しない＝XSSの入口を塞ぐ） |
 | 外部依存なし | フォント・ライブラリを含め全て自サイトから配信。第三者への通信ゼロ |
 | エスケープ | HTMLに文字列を埋め込む箇所は `esc()`（JS）／`h()`（build.mjs）を通す |
@@ -183,7 +187,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 
 **GitHub Pages の制約**：HTTPヘッダー（HSTS・`frame-ancestors` など）を設定できません。これらが必要になったら Cloudflare Pages / Netlify 等への移行を検討します。
 
-新しい外部サービス（フォーム送信先・Shopify など）を使う時は、CSP の該当項目（`connect-src` / `form-action` など）に**そのドメインだけ**を追加し、`scripts/check.mjs` の `CSP` も同時に更新します。
+現在は通信・フォーム送信・動画・マニフェストをすべて `'none'`（禁止）にしています。新しい外部サービス（フォーム送信先・Shopify など）を使う時は、CSP の該当項目（`connect-src` / `form-action` など）に**そのドメインだけ**を追加し、`scripts/check.mjs` の `CSP` も同時に更新します。
 
 ---
 
@@ -192,7 +196,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | 項目 | 上限（`npm run check` で検査） |
 |------|------|
 | `site.js` | 60 KB（現在 約37 KB） |
-| `site.css` | 130 KB（現在 約104 KB） |
+| `site.css` | 130 KB（現在 約93 KB） |
 | `hero.js` | 600 KB（現在 約562 KB・通信時は圧縮で約145 KB） |
 | 写真 1枚 | 400 KB（ルックブックの2000px版のみ 520 KB） |
 
@@ -238,7 +242,8 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 
 ## 10. 今後の課題
 
-- [ ] CSS の整理：`01-base.css`〜`08` の上書きの重なりを解消し、レイヤー（基盤／部品／ページ）ごとに再編する
+- [x] CSS の整理（第1段階）：未使用・上書きされて効かない指定を削除し、20ファイルを11ファイルに統合（2026-12-05）
+- [ ] CSS の整理（第2段階）：`02-adjust.css` の調整を `01-base.css` に統合し、`!important` を減らす（画素比較テストで確認しながら）
 - [ ] コンタクトフォーム・ニュースレターの送信先を接続（CSP に送信先ドメインを追加）
 - [ ] ニュース記事の実データ化（記事ページの生成を build.mjs に追加）
 - [ ] Shopify 接続（[SHOPIFY.md](../SHOPIFY.md)）

@@ -1,6 +1,5 @@
-/* =========================================================
-   CONTACT: where to ask (cards) + a clear, Japanese-labelled form
-   ========================================================= */
+/* コンタクト：問い合わせ先カード・フォーム */
+
 .contact-grid { grid-template-columns: .85fr 1.15fr !important; gap: clamp(40px, 6vw, 96px) !important; align-items: start; max-width: 1240px; }
 .contact-ways { display: grid; gap: 12px; }
 .way { display: grid; gap: 6px; padding: 22px 24px; border: 1px solid rgba(236, 235, 242, .14); background: rgba(255, 255, 255, .02); transition: border-color .3s, background .3s; }
