@@ -85,3 +85,16 @@
   .product-grid .product-card:first-child .product-name { font-size: 16px !important; }
   .soon .viewer { margin-top: 4px; }
 }
+
+/* ---------- collection: photos link to their product ---------- */
+.look-link { display: block; position: relative; color: inherit; height: 100%; }
+.look-link::after {
+  content: "商品を見る →"; position: absolute; right: 10px; top: 10px; z-index: 3; padding: 6px 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--bg); background: rgba(236, 235, 242, .92);
+  opacity: 0; translate: 0 -4px; transition: opacity .3s, translate .4s cubic-bezier(.16, 1, .3, 1); pointer-events: none;
+}
+.look-link:hover::after, .look-link:focus-visible::after { opacity: 1; translate: none; }
+@media (hover: none) {
+  /* touch: a small permanent marker instead of a hover label */
+  .look-link::after { content: "↗"; opacity: 1; translate: none; padding: 4px 7px; font-size: 12px; background: rgba(8, 8, 12, .6); color: var(--fg); }
+}
