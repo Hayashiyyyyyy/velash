@@ -16,6 +16,11 @@ const MAX_QTY = 10;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => (n == null ? 'COMING SOON' : '¥' + Number(n).toLocaleString('ja-JP'));
 const fmtPrice = money;
+// every photo is offered as AVIF first (about 30% smaller); browsers without AVIF use the WebP <img>
+const withAvif = (html) => html.replace(/<img ([^>]*?)srcset="([^"]+\.webp[^"]*)"([^>]*)>/g, (m, pre, set, post) => {
+  const sizes = (pre + post).match(/sizes="([^"]*)"/);
+  return `<picture><source type="image/avif" srcset="${set.replace(/\.webp/g, '.avif')}"${sizes ? ` sizes="${sizes[1]}"` : ''}>${m}</picture>`;
+});
 const imgSet = (id) => {
   const shoot = id.startsWith('shoot/');
   const src = `${IMG}${id}.webp`, small = `${IMG}${id}${shoot ? '-800' : '-640'}.webp`;

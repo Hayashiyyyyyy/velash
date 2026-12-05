@@ -1,6 +1,6 @@
 // Re-encode site photos from the full-resolution originals (not stored in the repo).
 //   node scripts/images.mjs
-// sharp: Lanczos downscale + mild sharpening + high-quality WebP (better detail than browser canvas encoding).
+// sharp: Lanczos downscale + mild sharpening; every size is written as WebP and as a smaller AVIF twin.
 import sharp from 'sharp';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 
@@ -27,7 +27,7 @@ for (const [k, n] of Object.entries(line)) jobs.push({ src: `${DL}/${k}.jpg`, ou
 
 // grainy backgrounds (asphalt) explode in size when sharpened: encode them softer
 const NOISY = new Set(['hoodie-flat-front', 'hoodie-detail', 'hoodie-look-street']);
-let before = 0, after = 0;
+let before = 0, after = 0, avifBytes = 0;
 for (const j of jobs) {
   if (!existsSync(j.src)) { console.log('missing original:', j.src); continue; }
   for (const [file, width, quality] of j.out) {
@@ -35,8 +35,11 @@ for (const j of jobs) {
     const noisy = [...NOISY].some((n) => file.includes('/' + n));
     let img = sharp(j.src).rotate().resize({ width: noisy ? Math.min(width, 1400) : width, withoutEnlargement: true, kernel: 'lanczos3' });
     img = noisy ? img.median(3) : img.sharpen({ sigma: 0.6, m1: 0.5, m2: 1.5 });
-    await img.webp({ quality: noisy ? quality - 8 : quality, smartSubsample: true, effort: 6 }).toFile(file);
-    after += statSync(file).size;
+    await img.clone().webp({ quality: noisy ? quality - 8 : quality, smartSubsample: true, effort: 6 }).toFile(file);
+    // AVIF twin (about 30% smaller at the same look); pages offer it first and fall back to the WebP
+    const avif = file.replace(/\.webp$/, '.avif');
+    await img.avif({ quality: (noisy ? quality - 8 : quality) - 22, effort: 6, chromaSubsampling: '4:2:0' }).toFile(avif);
+    after += statSync(file).size; avifBytes += statSync(avif).size;
   }
 }
-console.log(`images: ${jobs.length} photos, ${(before / 1048576).toFixed(1)} MB -> ${(after / 1048576).toFixed(1)} MB`);
+console.log(`images: ${jobs.length} photos, WebP ${(after / 1048576).toFixed(1)} MB, AVIF ${(avifBytes / 1048576).toFixed(1)} MB`);

@@ -25,9 +25,17 @@
     };
   });
 
+  // photos after the first carry their files in data-srcset / data-src until needed
+  const load = (im) => {
+    if (!im) return;
+    const src = im.parentElement.querySelector('source[data-srcset]');
+    if (src) { src.srcset = src.dataset.srcset; src.removeAttribute('data-srcset'); }
+    if (im.dataset.srcset) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-srcset'); im.removeAttribute('data-src'); }
+    if (im.loading === 'lazy') im.loading = 'eager';
+  };
   const set = (s, i, pinned) => {
-    if (s.imgs[i] && s.imgs[i].loading === 'lazy') s.imgs[i].loading = 'eager';   // the photo on show must load now
-    if (pinned) { const nx = s.imgs[i + 1]; if (nx && nx.loading === 'lazy') nx.loading = 'eager'; }
+    load(s.imgs[i]);                       // the photo on show must load now
+    if (pinned) load(s.imgs[i + 1]);       // and the next one while the section is pinned
     if (i === s.active) return;
     s.active = i;
     s.imgs.forEach((im, k) => im.classList.toggle('on', k === i));
@@ -41,7 +49,7 @@
     for (const s of stories) {
       const r = s.root.getBoundingClientRect();
       if (r.bottom < -H || r.top > H * 1.8) continue;
-      if (s.imgs[0].loading === 'lazy') s.imgs[0].loading = 'eager';   // first photo: just before the section arrives
+      load(s.imgs[0]);   // first photo: just before the section arrives
       const line = H * 0.6;
       let best = 0;
       // the copy sits in the middle of each block, so judge by the block's centre (photo and text switch together)

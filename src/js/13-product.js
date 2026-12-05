@@ -17,10 +17,10 @@
 
   function renderGallery() {
     const c = p.colors.find((x) => x.name === color);
-    gallery.innerHTML = c.images.map((id, i) => {
+    gallery.innerHTML = withAvif(c.images.map((id, i) => {
       const s = imgSet(id);
       return `<figure class="pdp-shot${CATALOG.cutoutImages.includes(id) ? '' : ' is-photo'}"><img ${i ? 'loading="lazy" ' : ''}decoding="async" src="${s.src}" srcset="${s.srcset}" sizes="(max-width: 900px) 85vw, 56vw" alt="${esc(p.title)} ${esc(color)} ${i + 1}"></figure>`;
-    }).join('');
+    }).join(''));
     gallery.scrollLeft = 0;
     if (count) count.textContent = `1 / ${c.images.length}`;
   }

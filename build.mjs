@@ -17,6 +17,11 @@ const CATALOG = JSON.parse(read('src/data/products.json'));
 delete CATALOG._note;
 const SITE_URL = 'https://hayashiyyyyyy.github.io/velash/';
 const CSP = read('docs/shop.html').match(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/)[0];
+// every photo is offered as AVIF first (about 30% smaller); browsers without AVIF use the WebP <img>
+const withAvif = (html) => html.replace(/<img ([^>]*?)srcset="([^"]+\.webp[^"]*)"([^>]*)>/g, (m, pre, set, post) => {
+  const sizes = (pre + post).match(/sizes="([^"]*)"/);
+  return `<picture><source type="image/avif" srcset="${set.replace(/\.webp/g, '.avif')}"${sizes ? ` sizes="${sizes[1]}"` : ''}>${m}</picture>`;
+});
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const yen = (n) => (n == null ? 'COMING SOON' : '¥' + n.toLocaleString('ja-JP'));
 const img = (id) => {
@@ -109,10 +114,10 @@ for (const p of CATALOG.products) {
   </section>`;
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.description, image: SITE_URL + first.src, brand: { '@type': 'Brand', name: 'VE:LASH' },
     ...(buyable ? { offers: { '@type': 'Offer', priceCurrency: CATALOG.currency, price: p.price, availability: 'https://schema.org/InStock', url: `${SITE_URL}products/${p.handle}.html` } } : {}) };
-  writeFileSync(`docs/products/${p.handle}.html`, page({
+  writeFileSync(`docs/products/${p.handle}.html`, withAvif(page({
     title: `${p.title} | VE:LASH`, desc: p.description, body, base: '../', canonical: `${SITE_URL}products/${p.handle}.html`,
     head: `<meta property="og:type" content="product">\n<meta property="og:title" content="${h(p.title)}">\n<meta property="og:image" content="${SITE_URL}${first.src}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
-  }));
+  })));
 }
 const siteCheckout = CATALOG.checkout !== 'base';
 if (!siteCheckout) { rmSync('docs/cart.html', { force: true }); rmSync('docs/checkout.html', { force: true }); }
@@ -161,7 +166,7 @@ writeFileSync(`${OUT}/js/site.js`, 'const CATALOG=' + JSON.stringify(CATALOG) + 
 /* ---------- 3D hero: Three.js bundled with only what is used (tree-shaken), ES module ---------- */
 await build({
   entryPoints: ['src/hero/hero3d.js'], outfile: `${OUT}/js/hero.js`,
-  bundle: true, minify: !process.env.NOMIN, format: 'esm', target: ['es2020'], legalComments: 'none',
+  bundle: true, minify: !process.env.NOMIN, format: 'esm', target: ['es2020'], legalComments: 'none', drop: ['console', 'debugger'],   // library warnings are for developers only
 });
 
 for (const f of [`${OUT}/css/site.css`, `${OUT}/js/site.js`, `${OUT}/js/hero.js`]) {

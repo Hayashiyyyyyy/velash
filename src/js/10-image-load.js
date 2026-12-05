@@ -6,7 +6,7 @@
     if (img.complete && img.naturalWidth) done();
     else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
   };
-  const scan = () => document.querySelectorAll('.product-media .tilt img, .t-media img:first-child').forEach(mark);
+  const scan = () => document.querySelectorAll('.product-media .tilt img, .t-media img:not(.t-hover)').forEach(mark);
   scan();
   // product grids / rails are rendered from JS: watch for new images
   // rescan only when elements are added (text updates such as the HUD clock used to trigger a full-page search every frame)

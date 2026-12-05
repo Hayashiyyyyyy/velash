@@ -23,6 +23,11 @@ for (const file of pages) {
   if (/\sstyle="/i.test(html)) fail(`${file}: inline style="" attribute (blocked by CSP; use a class)`);
   if (/\son[a-z]+="/i.test(html)) fail(`${file}: inline event handler (on...="")`);
   if (/(src|href)="http:\/\//i.test(html)) fail(`${file}: insecure http:// URL`);
+  // photos: every WebP srcset must be offered as AVIF first, and every referenced file must exist
+  for (const m of html.matchAll(/<img [^>]*srcset="[^"]*\.webp[^"]*"[^>]*>/g)) {
+    if (!/<source type="image\/avif"[^>]*>$/.test(html.slice(Math.max(0, m.index - 600), m.index))) fail(`${file}: photo without an AVIF <picture> source: ${m[0].slice(0, 90)}`);
+  }
+  for (const [, p] of html.matchAll(/(assets\/img\/[\w/.-]+\.(?:avif|webp))/g)) if (!existsSync('docs/' + p)) fail(`${file}: missing image file ${p}`);
   for (const a of html.match(/<a [^>]*target="_blank"[^>]*>/g) || []) {
     if (!/rel="noopener noreferrer"/.test(a)) fail(`${file}: target="_blank" link without rel="noopener noreferrer": ${a.slice(0, 80)}`);
   }
@@ -45,7 +50,7 @@ if (!['base', 'site'].includes(cat.checkout)) fail('products.json: "checkout" mu
 if (!/^https:\/\//.test(cat.baseStore || '')) fail('products.json: "baseStore" must be an https URL');
 const handles = new Set();
 const sizes = (id) => (id.startsWith('shoot/') ? ['', '-800', '-1200'] : ['', '-640', '-1000']);
-const imgExists = (id) => sizes(id).every((sfx) => existsSync(`docs/assets/img/${id}${sfx}.webp`));
+const imgExists = (id) => sizes(id).every((sfx) => existsSync(`docs/assets/img/${id}${sfx}.webp`) && existsSync(`docs/assets/img/${id}${sfx}.avif`));
 for (const p of cat.products || []) {
   const where = `products.json → ${p.handle || '(no handle)'}`;
   if (!/^[a-z0-9-]+$/.test(p.handle || '')) fail(`${where}: handle must be lowercase letters, digits and hyphens`);

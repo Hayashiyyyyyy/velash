@@ -18,7 +18,7 @@
   const rail = document.getElementById('track-rail');
   const bar = document.getElementById('track-bar');
   if (track && rail && typeof PRODUCTS !== 'undefined') {
-    rail.innerHTML = PRODUCTS.map((p, i) => `
+    rail.innerHTML = withAvif(PRODUCTS.map((p, i) => `
       <article class="t-card">
         <a class="t-media${p.photo ? ' is-photo' : ''}" href="${esc(p.url)}">
           <img ${i > 1 ? 'loading="lazy" ' : ''}decoding="async" src="${IMG}${esc(p.img)}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 72vw, 26vw" alt="${esc(p.name)} ${esc(p.color)}">
@@ -31,7 +31,7 @@
           <p class="t-meta"><span>${esc(p.color)}</span><span>${fmtPrice(p.price)}</span></p>
           <a class="t-buy" href="${esc(p.url)}">${p.price == null ? 'View item →' : 'Shop now →'}</a>
         </div>
-      </article>`).join('');
+      </article>`).join(''));
 
     // shelf: native horizontal scroll with snap (swipe / trackpad) + arrow buttons, like a store "latest" shelf
     const head = track.querySelector('.track-head');

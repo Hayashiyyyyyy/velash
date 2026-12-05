@@ -684,7 +684,7 @@ a.add-btn, span.add-btn { display: block; }
 .t-media img { width: 100%; height: 100%; object-fit: contain; padding: 9%; transition: transform 1.2s cubic-bezier(.16, 1, .3, 1); }
 .t-media.is-photo img { object-fit: cover; padding: 0; }
 .t-media .t-hover { position: absolute; inset: 0; object-fit: cover; padding: 0; opacity: 0; transition: opacity .6s ease; }
-.t-card:hover .t-media img:first-child { transform: scale(1.05); }
+.t-card:hover .t-media img:not(.t-hover) { transform: scale(1.05); }
 .t-card:hover .t-hover { opacity: 1; }
 .t-info { align-items: baseline; }
 .t-num { grid-row: span 3; font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .12em; }
@@ -792,3 +792,6 @@ a.add-btn, span.add-btn { display: block; }
   .split .ch { transform: none; transition: none; }
   .wipe { clip-path: none; }
 }
+
+/* <picture> only chooses the file (AVIF / WebP); it must not add a box around the image */
+picture { display: contents; }

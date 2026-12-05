@@ -111,7 +111,7 @@ function renderProductGrid() {
   const list = grid.dataset.filter === 'available' ? PRODUCTS.filter((p) => p.price != null) : PRODUCTS;
   const count = document.getElementById('item-count');
   if (count) count.textContent = `${list.length} items`;
-  grid.innerHTML = list.map((p) => `
+  grid.innerHTML = withAvif(list.map((p) => `
     <article class="product-card reveal">
       <a class="product-media" href="${esc(p.url)}" aria-label="${esc(p.name)} ${esc(p.color)}">
         ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
@@ -124,7 +124,7 @@ function renderProductGrid() {
         <div class="product-row"><span>${esc(p.color)}</span><span>${fmtPrice(p.price)}</span></div>
         <a class="add-btn" href="${esc(p.url)}">${p.price == null ? 'View item' : 'Shop now'}</a>
       </div>
-    </article>`).join('');
+    </article>`).join(''));
 
 }
 
