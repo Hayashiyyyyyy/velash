@@ -540,7 +540,7 @@ let logoY = 0.7, logoScale = 1, portrait = false, skyLevel = 1;
 function layoutLogo(w, h) {
   portrait = w / h < 0.9;
   // phones use the same look as desktop (stone size, brightness, wreath, glow); only the framing differs
-  wreathPivot.scale.setScalar(1.0);
+  wreathPivot.scale.setScalar(portrait ? 1.6 : 1.0);   // phones: the wreath stays readable on a small screen
   logoUniforms.uLift.value = 0;
   logoUniforms.uStone.value = 10.5;
   // phones: cleaner, higher-contrast image (darker sky, less glow / grain / frost / colour fringing)
