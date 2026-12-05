@@ -26,6 +26,7 @@
   });
 
   const set = (s, i, pinned) => {
+    if (s.imgs[i] && s.imgs[i].loading === 'lazy') s.imgs[i].loading = 'eager';   // the photo on show must load now
     if (pinned) { const nx = s.imgs[i + 1]; if (nx && nx.loading === 'lazy') nx.loading = 'eager'; }
     if (i === s.active) return;
     s.active = i;

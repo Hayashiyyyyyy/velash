@@ -121,3 +121,14 @@ body::after { display: none !important; }
 .story-caps { display: none; }
 @media (max-width: 900px) { .story-caps { display: block; } }
 .story-frame { transform: translateZ(0); }
+
+/* landscape phones: photo left, copy right (like desktop); the stacked portrait layout leaves no room */
+@media (max-width: 900px) and (orientation: landscape) {
+  .story-body { display: grid !important; grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 20px !important; }
+  .story-media { top: 0 !important; height: 100svh !important; padding: 12px 0 !important; display: block !important; }
+  .story-frame, .story-body.no-swatches .story-frame { height: calc(100% - 40px) !important; }
+  .story-caps { display: none !important; }
+  .story-steps { visibility: visible !important; margin-top: 0 !important; padding: 20svh 0 30svh !important; }
+  .story-step { min-height: 90svh !important; display: flex; flex-direction: column; justify-content: center; }
+  .story-step h3 { font-size: clamp(24px, 4.4vw, 36px) !important; }
+}

@@ -110,3 +110,11 @@
   .product-grid .product-name { font-size: 14px !important; }
   .product-grid .product-row { font-size: 13px !important; }
 }
+
+/* landscape phones: photo left (swipe), details right, so the photo fits the short screen */
+@media (max-width: 900px) and (orientation: landscape) {
+  .pdp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 64px 16px 40px; }
+  .pdp-media { position: sticky; top: 64px; }
+  .pdp-shot img { max-height: calc(100svh - 96px); width: 100%; object-fit: contain; }
+  .pdp-info { padding: 0 !important; }
+}

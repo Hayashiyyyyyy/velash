@@ -76,10 +76,15 @@
 }
 
 /* ---------- shop (phones): first item large, the rest in two columns ---------- */
-@media (max-width: 900px) {
+@media (max-width: 600px) and (orientation: portrait) {
   .product-grid .product-card:first-child { grid-column: 1 / -1; }
   .product-grid .product-card:first-child .product-name { font-size: 16px !important; }
+}
+@media (max-width: 900px) {
   .soon .viewer { margin-top: 4px; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  .product-grid { grid-template-columns: repeat(3, 1fr) !important; }
 }
 
 /* ---------- collection: photos link to their product ---------- */
