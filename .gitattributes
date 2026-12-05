@@ -1,0 +1,6 @@
+# one line-ending style for everyone (Windows / Mac / Linux), binary files untouched
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff2 binary

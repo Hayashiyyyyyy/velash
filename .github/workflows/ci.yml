@@ -1,0 +1,27 @@
+# Runs on every pull request and on pushes to main.
+# 1) the build must reproduce the committed docs/ exactly (nobody edits generated files by hand)
+# 2) the safety / catalogue / size checks must pass
+# 3) no known high-severity vulnerabilities in dependencies
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: docs/ is up to date with src/
+        run: git diff --exit-code -- docs || (echo "::error::docs/ is out of date — run npm run build and commit the result" && exit 1)
+      - run: npm run check
+      - run: npm audit --audit-level=high

@@ -1,0 +1,83 @@
+// VE:LASH automated checks — run with `npm run check` (CI runs it on every pull request).
+// Fails (exit 1) on anything that would weaken security, break the catalogue or blow the size budget.
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join, extname } from 'node:path';
+
+const errors = [];
+const fail = (msg) => errors.push(msg);
+const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+
+/* ---------- 1. published pages: security rules ---------- */
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests";
+const pages = [
+  ...readdirSync('docs').filter((f) => f.endsWith('.html')).map((f) => join('docs', f)),
+  ...(existsSync('docs/products') ? readdirSync('docs/products').filter((f) => f.endsWith('.html')).map((f) => join('docs/products', f)) : []),
+];
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+  if (!csp) fail(`${file}: Content-Security-Policy meta tag missing`);
+  else if (csp[1] !== CSP) fail(`${file}: CSP differs from the agreed policy (see design/DESIGN.md)`);
+  const noJsonLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
+  if (/<script(?![^>]*\bsrc=)[^>]*>[^<]*\S/i.test(noJsonLd)) fail(`${file}: inline <script> (only external files are allowed)`);
+  if (/\sstyle="/i.test(html)) fail(`${file}: inline style="" attribute (blocked by CSP; use a class)`);
+  if (/\son[a-z]+="/i.test(html)) fail(`${file}: inline event handler (on...="")`);
+  if (/(src|href)="http:\/\//i.test(html)) fail(`${file}: insecure http:// URL`);
+  for (const a of html.match(/<a [^>]*target="_blank"[^>]*>/g) || []) {
+    if (!/rel="noopener noreferrer"/.test(a)) fail(`${file}: target="_blank" link without rel="noopener noreferrer": ${a.slice(0, 80)}`);
+  }
+}
+
+/* ---------- 2. source: no secrets, no unsafe patterns ---------- */
+const sources = [...walk('src'), 'build.mjs', ...walk('scripts')].filter((f) => ['.js', '.mjs', '.css', '.json'].includes(extname(f)));
+for (const file of sources) {
+  if (file.endsWith('check.mjs')) continue;
+  const s = readFileSync(file, 'utf8');
+  if (/shpat_[0-9a-f]{16,}|shpss_[0-9a-f]{16,}|sk_live_[0-9a-zA-Z]{10,}/.test(s)) fail(`${file}: looks like a secret / admin token — never commit these`);
+  if (/\beval\s*\(|new Function\s*\(/.test(s)) fail(`${file}: eval / new Function is not allowed`);
+  if (/document\.write\s*\(/.test(s)) fail(`${file}: document.write is not allowed`);
+  if (file.startsWith(join('src', 'js')) && /\$\{p\.(name|color|badge|url|title|img|hover)\}/.test(s)) fail(`${file}: catalogue text inserted into HTML without esc()`);
+}
+
+/* ---------- 3. catalogue (src/data/products.json) ---------- */
+const cat = JSON.parse(readFileSync('src/data/products.json', 'utf8'));
+if (!['base', 'site'].includes(cat.checkout)) fail('products.json: "checkout" must be "base" or "site"');
+if (!/^https:\/\//.test(cat.baseStore || '')) fail('products.json: "baseStore" must be an https URL');
+const handles = new Set();
+const sizes = (id) => (id.startsWith('shoot/') ? ['', '-800', '-1200'] : ['', '-640', '-1000']);
+const imgExists = (id) => sizes(id).every((sfx) => existsSync(`docs/assets/img/${id}${sfx}.webp`));
+for (const p of cat.products || []) {
+  const where = `products.json → ${p.handle || '(no handle)'}`;
+  if (!/^[a-z0-9-]+$/.test(p.handle || '')) fail(`${where}: handle must be lowercase letters, digits and hyphens`);
+  if (handles.has(p.handle)) fail(`${where}: duplicate handle`);
+  handles.add(p.handle);
+  if (!p.title) fail(`${where}: title missing`);
+  if (!['active', 'coming_soon', 'archived'].includes(p.status)) fail(`${where}: status must be active / coming_soon / archived`);
+  if (p.price !== null && !(Number.isInteger(p.price) && p.price > 0)) fail(`${where}: price must be a positive integer (yen) or null`);
+  if (p.status === 'active' && p.price === null) fail(`${where}: an active product needs a price`);
+  if (!Array.isArray(p.colors) || !p.colors.length) fail(`${where}: at least one colour is required`);
+  for (const c of p.colors || []) for (const id of c.images || []) if (!imgExists(id)) fail(`${where}: image "${id}" (all sizes) not found in docs/assets/img`);
+  if (cat.checkout === 'base' && p.status === 'active' && !/^https:\/\//.test(p.base?.url || '')) fail(`${where}: active product needs base.url (https) in BASE mode`);
+}
+
+/* ---------- 4. size budget (raw bytes of the built files and photos) ---------- */
+const BUDGET = { 'docs/assets/js/site.js': 60e3, 'docs/assets/css/site.css': 130e3, 'docs/assets/js/hero.js': 600e3 };
+for (const [f, max] of Object.entries(BUDGET)) {
+  if (!existsSync(f)) { fail(`${f}: missing — run npm run build`); continue; }
+  const size = statSync(f).size;
+  if (size > max) fail(`${f}: ${(size / 1024).toFixed(1)} KB is over the ${(max / 1024).toFixed(0)} KB budget`);
+}
+// photos: the 2000px lookbook files (sent only to large screens) may be bigger than everything else
+for (const f of walk('docs/assets/img')) {
+  const size = statSync(f).size;
+  const max = /shoot[\\/]dsc\d+\.webp$/.test(f) ? 520e3 : 400e3;
+  if (size > max) fail(`${f}: ${(size / 1024).toFixed(0)} KB is over ${(max / 1024).toFixed(0)} KB (re-encode with scripts/images.mjs)`);
+}
+
+/* ---------- report ---------- */
+if (errors.length) {
+  for (const e of errors) console.error(`FAIL  ${e}`);
+  console.error(`\n${errors.length} problem(s). See design/DESIGN.md for the rules.`);
+  process.exit(1);
+}
+console.log(`ok    ${pages.length} pages, ${sources.length} source files, ${cat.products.length} products checked`);
