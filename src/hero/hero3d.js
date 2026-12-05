@@ -555,7 +555,7 @@ function layoutLogo(w, h) {
   const bottom = (headline ? headline.offsetTop : h * 0.6) - 24;
   const pxPerWorld = h / (2 * baseZ * Math.tan(THREE.MathUtils.degToRad(20)));
   const availH = Math.max(60, bottom - top);
-  logoScale = Math.min(1.9, (w * 0.94) / (LOGO_W * pxPerWorld), (availH * 0.9) / (LOGO_H * pxPerWorld)); // whole logo incl. spike tips on screen, like desktop
+  logoScale = Math.min(1.9, (w * 1.3) / (LOGO_W * pxPerWorld), (availH * 1.3) / (LOGO_H * pxPerWorld)); // large on phones: letters fill the width, spike tips may run off the edges
   const centerPx = top + (bottom - top) * 0.62; // sit a little low in the band, closer to the headline
   logoY = 0.3 + (h / 2 - centerPx) / pxPerWorld;
 }
