@@ -138,7 +138,7 @@ const glints = [];
 const GLINT_SPOTS = [[0.289, 0.211], [0.684, 0.468], [0.123, 0.513], [0.333, 0.532], [0.505, 0.689], [0.708, 0.251], [0.587, 0.351], [0.331, 0.391],
   [0.457, 0.593], [0.765, 0.42], [0.235, 0.405], [0.203, 0.723], [0.273, 0.647], [0.556, 0.481], [0.777, 0.764], [0.708, 0.738]];
 function placeGlints() {
-  for (const [x, y] of GLINT_SPOTS.slice(0, lite ? 9 : 16)) {
+  for (const [x, y] of GLINT_SPOTS) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, fog: false }));
     s.position.set((x - 0.5) * LOGO_W, (0.5 - y) * LOGO_H, DEPTH / 2 + 0.03);
     s.userData = { ph: Math.random() * 10, sp: 0.6 + Math.random() * 0.9, big: 0.45 + Math.random() * 0.45 };
@@ -539,13 +539,14 @@ function resize() {
 let logoY = 0.7, logoScale = 1, portrait = false, skyLevel = 1;
 function layoutLogo(w, h) {
   portrait = w / h < 0.9;
-  wreathPivot.scale.setScalar(portrait ? 1.6 : 1.0);       // wreath must stay readable on a small screen
-  logoUniforms.uLift.value = portrait ? 1 : 0;
-  logoUniforms.uStone.value = portrait ? 7.2 : 10.5;          // bigger stones on small screens -> crisp, not noisy
+  // phones use the same look as desktop (stone size, brightness, wreath, glow); only the framing differs
+  wreathPivot.scale.setScalar(1.0);
+  logoUniforms.uLift.value = 0;
+  logoUniforms.uStone.value = 10.5;
   // phones: cleaner, higher-contrast image (darker sky, less glow / grain / frost / colour fringing)
   fx.uniforms.uClean.value = 1;                                // no scanlines / frost; minimal grain
-  bloom.strength = portrait ? 0.2 : 0.22;
-  bloom.radius = portrait ? 0.12 : 0.45;   // tight glow on phones so thin strokes stay crisp
+  bloom.strength = 0.22;
+  bloom.radius = 0.45;
   skyLevel = 0.06;                           // near-black so the diamonds carry the scene
   if (!portrait) { logoY = 0.7; logoScale = 1; return; }
   const headline = document.querySelector('.hero-bottom');
@@ -554,7 +555,7 @@ function layoutLogo(w, h) {
   const bottom = (headline ? headline.offsetTop : h * 0.6) - 24;
   const pxPerWorld = h / (2 * baseZ * Math.tan(THREE.MathUtils.degToRad(20)));
   const availH = Math.max(60, bottom - top);
-  logoScale = Math.min(1.9, (w * 1.3) / (LOGO_W * pxPerWorld), (availH * 1.3) / (LOGO_H * pxPerWorld)); // whole logo on screen, like desktop // letters bigger; spike tips may run off the edges
+  logoScale = Math.min(1.9, (w * 0.94) / (LOGO_W * pxPerWorld), (availH * 0.9) / (LOGO_H * pxPerWorld)); // whole logo incl. spike tips on screen, like desktop
   const centerPx = top + (bottom - top) * 0.62; // sit a little low in the band, closer to the headline
   logoY = 0.3 + (h / 2 - centerPx) / pxPerWorld;
 }
