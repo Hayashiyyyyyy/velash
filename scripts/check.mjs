@@ -44,6 +44,16 @@ for (const file of sources) {
   if (file.startsWith(join('src', 'js')) && /\$\{p\.(name|color|badge|url|title|img|hover)\}/.test(s)) fail(`${file}: catalogue text inserted into HTML without esc()`);
 }
 
+/* ---------- 2b. published folder: nothing private, security.txt still valid ---------- */
+for (const f of walk('docs')) {
+  const rel = f.replace(/\\/g, '/');
+  if (/\.(map|env|key|pem|p12|log|bak|ts|mjs)$|(^|\/)(package(-lock)?\.json|\.git|\.DS_Store|Thumbs\.db)$/i.test(rel)) fail(`${rel}: this kind of file must not be published (docs/ is public)`);
+}
+const sec = existsSync('docs/.well-known/security.txt') ? readFileSync('docs/.well-known/security.txt', 'utf8') : '';
+const exp = sec.match(/^Expires:\s*(.+)$/m);
+if (!exp) fail('docs/.well-known/security.txt: missing (or no Expires line)');
+else if (new Date(exp[1]) < new Date(Date.now() + 30 * 864e5)) fail('docs/.well-known/security.txt: Expires is less than 30 days away — update the date');
+
 /* ---------- 3. catalogue (src/data/products.json) ---------- */
 const cat = JSON.parse(readFileSync('src/data/products.json', 'utf8'));
 if (!['base', 'site'].includes(cat.checkout)) fail('products.json: "checkout" must be "base" or "site"');

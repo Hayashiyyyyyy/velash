@@ -1,0 +1,6 @@
+# VE:LASH — how to report a security problem (RFC 9116)
+Contact: https://github.com/Hayashiyyyyyy/velash/security/advisories/new
+Policy: https://github.com/Hayashiyyyyyy/velash/blob/main/SECURITY.md
+Preferred-Languages: ja, en
+Canonical: https://hayashiyyyyyy.github.io/velash/.well-known/security.txt
+Expires: 2027-12-31T23:59:59.000Z

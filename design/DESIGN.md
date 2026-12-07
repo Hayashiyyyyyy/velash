@@ -184,6 +184,10 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | カート | ブラウザ保存データは読み込み時に形式・数量を検証してから使う |
 | 秘密情報 | Shopify の**管理用トークンは絶対にコミットしない**（公開用 Storefront トークンのみ可）。`npm run check` が典型的な形式を検出 |
 | 依存関係 | Dependabot が毎週更新PR、CI で `npm audit`（high 以上で失敗） |
+| 脆弱性の検知 | GitHub の Dependabot アラート・自動修正PR・シークレットスキャン（秘密情報を含む push を拒否）を有効化。CodeQL がコードを毎週＋PRごとに静的解析 |
+| 脆弱性の報告窓口 | GitHub の非公開報告（Security → Report a vulnerability）。（RFC 9116）で案内。期限切れは  が検出 |
+| 公開フォルダの検査 |  にソースマップ・設定ファイル・鍵などが入ると  が失敗 |
+| CI の権限 | 読み取りのみ（）、チェックアウトに認証情報を残さない |
 
 **GitHub Pages の制約**：HTTPヘッダー（HSTS・`frame-ancestors` など）を設定できません。これらが必要になったら Cloudflare Pages / Netlify 等への移行を検討します。
 
