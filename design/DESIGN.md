@@ -127,6 +127,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | `15-story.js` | 製品ストーリー（写真固定＋説明の切替） | トップ |
 | `16-interaction.js` | リンク先の先読み・棚のドラッグ・色の丸・見出しのタップ・タブ名 | 全ページ |
 | `17-look-nav.js` | コレクションの項目ジャンプバー | コレクション |
+| `18-teaser.js` | Collection 02 のティーザー動画（画面に入ったら読み込み・音なし自動再生・一時停止ボタン・画面外で停止。動きを減らす設定／データセーバーでは自動再生しない） | トップ |
 
 実行順＝番号順。`04-new-drop.js` が描いたカードに `05-reveal.js` が出現演出を付けるなど、順番に依存する箇所があるため、番号を入れ替える時は動作を確認すること。
 
@@ -174,7 +175,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 
 | 対策 | 内容 |
 |------|------|
-| CSP（読み込み許可ルール） | 全ページに同一のポリシー：`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests` |
+| CSP（読み込み許可ルール） | 全ページに同一のポリシー：`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests` |
 | インライン禁止 | `<script>` の中身・`onclick` などのイベント属性・`style=""` を使わない（CSPで動作しない＝XSSの入口を塞ぐ） |
 | 外部依存なし | フォント・ライブラリを含め全て自サイトから配信。第三者への通信ゼロ |
 | エスケープ | HTMLに文字列を埋め込む箇所は `esc()`（JS）／`h()`（build.mjs）を通す |
@@ -191,7 +192,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 
 **GitHub Pages の制約**：HTTPヘッダー（HSTS・`frame-ancestors` など）を設定できません。これらが必要になったら Cloudflare Pages / Netlify 等への移行を検討します。
 
-現在は通信・フォーム送信・動画・マニフェストをすべて `'none'`（禁止）にしています。新しい外部サービス（フォーム送信先・Shopify など）を使う時は、CSP の該当項目（`connect-src` / `form-action` など）に**そのドメインだけ**を追加し、`scripts/check.mjs` の `CSP` も同時に更新します。
+現在は通信・フォーム送信・マニフェストを `'none'`（禁止）、動画は自サイトのファイルのみ（`media-src 'self'`）にしています。新しい外部サービス（フォーム送信先・Shopify など）を使う時は、CSP の該当項目（`connect-src` / `form-action` など）に**そのドメインだけ**を追加し、`scripts/check.mjs` の `CSP` も同時に更新します。
 
 ---
 
@@ -203,6 +204,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | `site.css` | 130 KB（現在 約93 KB） |
 | `hero.js` | 600 KB（現在 約562 KB・通信時は圧縮で約145 KB） |
 | 写真 1枚 | 400 KB（ルックブックの2000px版のみ 520 KB） |
+| 動画 1本 | 3 MB（音声なし・720px幅・30fps の H.264 MP4。素材は ffmpeg で書き出す） |
 
 - 写真は端末に合ったサイズを自動選択（`srcset` / `sizes`）。商品写真 640/1000/1600px、撮影写真 800/1200/2000px。
 - 画面外の写真は遅延読み込み（`loading="lazy"`）。製品ストーリーの写真は近づいてから読み込む。

@@ -22,7 +22,7 @@ const withAvif = (html) => html.replace(/<img ([^>]*?)srcset="([^"]+\.webp[^"]*)
   return `<picture><source type="image/avif" srcset="${set.replace(/\.webp/g, '.avif')}"${sizes ? ` sizes="${sizes[1]}"` : ''}>${m}</picture>`;
 });
 const imgSet = (id) => {
-  const shoot = id.startsWith('shoot/');
+  const shoot = /^shoot\d*\//.test(id);   // shoot/, shoot2/ ... : lookbook sizes
   const src = `${IMG}${id}.webp`, small = `${IMG}${id}${shoot ? '-800' : '-640'}.webp`;
   const srcset = shoot ? `${small} 800w, ${IMG}${id}-1200.webp 1200w, ${src} 2000w` : `${small} 640w, ${IMG}${id}-1000.webp 1000w, ${src} 1600w`;
   return { src, small, srcset, w: shoot ? 2000 : 1600, sw: shoot ? 800 : 640 };

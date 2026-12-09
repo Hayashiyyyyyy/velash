@@ -12,6 +12,66 @@
   ],
   "products": [
     {
+      "handle": "bomber-jacket",
+      "title": "Bomber Jacket",
+      "status": "coming_soon",
+      "price": null,
+      "description": "胸にロゴ、背中に円形のグラフィックを配したボンバージャケット。（商品名・説明は仮）",
+      "colors": [
+        {
+          "name": "Black",
+          "swatch": "#111111",
+          "images": [
+            "shoot2/dsc08852",
+            "shoot2/dsc08856",
+            "shoot2/dsc08868",
+            "shoot2/dsc08934"
+          ]
+        }
+      ],
+      "sizes": [],
+      "sizeChart": null,
+      "card": {
+        "image": "shoot2/dsc08852",
+        "hover": "shoot2/dsc08856",
+        "photo": true
+      },
+      "shopify": {
+        "productId": null,
+        "variants": {}
+      }
+    },
+    {
+      "handle": "07-zip-hoodie",
+      "title": "07 Zip Hoodie",
+      "status": "coming_soon",
+      "price": null,
+      "description": "胸に「07」のグラフィック、袖にロゴを配したジップパーカー。（商品名・説明は仮）",
+      "colors": [
+        {
+          "name": "Black",
+          "swatch": "#111111",
+          "images": [
+            "shoot2/dsc08885",
+            "shoot2/dsc08876",
+            "shoot2/dsc08898",
+            "shoot2/dsc08892"
+          ]
+        }
+      ],
+      "sizes": [],
+      "sizeChart": null,
+      "card": {
+        "image": "shoot2/dsc08885",
+        "hover": "shoot2/dsc08898",
+        "photo": true
+      },
+      "shopify": {
+        "productId": null,
+        "variants": {}
+      }
+    },
+    {
       "handle": "full-zip-hoodie",
       "title": "VE:LASH Full-Zip Hoodie",
       "status": "active",

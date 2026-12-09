@@ -105,11 +105,14 @@ function renderChrome() {
 }
 
 /* ---------- product grid ---------- */
+// every .product-grid on the page: data-filter="available" (on sale) or "soon" (coming soon, except data-exclude handles)
 function renderProductGrid() {
-  const grid = document.getElementById('product-grid');
-  if (!grid) return;
-  const list = grid.dataset.filter === 'available' ? PRODUCTS.filter((p) => p.price != null) : PRODUCTS;
-  const count = document.getElementById('item-count');
+  document.querySelectorAll('.product-grid[data-filter]').forEach(renderGrid);
+}
+function renderGrid(grid) {
+  const skip = (grid.dataset.exclude || '').split(' ');
+  const list = PRODUCTS.filter((p) => (grid.dataset.filter === 'available' ? p.price != null : p.price == null) && !skip.includes(p.handle));
+  const count = grid.id === 'product-grid' && document.getElementById('item-count');
   if (count) count.textContent = `${list.length} items`;
   grid.innerHTML = withAvif(list.map((p) => `
     <article class="product-card reveal">

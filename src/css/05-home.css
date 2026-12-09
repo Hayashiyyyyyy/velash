@@ -132,3 +132,27 @@ body::after { display: none !important; }
   .story-step { min-height: 90svh !important; display: flex; flex-direction: column; justify-content: center; }
   .story-step h3 { font-size: clamp(24px, 4.4vw, 36px) !important; }
 }
+
+/* ---------- Collection 02 teaser film (top page, right under the 3D logo) ---------- */
+.teaser { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 110px); max-width: 1320px; margin: 0 auto; padding: 120px 40px; }
+.teaser-media { position: relative; height: min(82vh, 860px); aspect-ratio: 9 / 16; background: #0b0b0e; overflow: hidden; }
+.teaser-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.teaser-toggle {
+  position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(8, 8, 12, .6); border: 1px solid rgba(236, 235, 242, .25);
+}
+.teaser-toggle::before, .teaser-toggle::after { content: ""; position: absolute; top: 14px; width: 3px; height: 14px; background: var(--fg); border-radius: 2px; }
+.teaser-toggle::before { left: 16px; } .teaser-toggle::after { right: 16px; }
+.teaser-toggle:not(.is-playing)::before { left: 17px; width: 0; height: 0; background: none; border-radius: 0; border-left: 12px solid var(--fg); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.teaser-toggle:not(.is-playing)::after { display: none; }
+.teaser-k { font-size: 14px; font-weight: 600; color: #ff7ab8; margin-bottom: 14px; }
+.teaser-title { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(44px, 6vw, 96px); line-height: .9; letter-spacing: -.045em; }
+.teaser-sub { margin-top: 22px; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.7; color: rgba(236, 235, 242, .75); }
+.teaser-links { justify-content: flex-start; flex-wrap: wrap; gap: 14px 28px; margin-top: 26px; }
+@media (max-width: 900px) {
+  .teaser { display: block; padding: 72px 0 32px; }
+  .teaser-media { width: 100%; height: auto; max-height: 86svh; margin: 0 auto; }
+  .teaser-copy { padding: 22px 16px 0; }
+  .teaser-title { font-size: clamp(36px, 11vw, 52px); }
+  .teaser-links { gap: 12px 22px; }
+}

@@ -8,7 +8,7 @@ const fail = (msg) => errors.push(msg);
 const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
 /* ---------- 1. published pages: security rules ---------- */
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests";
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests";
 const pages = [
   ...readdirSync('docs').filter((f) => f.endsWith('.html')).map((f) => join('docs', f)),
   ...(existsSync('docs/products') ? readdirSync('docs/products').filter((f) => f.endsWith('.html')).map((f) => join('docs/products', f)) : []),
@@ -59,7 +59,7 @@ const cat = JSON.parse(readFileSync('src/data/products.json', 'utf8'));
 if (!['base', 'site'].includes(cat.checkout)) fail('products.json: "checkout" must be "base" or "site"');
 if (!/^https:\/\//.test(cat.baseStore || '')) fail('products.json: "baseStore" must be an https URL');
 const handles = new Set();
-const sizes = (id) => (id.startsWith('shoot/') ? ['', '-800', '-1200'] : ['', '-640', '-1000']);
+const sizes = (id) => (/^shoot\d*\//.test(id) ? ['', '-800', '-1200'] : ['', '-640', '-1000']);
 const imgExists = (id) => sizes(id).every((sfx) => existsSync(`docs/assets/img/${id}${sfx}.webp`) && existsSync(`docs/assets/img/${id}${sfx}.avif`));
 for (const p of cat.products || []) {
   const where = `products.json → ${p.handle || '(no handle)'}`;
@@ -85,8 +85,14 @@ for (const [f, max] of Object.entries(BUDGET)) {
 // photos: the 2000px lookbook files (sent only to large screens) may be bigger than everything else
 for (const f of walk('docs/assets/img')) {
   const size = statSync(f).size;
-  const max = /shoot[\\/]dsc\d+\.webp$/.test(f) ? 520e3 : 400e3;
+  const max = /shoot\d*[\\/]dsc\d+\.(webp|avif)$/.test(f) ? 520e3 : 400e3;
   if (size > max) fail(`${f}: ${(size / 1024).toFixed(0)} KB is over ${(max / 1024).toFixed(0)} KB (re-encode with scripts/images.mjs)`);
+}
+
+// videos: short, muted web cuts only (re-encode long / raw footage before adding)
+if (existsSync('docs/assets/video')) for (const f of walk('docs/assets/video')) {
+  const size = statSync(f).size;
+  if (size > 3e6) fail(`${f}: ${(size / 1048576).toFixed(1)} MB is over the 3 MB video budget`);
 }
 
 /* ---------- report ---------- */

@@ -25,7 +25,7 @@ const withAvif = (html) => html.replace(/<img ([^>]*?)srcset="([^"]+\.webp[^"]*)
 const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const yen = (n) => (n == null ? 'COMING SOON' : '¥' + n.toLocaleString('ja-JP'));
 const img = (id) => {
-  const s = id.startsWith('shoot/'), src = `assets/img/${id}.webp`, small = `assets/img/${id}${s ? '-800' : '-640'}.webp`;
+  const s = /^shoot\d*\//.test(id), src = `assets/img/${id}.webp`, small = `assets/img/${id}${s ? '-800' : '-640'}.webp`;
   return { src, small, srcset: s ? `${small} 800w, assets/img/${id}-1200.webp 1200w, ${src} 2000w` : `${small} 640w, assets/img/${id}-1000.webp 1000w, ${src} 1600w` };
 };
 const page = ({ title, desc, body, base = '', canonical, head = '', pageKey = 'shop' }) => `<!doctype html>
@@ -91,10 +91,10 @@ for (const p of CATALOG.products) {
         <p class="opt-label">Color — <span id="pdp-color">${h(c.name)}</span></p>
         <div class="pdp-colors">${p.colors.map((x, i) => `<button type="button" data-color="${h(x.name)}" data-swatch="${h(x.swatch)}" aria-pressed="${i === 0}" aria-label="${h(x.name)}"></button>`).join('')}</div>
       </div>
-      <div class="pdp-opt">
+      ${p.sizes.length ? `<div class="pdp-opt">
         <p class="opt-label">Size</p>
         <div class="pdp-sizes">${p.sizes.map((s) => `<button type="button" data-size="${h(s)}" aria-pressed="false">${h(s)}</button>`).join('')}</div>
-      </div>
+      </div>` : ''}
       ${buyable && viaBase && p.base ? `<div class="pdp-buy">
         <a class="add-btn pdp-add" href="${h(p.base.url)}" target="_blank" rel="noopener noreferrer">Buy on BASE ↗</a>
       </div>

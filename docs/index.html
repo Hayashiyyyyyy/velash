@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,6 +52,22 @@
   </section>
   </div>
 
+
+  <!-- Collection 02 teaser film: muted loop, plays only while on screen (16-teaser.js) -->
+  <section class="teaser" id="teaser" aria-label="Collection 02">
+    <div class="teaser-media">
+      <video class="teaser-video" muted playsinline loop preload="none" poster="assets/video/c02-teaser-poster.webp" aria-label="Collection 02 ティーザー映像">
+        <source src="assets/video/c02-teaser.mp4" type="video/mp4">
+      </video>
+      <button type="button" class="teaser-toggle" aria-label="再生"></button>
+    </div>
+    <div class="teaser-copy">
+      <p class="teaser-k">Collection 02 — Coming soon</p>
+      <h2 class="teaser-title">Collection<br>02</h2>
+      <p class="teaser-sub">ボンバージャケットと「07」ジップパーカー。</p>
+      <p class="story-links teaser-links"><a href="collection.html#c02">ルックブック</a><a href="products/bomber-jacket.html">Bomber Jacket</a><a href="products/07-zip-hoodie.html">07 Zip Hoodie</a></p>
+    </div>
+  </section>
 
   <!-- New Drop shelf (horizontal, arrows) -->
   <section class="track" id="track" aria-label="New Drop">
