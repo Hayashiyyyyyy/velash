@@ -40,10 +40,10 @@
   };
   video.addEventListener('play', () => requestAnimationFrame(tick));
 
-  // phones: the copy rises in once the film has (almost) filled the screen
-  const media = root.querySelector('.teaser-media');
+  // the copy rises in as the stage locks in place (phones: once the film has almost filled the screen)
+  const phone = matchMedia('(max-width: 900px) and (orientation: portrait)');
   Frame.onScroll(() => {
-    const r = media.getBoundingClientRect();
-    setClass(root, 'is-in', r.top <= innerHeight * 0.12 && r.bottom > innerHeight * 0.5);
+    const r = root.getBoundingClientRect();
+    setClass(root, 'is-in', r.top <= innerHeight * (phone.matches ? 0.12 : 0.3) && r.bottom > innerHeight * 0.5);
   });
 })();

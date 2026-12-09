@@ -43,20 +43,20 @@
 
 /* ---------- collection (phones): two-column lookbook + pinned jump bar ---------- */
 .look-nav { display: none; }
+.look-nav a { position: relative; font-weight: 500; letter-spacing: .01em; color: rgba(236, 235, 242, .55); white-space: nowrap; transition: color .3s; }
+.look-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--fg); transform: scaleX(0); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+.look-nav a.on { color: var(--fg); }
+.look-nav a.on::after { transform: none; }
 @media (max-width: 900px) {
   .look-nav {
-    display: flex; gap: 8px; position: sticky; top: 0; z-index: 40; overflow-x: auto; scrollbar-width: none;
-    padding: 10px 12px; background: rgba(5, 5, 8, .94); border-bottom: 1px solid rgba(236, 235, 242, .12);
+    display: flex; gap: 22px; position: sticky; top: 0; z-index: 40; overflow-x: auto; scrollbar-width: none;
+    padding: 0 18px; background: rgba(5, 5, 8, .97); border-bottom: 1px solid rgba(236, 235, 242, .12);
     transition: top .45s cubic-bezier(.16, 1, .3, 1);
   }
   .look-nav::-webkit-scrollbar { display: none; }
   /* while the header is showing, sit just below it */
   .site-header:not(.is-hidden) ~ main .look-nav, .site-header:not(.is-hidden) ~ .look-nav { top: 66px; }
-  .look-nav a {
-    flex: none; padding: 9px 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
-    color: rgba(236, 235, 242, .62); border: 1px solid rgba(236, 235, 242, .18); transition: color .3s, background .3s, border-color .3s;
-  }
-  .look-nav a.on { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+  .look-nav a { flex: none; padding: 15px 0 13px; font-size: 14px; }
   .look-text, .look-card[id] { scroll-margin-top: 130px; }
 
   /* two columns; wide shots span both; gaps filled automatically */
@@ -143,17 +143,13 @@
 /* ---------- collection (desktop): 4-column tiles, full-width intros, pinned jump bar ---------- */
 @media (min-width: 901px) {
   .look-nav {
-    display: flex; justify-content: center; gap: 10px; position: sticky; top: 0; z-index: 40;
-    padding: 14px 24px; background: rgba(5, 5, 8, .92); border-bottom: 1px solid rgba(236, 235, 242, .1);
+    display: flex; justify-content: center; gap: 40px; position: sticky; top: 0; z-index: 40;
+    padding: 0 24px; background: rgba(5, 5, 8, .97); border-bottom: 1px solid rgba(236, 235, 242, .1);
     transition: top .45s cubic-bezier(.16, 1, .3, 1);
   }
   .site-header:not(.is-hidden) ~ main .look-nav { top: 66px; }
-  .look-nav a {
-    padding: 10px 18px; font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
-    color: rgba(236, 235, 242, .6); border: 1px solid rgba(236, 235, 242, .16); transition: color .3s, background .3s, border-color .3s;
-  }
-  .look-nav a:hover { color: var(--fg); border-color: rgba(236, 235, 242, .5); }
-  .look-nav a.on { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+  .look-nav a { padding: 19px 0 17px; font-size: 15px; }
+  .look-nav a:hover { color: var(--fg); }
   .look-text, .look-card[id] { scroll-margin-top: 150px; }
 
   .section.lookbook { max-width: 1480px; margin: 0 auto; padding-top: 48px !important; padding-bottom: 48px !important; }
@@ -188,3 +184,8 @@
 
 /* shop: coming-soon cards under the 3D viewer */
 .soon-grid { margin-top: 48px; }
+
+/* jump bar: small collection names between the tabs */
+.look-nav-g { flex: none; align-self: center; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(236, 235, 242, .32); white-space: nowrap; }
+.look-nav-g + a { margin-left: -8px; }
+.look-nav-g:not(:first-child) { padding-left: 18px; border-left: 1px solid rgba(236, 235, 242, .14); }
