@@ -30,4 +30,20 @@
   video.addEventListener('play', label);
   video.addEventListener('pause', label);
   label();
+
+  // thin playback line along the bottom of the film (runs only while playing)
+  const bar = root.querySelector('.teaser-bar i');
+  const tick = () => {
+    if (video.paused || !bar) return;
+    if (video.duration) bar.style.transform = `scaleX(${(video.currentTime / video.duration).toFixed(4)})`;
+    requestAnimationFrame(tick);
+  };
+  video.addEventListener('play', () => requestAnimationFrame(tick));
+
+  // phones: the copy rises in once the film has (almost) filled the screen
+  const media = root.querySelector('.teaser-media');
+  Frame.onScroll(() => {
+    const r = media.getBoundingClientRect();
+    setClass(root, 'is-in', r.top <= innerHeight * 0.12 && r.bottom > innerHeight * 0.5);
+  });
 })();
