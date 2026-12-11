@@ -8,6 +8,10 @@
   if (!root) return;
   const video = root.querySelector('video');
   const btn = root.querySelector('.teaser-toggle');
+  // cover image: fetched about a screen before the film arrives (it used to load with the page, far below the fold)
+  if (video.dataset.poster) new IntersectionObserver(([e], o) => {
+    if (e.isIntersecting) { video.poster = video.dataset.poster; o.disconnect(); }
+  }, { rootMargin: '100% 0px' }).observe(video);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
   let userPaused = !!calm, onScreen = false;
 

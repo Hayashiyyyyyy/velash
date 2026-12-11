@@ -684,3 +684,8 @@ body::after { opacity: .025 !important; }
   .nav-head { font-size: 11px !important; }
   .nav-social a { font-size: 13px !important; }
 }
+
+/* the product-shot ↔ model-shot cross-fade only runs while its card is on screen (16-interaction adds .xf-on);
+   off-screen cards used to keep repainting large photos forever */
+.product-media .hover-look, .t-media .t-hover { animation-play-state: paused; }
+.xf-on .hover-look, .xf-on .t-hover { animation-play-state: running; will-change: opacity; }

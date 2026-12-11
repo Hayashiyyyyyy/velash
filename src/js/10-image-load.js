@@ -31,3 +31,13 @@
     requestAnimationFrame(() => { queued = false; scan(); });
   }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* run the card cross-fade only while the card is visible (CSS pauses it otherwise) */
+(() => {
+  if (!('IntersectionObserver' in window)) { document.documentElement.classList.add('xf-on'); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('xf-on', e.isIntersecting)), { rootMargin: '10% 0px' });
+  const seen = new WeakSet();
+  const scan = () => document.querySelectorAll('.product-card, .t-card').forEach((c) => { if (!seen.has(c)) { seen.add(c); io.observe(c); } });
+  scan();
+  new MutationObserver(() => scan()).observe(document.body, { childList: true, subtree: true });
+})();

@@ -12,10 +12,10 @@ const BASE = 'C:/Users/taka1/AppData/Local/Temp/claude/996f94365e1c94fb/018e2ea2
 const OUT = 'docs/assets/img';
 
 const jobs = [];
-// lookbook shoot (5387x8080 originals): 2000 / 1200 / 800px (phones get 1200, not the desktop size)
+// lookbook shoot (5387x8080 originals): 2000 / 1600 / 1200 / 800px (phones get 1200; 1600 serves full-width photos on ~1440px screens)
 for (const f of readdirSync(`${OUT}/shoot`).filter((f) => /^dsc\d+\.webp$/.test(f))) {
   const n = f.replace('.webp', '');
-  jobs.push({ src: `${SHOOT}/${n.toUpperCase()}.jpg`, out: [[`${OUT}/shoot/${n}.webp`, 2000, 78], [`${OUT}/shoot/${n}-1200.webp`, 1200, 78], [`${OUT}/shoot/${n}-800.webp`, 800, 78]] });
+  jobs.push({ src: `${SHOOT}/${n.toUpperCase()}.jpg`, out: [[`${OUT}/shoot/${n}.webp`, 2000, 78], [`${OUT}/shoot/${n}-1600.webp`, 1600, 78], [`${OUT}/shoot/${n}-1200.webp`, 1200, 78], [`${OUT}/shoot/${n}-800.webp`, 800, 78]] });
 }
 // Collection 02 shoot: same sizes, into shoot2/
 if (existsSync(SHOOT2)) {
@@ -39,6 +39,8 @@ for (const [k, n] of Object.entries(line)) jobs.push({ src: `${DL}/${k}.jpg`, ou
 const NOISY = new Set(['hoodie-flat-front', 'hoodie-detail', 'hoodie-look-street']);
 let before = 0, after = 0, avifBytes = 0;
 if (process.env.ONLY) jobs.splice(0, jobs.length, ...jobs.filter((j) => j.out[0][0].includes(`/${process.env.ONLY}/`)));
+// WIDTH=1600 → write only that size (adding a new step without re-encoding the others)
+if (process.env.WIDTH) for (const j of jobs) j.out = j.out.filter((o) => o[1] === Number(process.env.WIDTH));
 for (const j of jobs) {
   if (!existsSync(j.src)) { console.log('missing original:', j.src); continue; }
   for (const [file, width, quality] of j.out) {

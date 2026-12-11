@@ -25,3 +25,14 @@ main > section:not(.page-hero) .section-title, .track-head .section-title, .reel
 /* newsletter: plain Japanese heading + one line of what you get */
 .nl-head { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif; font-weight: 700; font-size: clamp(20px, 1.8vw, 26px); letter-spacing: .04em; margin-bottom: 8px; }
 .nl-sub { font-size: 14px; color: rgba(236, 235, 242, .65); margin-bottom: 18px; }
+
+/* hero line: a small, quiet English credit under the 3D logo (no slogan) */
+.hero-copy.hero-en {
+  font-family: inherit !important; font-weight: 600 !important; text-transform: uppercase !important;
+  font-size: 13px !important; letter-spacing: .34em !important; line-height: 1.7 !important; color: var(--fg);
+}
+.hero-copy.hero-en span { font-weight: 400; color: rgba(236, 235, 242, .55); }
+@media (max-width: 900px) {
+  .hero-copy.hero-en { font-size: 11px !important; letter-spacing: .28em !important; }
+  .hero-copy.hero-en span { display: block; }
+}
