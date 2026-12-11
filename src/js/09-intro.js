@@ -1,4 +1,6 @@
-/* VE:LASH opening sequence (index only, once per browser session) */
+/* VE:LASH opening (index only, once per browser session)
+   black screen → a hairline draws across → the logo opens out of the line → a quiet caption → the black curtain lifts onto the 3D logo.
+   Tap / click anywhere (or Skip) to go straight in. */
 (function () {
   const intro = document.getElementById('intro');
   if (!intro) return;
@@ -18,51 +20,30 @@
   }
 
   body.classList.add('intro-lock');
-  const countEl = document.getElementById('intro-count');
-  const barEl = document.getElementById('intro-bar');
-  const textEl = document.getElementById('intro-text');
-  const finalText = textEl.textContent;
-  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+/<>=:';
-
-  const DURATION = 2200;
+  const HOLD = 2600;                       // time the logo is on screen before the curtain lifts
   let loaded = document.readyState === 'complete';
   addEventListener('load', () => { loaded = true; });
   const t0 = performance.now();
   let leaving = false;
 
-  function frame(now) {
+  requestAnimationFrame(() => requestAnimationFrame(() => intro.classList.add('go')));
+
+  const wait = () => {
     if (leaving) return;
-    const p = Math.min(1, (now - t0) / DURATION);
-    const eased = 1 - Math.pow(1 - p, 3);
-    const n = Math.floor(eased * 100);
-    countEl.textContent = String(n).padStart(3, '0');
-    barEl.style.transform = `scaleX(${eased})`;
-
-    // scramble text: letters settle from left to right
-    const settled = Math.floor(finalText.length * Math.min(1, p * 1.3));
-    textEl.textContent = finalText.split('').map((ch, i) =>
-      ch === ' ' || i < settled ? ch : glyphs[(Math.random() * glyphs.length) | 0]
-    ).join('');
-
-    if (p >= 1 && (loaded || now - t0 > DURATION + 2500)) { leave(); return; }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+    const t = performance.now() - t0;
+    if (t >= HOLD && (loaded || t > HOLD + 2500)) leave(); else setTimeout(wait, 100);
+  };
+  setTimeout(wait, HOLD);
 
   function leave() {
     if (leaving) return;
     leaving = true;
-    textEl.textContent = finalText;
-    countEl.textContent = '100';
-    barEl.style.transform = 'scaleX(1)';
-    intro.classList.add('leave');
-    setTimeout(finish, 350);
-    setTimeout(() => {
-      intro.remove();
-      body.classList.remove('intro-lock');
-    }, 1500);
-    sessionStorage.setItem('velash-intro', '1');
+    intro.classList.add('go', 'leave');
+    setTimeout(finish, 450);
+    setTimeout(() => { intro.remove(); body.classList.remove('intro-lock'); }, 1600);
+    try { sessionStorage.setItem('velash-intro', '1'); } catch (e) {}
   }
 
+  intro.addEventListener('click', leave);
   document.getElementById('intro-skip').addEventListener('click', leave);
 })();

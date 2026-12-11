@@ -4,6 +4,7 @@
 //   npm run build
 import { build, transform } from 'esbuild';
 import postcss from 'postcss';
+import { glslMin } from './scripts/glsl-min.mjs';
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, statSync, rmSync } from 'node:fs';
 
 const OUT = 'docs/assets';
@@ -166,7 +167,7 @@ writeFileSync(`${OUT}/js/site.js`, 'const CATALOG=' + JSON.stringify(CATALOG) + 
 /* ---------- 3D hero: Three.js bundled with only what is used (tree-shaken), ES module ---------- */
 await build({
   entryPoints: ['src/hero/hero3d.js'], outfile: `${OUT}/js/hero.js`,
-  bundle: true, minify: !process.env.NOMIN, format: 'esm', target: ['es2020'], legalComments: 'none', drop: ['console', 'debugger'],   // library warnings are for developers only
+  bundle: true, minify: !process.env.NOMIN, format: 'esm', target: ['es2020'], legalComments: 'none', drop: ['console', 'debugger'], plugins: [glslMin],   // library warnings are for developers only; shader text minified
 });
 
 for (const f of [`${OUT}/css/site.css`, `${OUT}/js/site.js`, `${OUT}/js/hero.js`]) {
