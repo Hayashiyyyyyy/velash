@@ -216,3 +216,25 @@ body::after { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .teaser-copy > *, .teaser-media { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* ---------- PC: the film fills the whole screen (landscape cut), copy and item cards sit on the picture ---------- */
+@media (min-width: 901px) and (min-height: 561px) {
+  .teaser { height: 170vh; }
+  .teaser-stage { display: block; padding: 0; }
+  .teaser-stage::before { display: none; }
+  .teaser-media { position: absolute; inset: 0; height: 100%; max-height: none; width: 100%; aspect-ratio: auto; box-shadow: none; transform: scale(1.06); }
+  .teaser.is-in .teaser-media { transform: none; }
+  .teaser-video { object-position: 50% 50%; }
+  /* legibility: dark at the bottom-left where the copy sits, clear elsewhere */
+  .teaser-stage::after {
+    display: block; z-index: 1;
+    background: linear-gradient(to top, rgba(4, 6, 12, .82) 0%, rgba(4, 6, 12, .35) 34%, rgba(4, 6, 12, 0) 58%),
+                linear-gradient(to right, rgba(4, 6, 12, .55) 0%, rgba(4, 6, 12, 0) 48%);
+  }
+  .teaser-copy { position: absolute; z-index: 2; left: clamp(28px, 5vw, 88px); bottom: clamp(48px, 9vh, 110px); max-width: 560px; }
+  .teaser-title { font-size: clamp(48px, min(6vw, 11vh), 112px); }
+  .teaser-sub { color: rgba(255, 255, 255, .85); }
+  .teaser-item { background: rgba(6, 8, 14, .55); border-color: rgba(255, 255, 255, .18); }
+  .teaser-toggle { right: clamp(20px, 3vw, 48px); bottom: clamp(48px, 9vh, 110px); z-index: 3; }
+  .teaser-bar { z-index: 3; }
+}

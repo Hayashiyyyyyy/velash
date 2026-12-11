@@ -391,9 +391,9 @@ function addSnow(count, size, zMin, zMax, speed, opacity) {
   scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ map: flake, size, transparent: true, depthWrite: false, opacity, color: 0xf2f8ff })));
   snowLayers.push({ count, pos, vel, geo, zMin, zMax });
 }
-addSnow(lite ? 120 : 260, 0.1, -24, -4, 0.7, 0.45);   // far, fine
-addSnow(lite ? 30 : 60, 0.16, -6, 3, 1.0, 0.5);      // mid
-addSnow(lite ? 6 : 14, 0.36, 2, 7, 1.4, 0.35);        // near, big soft flakes
+addSnow(lite ? 240 : 260, 0.1, -24, -4, 0.7, 0.5);   // far, fine
+addSnow(lite ? 60 : 60, 0.16, -6, 3, 1.0, 0.55);      // mid
+addSnow(lite ? 12 : 14, 0.36, 2, 7, 1.4, 0.38);        // near, big soft flakes
 
 // colored lights orbiting so the chrome picks up pink / blue
 const pinkLight = new THREE.PointLight(0x7fd8ff, 60, 30); // icy cyan

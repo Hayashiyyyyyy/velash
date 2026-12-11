@@ -9,8 +9,11 @@
   const video = root.querySelector('video');
   const btn = root.querySelector('.teaser-toggle');
   // cover image: fetched about a screen before the film arrives (it used to load with the page, far below the fold)
+  // PC (wide screens): a landscape cut of the film fills the whole screen; phones keep the vertical film
+  const wide = matchMedia('(min-width: 901px) and (min-height: 561px)').matches && video.dataset.wide;
+  if (wide) video.src = video.dataset.wide;   // a src on <video> takes the place of its <source> children
   if (video.dataset.poster) new IntersectionObserver(([e], o) => {
-    if (e.isIntersecting) { video.poster = video.dataset.poster; o.disconnect(); }
+    if (e.isIntersecting) { video.poster = wide ? video.dataset.widePoster : video.dataset.poster; o.disconnect(); }
   }, { rootMargin: '100% 0px' }).observe(video);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
   let userPaused = !!calm, onScreen = false;
