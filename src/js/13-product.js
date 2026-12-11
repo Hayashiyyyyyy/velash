@@ -82,6 +82,7 @@
   if (cta.tagName === 'BUTTON') cta.addEventListener('click', () => main.click());   // site-checkout mode: same action as the main button
   bar.append(cta);
   document.body.append(bar);
+  document.body.classList.add("has-buybar");   // phones: room under the footer so the bar never covers it
   // shown whenever the main buy button is off screen (also on first load, when it sits below the photo)
   new IntersectionObserver(([e]) => bar.classList.toggle('show', !e.isIntersecting)).observe(main);
 })();

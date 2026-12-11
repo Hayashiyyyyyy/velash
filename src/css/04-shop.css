@@ -170,3 +170,18 @@
 [data-page="shop"] .product-media img.photo { object-fit: cover; padding: 0 !important; mix-blend-mode: normal; }
 [data-page="shop"] .product-media .tilt { background: #e9e9ec; }
 .shop-nav { z-index: 48 !important; }
+
+/* phones: the pinned buy bar must not cover the end of the page (copyright / clock) */
+@media (max-width: 900px) { body.has-buybar { padding-bottom: calc(76px + env(safe-area-inset-bottom)); } }
+
+/* product cards: colour list and price wrap as whole words (no "COMING / SOON" split in narrow columns) */
+.product-row { flex-wrap: wrap; row-gap: 2px; }
+.product-row span { white-space: nowrap; }
+.product-row span:first-child { white-space: normal; }
+
+/* the on-model photo that cross-fades over a card fills the tile (it was picking up the packshot padding → framed, smaller photo) */
+.product-media img.hover-look { padding: 0 !important; mix-blend-mode: normal !important; }
+/* shop "Coming soon" cards: equal sizes (a large first card left the second one alone at half width) */
+@media (max-width: 600px) and (orientation: portrait) {
+  .product-grid.soon-grid .product-card:first-child { grid-column: auto; }
+}
