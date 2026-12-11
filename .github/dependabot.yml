@@ -6,7 +6,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    cooldown:              # wait before proposing brand-new releases (security fixes still come at once)
+      default-days: 7
+      semver-major-days: 14
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7

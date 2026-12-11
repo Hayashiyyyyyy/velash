@@ -128,6 +128,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | `16-interaction.js` | リンク先の先読み・棚のドラッグ・色の丸・見出しのタップ・タブ名 | 全ページ |
 | `17-look-nav.js` | コレクションの項目ジャンプバー | コレクション |
 | `18-teaser.js` | Collection 02 のティーザー動画（画面に入ったら読み込み・音なし自動再生・一時停止ボタン・画面外で停止。動きを減らす設定／データセーバーでは自動再生しない） | トップ |
+| `19-prefetch.js` | 指がリンクに触れた瞬間（PCはマウスを乗せて約0.08秒）に次のページを先読みし、タップ後の切り替えを速くする。データセーバー・低速回線では行わない | 全ページ |
 
 実行順＝番号順。`04-new-drop.js` が描いたカードに `05-reveal.js` が出現演出を付けるなど、順番に依存する箇所があるため、番号を入れ替える時は動作を確認すること。
 
@@ -179,6 +180,10 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | CSP（読み込み許可ルール） | 全ページに同一のポリシー：`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests` |
 | Trusted Types | HTML を文字列で書き込む全箇所（innerHTML など）が `src/js/00-guard.js` の関所（default ポリシー）を通る。`<script>`・`onerror=` などのイベント属性・`javascript:` リンク・iframe 等を含む HTML は書き込み自体を拒否（esc() の取りこぼしがあっても実行されない）。新しいテンプレートでこれらを使うとページが表示されなくなるので使わない |
 | GitHub Actions | 外部のアクションはタグではなくコミットID（40桁）で固定（タグの付け替えによる乗っ取りを防ぐ）。CI は `npm ci --ignore-scripts`（パッケージのインストール時スクリプトを実行しない）と `npm audit signatures`（npmレジストリの署名検証）を実行。固定漏れは `npm run check` が検出。更新は Dependabot がコミットIDごと提案する |
+| npm の公開直後バージョン拒否 | `.npmrc` の `min-release-age=7`：公開から7日未満のバージョンはインストールしない（乗っ取られたパッケージの多くは数日以内に発見・削除されるため）。`ignore-scripts=true`：手元でもインストール時スクリプトを実行しない |
+| Dependabot の待機期間 | `cooldown`：新バージョンの提案は公開7日後（メジャー更新は14日後）。セキュリティ修正は待たずにすぐ届く |
+| ワークフローの静的解析 | `.github/workflows/zizmor.yml`（Trail of Bits の zizmor）：権限の付けすぎ・コマンド注入・認証情報の漏れ・キャッシュ汚染・固定コミットの偽装（impostor commit）を検出し、見つかれば失敗 |
+| リポジトリ側の強制 | GitHub の設定で「コミットID固定でないアクションは実行不可」「使えるアクションは GitHub 公式＋zizmor のみ」「ワークフローの既定権限は読み取りのみ」 |
 | インライン禁止 | `<script>` の中身・`onclick` などのイベント属性・`style=""` を使わない（CSPで動作しない＝XSSの入口を塞ぐ） |
 | 外部依存なし | フォント・ライブラリを含め全て自サイトから配信。第三者への通信ゼロ |
 | エスケープ | HTMLに文字列を埋め込む箇所は `esc()`（JS）／`h()`（build.mjs）を通す |
