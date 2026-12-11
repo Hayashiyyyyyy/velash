@@ -29,13 +29,13 @@ try {
 const MAX_PR = Math.min(devicePixelRatio, 2);
 let pr = MAX_PR;
 // pixel budget: big desktop screens get a lower ratio so the GPU fills at most ~2.3M pixels per frame
-const BUDGET = lite ? 3.2e6 : 2.3e6;
+const BUDGET = lite ? 3.2e6 : 3.6e6;
 renderer.setPixelRatio(pr);
 renderer.toneMapping = THREE.NeutralToneMapping;   // keeps whites white and silver neutral (ACES greyed them)
 renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x030306);
+scene.background = new THREE.Color(0x04070e);
 scene.fog = new THREE.FogExp2(0x04060f, 0.032);   // lighter haze -> crisper, darker scene
 
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -64,23 +64,15 @@ const nebulaMat = new THREE.ShaderMaterial({
       float t = uTime * 0.05;
       vec2 q = vec2(fbm(p + t), fbm(p - t + 3.1));
       float n = fbm(p + 2.2 * q + vec2(t * 2.0, -t));
-      // winter night: navy + icy cyan clouds with a touch of brand pink
-      vec3 pink = vec3(1.0, 0.12, 0.5);
-      vec3 navy = vec3(0.10, 0.16, 0.62);
-      vec3 ice  = vec3(0.35, 0.78, 1.0);
-      vec3 col = mix(navy, ice, smoothstep(0.35, 0.75, q.x));
-      col = mix(col, pink, smoothstep(0.62, 0.9, q.y) * 0.45);
-      col *= smoothstep(0.45, 0.95, n) * 0.55;
-      // aurora curtains (green -> cyan) hanging in the upper sky
-      float y0 = 0.6 + 0.045 * sin(vUv.x * 6.0 + 1.0) + 0.02 * sin(vUv.x * 17.0 + 2.0);
-      float d = vUv.y - y0;
-      float curtain = d > 0.0 ? exp(-d * 9.0) : exp(d * 45.0);
-      float rays = 0.45 + 0.55 * noise(vec2(vUv.x * 70.0, 0.5)) * noise(vec2(vUv.x * 13.0, 3.0));
-      vec3 aurora = mix(vec3(0.15, 1.0, 0.55), vec3(0.3, 0.85, 1.0), smoothstep(0.3, 0.8, vUv.x));
-      col += aurora * curtain * rays * 0.4 * smoothstep(0.05, 0.35, fbm(vec2(vUv.x * 3.0, 1.0)));
-      col += mix(ice, pink, 0.3) * 0.32 * exp(-abs(vUv.y - 0.42) * 14.0); // horizon glow
+      // winter night: deep navy sky, faint moonlit haze, thin cold clouds, sparse dim stars, pale snow-light at the horizon
+      vec3 col = mix(vec3(0.085, 0.115, 0.175), vec3(0.016, 0.026, 0.058), smoothstep(0.30, 0.95, vUv.y));
+      float cl = smoothstep(0.5, 0.92, n);
+      col += vec3(0.11, 0.135, 0.19) * cl * 0.55 * smoothstep(0.32, 0.85, vUv.y);
+      col += vec3(0.30, 0.35, 0.46) * 0.16 * exp(-length((vUv - vec2(0.3, 0.84)) * vec2(1.6, 2.6)) * 3.2);   // moon haze
+      col += vec3(0.32, 0.38, 0.50) * 0.10 * exp(-abs(vUv.y - 0.40) * 9.0);                                // horizon
       vec2 g = vUv * vec2(480.0, 270.0);
-      col += vec3(step(0.9975, hash(floor(g))) * 0.8);      // stars
+      float st = step(0.9984, hash(floor(g)));
+      col += vec3(0.78, 0.85, 1.0) * st * (0.25 + 0.55 * hash(floor(g) + 7.0)) * smoothstep(0.42, 0.9, vUv.y);
       gl_FragColor = vec4(col, 1.0);
     }`,
 });
@@ -547,7 +539,7 @@ function layoutLogo(w, h) {
   fx.uniforms.uClean.value = 1;                                // no scanlines / frost; minimal grain
   bloom.strength = 0.22;
   bloom.radius = 0.45;
-  skyLevel = 0.06;                           // near-black so the diamonds carry the scene
+  skyLevel = 0.42;                           // deep winter navy: dark enough that the silver logo carries the scene
   if (!portrait) { logoY = 0.7; logoScale = 1; return; }
   const headline = document.querySelector('.hero-bottom');
   const header = document.querySelector('.site-header');

@@ -14,14 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7 — pinned to a commit: a moved tag cannot swap the code
         with:
           persist-credentials: false   # the job never pushes; do not leave a token in the checkout
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts   # packages may not run install scripts in CI (supply-chain safety)
+      - run: npm audit signatures      # every package must carry a valid npm registry signature
       - run: npm run build
       - name: docs/ is up to date with src/
         run: git diff --exit-code -- docs || (echo "::error::docs/ is out of date — run npm run build and commit the result" && exit 1)

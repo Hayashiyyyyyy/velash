@@ -1,3 +1,16 @@
+/* VE:LASH Trusted Types gate (CSP: require-trusted-types-for 'script'; trusted-types default).
+   Every string written as HTML (innerHTML etc.) or used as a script URL passes through here. The site's own templates
+   never contain scripts, inline event handlers or javascript: links, so anything like that is refused outright —
+   a second line of defence behind esc() against injected markup. Browsers without Trusted Types simply skip this. */
+if (window.trustedTypes && trustedTypes.createPolicy) {
+  const BAD_HTML = /<\s*\/?\s*(script|iframe|frame|object|embed|base|meta|link)\b|\son[a-z]+\s*=|javascript:|vbscript:|data:text\/html/i;
+  trustedTypes.createPolicy('default', {
+    createHTML: (html) => { if (BAD_HTML.test(html)) throw new TypeError('VE:LASH: blocked unsafe HTML'); return html; },
+    createScriptURL: (url) => { const u = new URL(url, location.href); if (u.origin !== location.origin) throw new TypeError('VE:LASH: blocked script URL'); return u.href; },
+    createScript: () => { throw new TypeError('VE:LASH: blocked inline script'); },
+  });
+}
+
 /* VE:LASH clickjacking guard.
    GitHub Pages cannot send X-Frame-Options / CSP frame-ancestors headers, so the page refuses to run
    inside another site's frame: it breaks out, or hides itself if breaking out is blocked. */

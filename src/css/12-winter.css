@@ -1,0 +1,34 @@
+/* VE:LASH winter backdrop (all pages): a cold night sky with falling snow — no technical grid, no neon glow.
+   Built by hand-placed SVG tiles (irregular flakes, no visible pattern), moved only with transform (GPU-composited). */
+
+:root { --bg: #05080f; --bg-2: #0b111c; }
+body { background: var(--bg); }
+
+/* sky: deep navy, a faint cold haze from the top (moonlight) and near the bottom (snow light) */
+.backdrop {
+  background:
+    radial-gradient(120% 60% at 50% -12%, rgba(120, 150, 205, .16) 0%, rgba(120, 150, 205, 0) 62%),
+    radial-gradient(140% 50% at 50% 115%, rgba(150, 175, 215, .09) 0%, rgba(150, 175, 215, 0) 60%),
+    linear-gradient(180deg, #070b15 0%, #05080f 55%, #060910 100%);
+}
+.backdrop .blob, .backdrop .grid { display: none !important; }
+
+/* snow: two depths, each a tall layer that slides down one tile height and repeats seamlessly */
+.backdrop .snow, .backdrop::after {
+  display: block !important; content: ""; position: absolute; left: -40px; right: -40px; will-change: transform; pointer-events: none; filter: none !important;
+}
+.backdrop .s1 { top: -520px; height: calc(100% + 520px); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='0.0' cy='478.8' r='0.86' fill-opacity='0.44'/%3E%3Ccircle cx='379.3' cy='277.0' r='0.90' fill-opacity='0.69'/%3E%3Ccircle cx='392.6' cy='282.3' r='1.22' fill-opacity='0.64'/%3E%3Ccircle cx='424.7' cy='125.8' r='0.94' fill-opacity='0.67'/%3E%3Ccircle cx='363.0' cy='28.0' r='1.22' fill-opacity='0.56'/%3E%3Ccircle cx='479.6' cy='419.9' r='0.71' fill-opacity='0.58'/%3E%3Ccircle cx='480.0' cy='358.0' r='1.18' fill-opacity='0.61'/%3E%3Ccircle cx='474.2' cy='472.3' r='0.94' fill-opacity='0.50'/%3E%3Ccircle cx='435.3' cy='172.8' r='0.74' fill-opacity='0.48'/%3E%3Ccircle cx='222.8' cy='153.3' r='1.44' fill-opacity='0.60'/%3E%3Ccircle cx='379.2' cy='456.5' r='0.65' fill-opacity='0.47'/%3E%3Ccircle cx='291.5' cy='264.6' r='0.98' fill-opacity='0.44'/%3E%3Ccircle cx='472.7' cy='28.5' r='0.93' fill-opacity='0.50'/%3E%3Ccircle cx='345.5' cy='480.7' r='1.06' fill-opacity='0.42'/%3E%3Ccircle cx='210.9' cy='147.5' r='0.93' fill-opacity='0.54'/%3E%3Ccircle cx='172.9' cy='276.5' r='1.15' fill-opacity='0.45'/%3E%3Ccircle cx='471.4' cy='238.1' r='1.38' fill-opacity='0.64'/%3E%3Ccircle cx='329.9' cy='268.4' r='1.05' fill-opacity='0.66'/%3E%3Ccircle cx='488.6' cy='206.3' r='1.24' fill-opacity='0.46'/%3E%3Ccircle cx='305.2' cy='182.3' r='0.90' fill-opacity='0.53'/%3E%3Ccircle cx='413.3' cy='456.3' r='0.70' fill-opacity='0.72'/%3E%3Ccircle cx='40.4' cy='211.5' r='0.74' fill-opacity='0.39'/%3E%3Ccircle cx='518.0' cy='114.4' r='1.17' fill-opacity='0.41'/%3E%3Ccircle cx='237.7' cy='308.3' r='0.72' fill-opacity='0.76'/%3E%3Ccircle cx='460.0' cy='463.1' r='1.40' fill-opacity='0.76'/%3E%3Ccircle cx='395.8' cy='143.2' r='0.61' fill-opacity='0.46'/%3E%3Ccircle cx='39.5' cy='0.8' r='1.16' fill-opacity='0.45'/%3E%3Ccircle cx='385.4' cy='254.5' r='1.22' fill-opacity='0.46'/%3E%3Ccircle cx='458.7' cy='122.3' r='0.94' fill-opacity='0.75'/%3E%3Ccircle cx='61.6' cy='254.4' r='0.60' fill-opacity='0.76'/%3E%3Ccircle cx='331.2' cy='479.5' r='0.62' fill-opacity='0.76'/%3E%3Ccircle cx='97.8' cy='503.7' r='1.11' fill-opacity='0.66'/%3E%3Ccircle cx='138.5' cy='115.8' r='0.79' fill-opacity='0.60'/%3E%3Ccircle cx='27.2' cy='400.1' r='1.23' fill-opacity='0.67'/%3E%3Ccircle cx='259.1' cy='17.0' r='0.70' fill-opacity='0.76'/%3E%3Ccircle cx='68.0' cy='357.7' r='1.40' fill-opacity='0.37'/%3E%3Ccircle cx='459.2' cy='447.9' r='1.49' fill-opacity='0.78'/%3E%3Ccircle cx='397.7' cy='218.2' r='0.82' fill-opacity='0.68'/%3E%3Ccircle cx='458.8' cy='207.1' r='0.81' fill-opacity='0.53'/%3E%3Ccircle cx='461.2' cy='290.6' r='0.92' fill-opacity='0.63'/%3E%3Ccircle cx='382.1' cy='174.2' r='1.25' fill-opacity='0.54'/%3E%3Ccircle cx='103.3' cy='162.1' r='1.49' fill-opacity='0.80'/%3E%3Ccircle cx='328.9' cy='453.5' r='1.43' fill-opacity='0.44'/%3E%3Ccircle cx='335.5' cy='70.4' r='1.05' fill-opacity='0.60'/%3E%3Ccircle cx='401.1' cy='491.8' r='1.03' fill-opacity='0.43'/%3E%3Ccircle cx='232.3' cy='86.4' r='1.20' fill-opacity='0.58'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 520px 520px repeat; opacity: .75; animation: snow-far 26s linear infinite; }
+.backdrop::after { top: -760px; height: calc(100% + 760px); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='426.8' cy='385.1' r='2.81' fill-opacity='0.38'/%3E%3Ccircle cx='570.7' cy='19.8' r='2.08' fill-opacity='0.44'/%3E%3Ccircle cx='154.1' cy='549.4' r='2.07' fill-opacity='0.33'/%3E%3Ccircle cx='501.3' cy='326.2' r='1.72' fill-opacity='0.52'/%3E%3Ccircle cx='625.4' cy='695.7' r='3.06' fill-opacity='0.49'/%3E%3Ccircle cx='728.8' cy='19.2' r='2.82' fill-opacity='0.46'/%3E%3Ccircle cx='550.3' cy='682.6' r='1.66' fill-opacity='0.30'/%3E%3Ccircle cx='61.0' cy='82.3' r='1.74' fill-opacity='0.25'/%3E%3Ccircle cx='459.8' cy='718.8' r='1.91' fill-opacity='0.30'/%3E%3Ccircle cx='153.7' cy='512.9' r='1.99' fill-opacity='0.41'/%3E%3Ccircle cx='755.4' cy='321.2' r='2.68' fill-opacity='0.52'/%3E%3Ccircle cx='301.6' cy='316.5' r='1.70' fill-opacity='0.33'/%3E%3Ccircle cx='613.8' cy='740.5' r='1.84' fill-opacity='0.57'/%3E%3Ccircle cx='386.6' cy='92.8' r='1.94' fill-opacity='0.46'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 760px 760px repeat; opacity: .55; animation: snow-near 17s linear infinite; }
+@keyframes snow-far { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-26px, 520px, 0); } }
+@keyframes snow-near { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(34px, 760px, 0); } }
+@media (max-width: 900px) {
+  .backdrop .s1 { opacity: .6; }
+  .backdrop::after { opacity: .45; }
+}
+@media (prefers-reduced-motion: reduce) { .backdrop .snow, .backdrop::after { animation: none !important; } }
+
+/* page headers: no glowing grid / scan line */
+.page-hero::before, .page-hero::after { display: none !important; }
+.nav-grid { display: none !important; }
+/* hero: no viewfinder corner brackets (they read as a tech overlay) */
+.hud { display: none !important; }

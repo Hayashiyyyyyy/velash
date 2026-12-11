@@ -8,7 +8,7 @@ const fail = (msg) => errors.push(msg);
 const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
 /* ---------- 1. published pages: security rules ---------- */
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests";
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests";
 const pages = [
   ...readdirSync('docs').filter((f) => f.endsWith('.html')).map((f) => join('docs', f)),
   ...(existsSync('docs/products') ? readdirSync('docs/products').filter((f) => f.endsWith('.html')).map((f) => join('docs/products', f)) : []),
@@ -99,6 +99,18 @@ if (existsSync('docs/assets/css/site.css')) {
     for (const part of v.replace(/[\w-]+\([^)]*\)/g, '').split(',')) for (const t of part.trim().split(/\s+/)) if (/^-?[a-z_][\w-]*$/i.test(t) && !KW.test(t)) used.add(t);
   }
   for (const n of used) if (!defined.has(n)) fail(`site.css: animation "${n}" is used but its @keyframes is missing (it would silently not move)`);
+}
+
+// GitHub Actions: third-party steps must be pinned to a full commit SHA (a tag can be moved to different code)
+if (existsSync('.github/workflows')) for (const f of readdirSync('.github/workflows')) {
+  for (const [, ref] of readFileSync(join('.github/workflows', f), 'utf8').matchAll(/uses:\s*([^\s#]+)/g)) {
+    if (!ref.startsWith('./') && !/@[0-9a-f]{40}$/.test(ref)) fail(`.github/workflows/${f}: "${ref}" is not pinned to a commit SHA`);
+  }
+}
+
+// Trusted Types: the CSP refuses plain-string HTML, so site.js must install the 'default' policy (or every page breaks)
+if (CSP.includes('trusted-types default') && existsSync('docs/assets/js/site.js') && !/createPolicy\(\s*["']default["']/.test(readFileSync('docs/assets/js/site.js', 'utf8'))) {
+  fail("docs/assets/js/site.js: CSP requires Trusted Types but the 'default' policy is missing — run npm run build (src/js/00-guard.js)");
 }
 
 // videos: short, muted web cuts only (re-encode long / raw footage before adding)

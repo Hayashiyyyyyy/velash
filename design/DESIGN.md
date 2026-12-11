@@ -176,7 +176,9 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 
 | 対策 | 内容 |
 |------|------|
-| CSP（読み込み許可ルール） | 全ページに同一のポリシー：`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests` |
+| CSP（読み込み許可ルール） | 全ページに同一のポリシー：`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests` |
+| Trusted Types | HTML を文字列で書き込む全箇所（innerHTML など）が `src/js/00-guard.js` の関所（default ポリシー）を通る。`<script>`・`onerror=` などのイベント属性・`javascript:` リンク・iframe 等を含む HTML は書き込み自体を拒否（esc() の取りこぼしがあっても実行されない）。新しいテンプレートでこれらを使うとページが表示されなくなるので使わない |
+| GitHub Actions | 外部のアクションはタグではなくコミットID（40桁）で固定（タグの付け替えによる乗っ取りを防ぐ）。CI は `npm ci --ignore-scripts`（パッケージのインストール時スクリプトを実行しない）と `npm audit signatures`（npmレジストリの署名検証）を実行。固定漏れは `npm run check` が検出。更新は Dependabot がコミットIDごと提案する |
 | インライン禁止 | `<script>` の中身・`onclick` などのイベント属性・`style=""` を使わない（CSPで動作しない＝XSSの入口を塞ぐ） |
 | 外部依存なし | フォント・ライブラリを含め全て自サイトから配信。第三者への通信ゼロ |
 | エスケープ | HTMLに文字列を埋め込む箇所は `esc()`（JS）／`h()`（build.mjs）を通す |

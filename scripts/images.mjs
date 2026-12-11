@@ -41,23 +41,34 @@ let before = 0, after = 0, avifBytes = 0;
 if (process.env.ONLY) jobs.splice(0, jobs.length, ...jobs.filter((j) => j.out[0][0].includes(`/${process.env.ONLY}/`)));
 // WIDTH=1600 → write only that size (adding a new step without re-encoding the others)
 if (process.env.WIDTH) for (const j of jobs) j.out = j.out.filter((o) => o[1] === Number(process.env.WIDTH));
+// AVIF_ONLY=1 → rewrite just the AVIF files (keeps the WebP fallbacks as they are)
+const avifOnly = !!process.env.AVIF_ONLY;
+const tasks = [];
 for (const j of jobs) {
   if (!existsSync(j.src)) { console.log('missing original:', j.src); continue; }
-  for (const [file, width, quality] of j.out) {
-    if (existsSync(file)) before += statSync(file).size;
-    const noisy = [...NOISY].some((n) => file.includes('/' + n));
-    let img = sharp(j.src).rotate().resize({ width: noisy ? Math.min(width, 1400) : width, withoutEnlargement: true, kernel: 'lanczos3' });
-    img = noisy ? img.median(3) : img.sharpen({ sigma: 0.6, m1: 0.5, m2: 1.5 });
+  for (const o of j.out) tasks.push([j, ...o]);
+}
+async function encode([j, file, width, quality]) {
+  if (existsSync(file)) before += statSync(file).size;
+  const noisy = [...NOISY].some((n) => file.includes('/' + n));
+  let img = sharp(j.src).rotate().resize({ width: noisy ? Math.min(width, 1400) : width, withoutEnlargement: true, kernel: 'lanczos3' });
+  img = noisy ? img.median(3) : img.sharpen({ sigma: 0.6, m1: 0.5, m2: 1.5 });
+  if (!avifOnly) {
     // very detailed scenes (gravel, leaves) can overshoot the size budget: step the quality down until they fit
     const limit = /shoot\d*\/dsc\d+\.webp$/.test(file) ? 500e3 : 390e3;
     for (let q = noisy ? quality - 8 : quality; ; q -= 4) {
       await img.clone().webp({ quality: q, smartSubsample: true, effort: 6 }).toFile(file);
       if (statSync(file).size <= limit || q <= 60) break;
     }
-    // AVIF twin (about 30% smaller at the same look); pages offer it first and fall back to the WebP
-    const avif = file.replace(/\.webp$/, '.avif');
-    await img.avif({ quality: (noisy ? quality - 8 : quality) - 22, effort: 6, chromaSubsampling: '4:2:0' }).toFile(avif);
-    after += statSync(file).size; avifBytes += statSync(avif).size;
   }
+  // AVIF twin (about 30% smaller at the same look); full colour resolution (4:4:4) keeps prints and logos crisp
+  const avif = file.replace(/\.webp$/, '.avif');
+  await img.avif({ quality: (noisy ? quality - 8 : quality) - 22, effort: 6, chromaSubsampling: '4:4:4' }).toFile(avif);
+  after += statSync(file).size; avifBytes += statSync(avif).size;
 }
+// a few encodes at once (each one is single-threaded for most of its time)
+let next = 0, done = 0;
+await Promise.all(Array.from({ length: Number(process.env.JOBS) || 3 }, async () => {
+  while (next < tasks.length) { const t = tasks[next++]; await encode(t); if (++done % 20 === 0) console.log(`  ${done}/${tasks.length}`); }
+}));
 console.log(`images: ${jobs.length} photos, WebP ${(after / 1048576).toFixed(1)} MB, AVIF ${(avifBytes / 1048576).toFixed(1)} MB`);
