@@ -196,3 +196,8 @@
   .look-nav::-webkit-scrollbar { display: none; }
   .look-nav a, .look-nav-g { flex: none; }
 }
+
+/* tablets (portrait, 601–900px): three products per row — two columns left the third item alone on its own row */
+@media (min-width: 601px) and (max-width: 900px) and (orientation: portrait) {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
