@@ -6,7 +6,21 @@
     if (img.complete && img.naturalWidth) done();
     else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
   };
-  const scan = () => document.querySelectorAll('.product-media .tilt img, .t-media img:not(.t-hover)').forEach(mark);
+  // decode photos about a screen before they come into view (off the main thread), so the first frame that shows
+  // them does not have to turn a large AVIF into pixels mid-scroll — that was the hitch on phones
+  const noop = () => {};
+  const warm = (img) => {
+    if (img.complete && img.naturalWidth) img.decode().catch(noop);
+    else img.addEventListener('load', () => img.decode().catch(noop), { once: true });
+  };
+  const near = 'IntersectionObserver' in window && new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { near.unobserve(e.target); warm(e.target); }
+  }), { rootMargin: '100% 0px 100% 0px' });
+  const seen = new WeakSet();
+  const scan = () => {
+    document.querySelectorAll('.product-media .tilt img, .t-media img:not(.t-hover)').forEach(mark);
+    if (near) document.querySelectorAll('main img').forEach((img) => { if (!seen.has(img)) { seen.add(img); near.observe(img); } });
+  };
   scan();
   // product grids / rails are rendered from JS: watch for new images
   // rescan only when elements are added (text updates such as the HUD clock used to trigger a full-page search every frame)

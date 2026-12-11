@@ -112,8 +112,8 @@ function renderProductGrid() {
 function renderGrid(grid) {
   const skip = (grid.dataset.exclude || '').split(' ');
   const list = PRODUCTS.filter((p) => (grid.dataset.filter === 'available' ? p.price != null : p.price == null) && !skip.includes(p.handle));
-  const count = grid.id === 'product-grid' && document.getElementById('item-count');
-  if (count) count.textContent = `${list.length} items`;
+  const count = document.getElementById(grid.id === 'product-grid' ? 'item-count' : 'soon-count');
+  if (count) count.textContent = `${list.length + (grid.id === 'product-grid' ? 0 : document.querySelectorAll('.soon .viewer').length)} items`;
   grid.innerHTML = withAvif(list.map((p) => `
     <article class="product-card reveal">
       <a class="product-media" href="${esc(p.url)}" aria-label="${esc(p.name)} ${esc(p.color)}">
@@ -123,7 +123,7 @@ function renderGrid(grid) {
         <div class="shine"></div>
       </a>
       <div class="product-info">
-        <h3 class="product-name">${esc(p.name)}</h3>
+        <h3 class="product-name"><a href="${esc(p.url)}">${esc(p.name)}</a></h3>
         <div class="product-row"><span>${esc(p.color)}</span><span>${fmtPrice(p.price)}</span></div>
         <a class="add-btn" href="${esc(p.url)}">${p.price == null ? 'View item' : 'Shop now'}</a>
       </div>

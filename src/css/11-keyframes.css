@@ -1,0 +1,93 @@
+/* VE:LASH animation keyframes (snow, menu tape, glitch titles, photo cross-fades, intro, page transitions …).
+   Kept in one file so a CSS clean-up can see they are in use — the selectors that run them live in the other files. */
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+@keyframes marquee {
+  to { transform: translate(-50%); }
+}
+@keyframes float {
+  50% { translate: 0 -12px; }
+}
+@keyframes gl {
+  0%,88%,to { opacity: 0; }
+  90% { opacity: 1; clip-path: inset(10% 0 70% 0); }
+  94% { opacity: 1; clip-path: inset(60% 0 10% 0); }
+}
+@keyframes grid-in {
+  0% { opacity: 0; transform: scale(1.3); }
+}
+@keyframes logo-in {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  14% { opacity: 0; }
+  22% { opacity: 1; }
+  26% { opacity: .2; }
+  32%,to { opacity: 1; }
+}
+@keyframes jitter-b {
+  0% { transform: translate(6px,-2px); }
+  25% { transform: translate(-5px,2px); clip-path: inset(40% 0 30% 0); }
+  50% { transform: translate(3px); clip-path: none; }
+  75% { transform: translate(-8px,-3px); clip-path: inset(5% 0 70% 0); }
+}
+@keyframes flash {
+  0% { transform: scaleX(0); opacity: 1; }
+  30% { transform: scaleX(1); opacity: 1; }
+  to { transform: scaleX(1) scaleY(.2); opacity: 0; }
+}
+@keyframes drift1 {
+  to { transform: translate(30vw,40vh) scale(1.2); }
+}
+@keyframes drift2 {
+  to { transform: translate(-35vw,-30vh) scale(.9); }
+}
+@keyframes grid-run {
+  to { background-position: 0 70px; }
+}
+@keyframes grid-run {
+  to { background-position: 0 80px; }
+}
+@media (max-width:900px) {
+  @keyframes nav-sweep {
+    0% { transform: translateY(-101%); }
+    45% { transform: translateY(0); }
+    to { transform: translateY(101%); }
+  }
+}
+@keyframes snow-fall {
+  to { transform: translateY(880px); }
+}
+@keyframes ch-wave {
+  35% { translate: 0 -14%; }
+}
+@media (max-width:900px),(pointer:coarse) {
+  @keyframes xfade {
+    0%,38% { opacity: 0; }
+    50%,88% { opacity: 1; }
+    to { opacity: 0; }
+  }
+}
+@keyframes hud-blink {
+  50% { opacity: 0; }
+}
+@keyframes intro-logo-in {
+  0% { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes vt-out {
+  to { opacity: 0; scale: .985; }
+}
+@keyframes vt-in {
+  0% { opacity: 0; translate: 0 28px; }
+}
+@keyframes sd-rise {
+  0% { rotate: x 22deg; scale: .9; }
+  to { rotate: none; scale: 1; }
+}
+@keyframes sd-depth {
+  0% { translate: 0 -5%; scale: 1.14; }
+  50% { translate: 0 0; scale: 1; }
+  to { translate: 0 5%; scale: 1; }
+}

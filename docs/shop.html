@@ -17,20 +17,31 @@
   <section class="page-hero">
     <p class="section-label">Online Store</p>
     <h1 class="section-title">Shop</h1>
+    <p class="shop-lead">発売中のアイテムと、近日発売の新作。ご購入は公式オンラインストアから。</p>
   </section>
 
-  <section class="section shop-items" data-flush>
+  <nav class="look-nav shop-nav" aria-label="Shop sections">
+    <a href="#available">Available now</a><a href="#c02-banner">Collection 02</a><a href="#soon">Coming soon</a>
+  </nav>
+
+  <section class="section shop-items" id="available" data-flush>
     <h2 class="mini-head"><span>Available now</span><span id="item-count"></span></h2>
     <div class="product-grid" id="product-grid" data-filter="available"></div>
   </section>
 
-  <section class="section soon">
-    <div class="section-head reveal">
-      <div>
-        <p class="section-label">Coming Soon</p>
-        <h2 class="section-title">Coming Soon</h2>
-      </div>
+  <section class="shop-banner" id="c02-banner" aria-label="Collection 02">
+    <a class="shop-banner-media" href="products/bomber-jacket.html" aria-label="Bomber Jacket の商品ページへ"><picture><source type="image/avif" srcset="assets/img/shoot2/dsc08852-800.avif 800w, assets/img/shoot2/dsc08852-1200.avif 1200w" sizes="50vw"><img loading="lazy" decoding="async" src="assets/img/shoot2/dsc08852-800.webp" srcset="assets/img/shoot2/dsc08852-800.webp 800w, assets/img/shoot2/dsc08852-1200.webp 1200w" sizes="50vw" alt="VE:LASH Bomber Jacket"></picture></a>
+    <a class="shop-banner-media" href="products/07-zip-hoodie.html" aria-label="07 Zip Hoodie の商品ページへ"><picture><source type="image/avif" srcset="assets/img/shoot2/dsc08885-800.avif 800w, assets/img/shoot2/dsc08885-1200.avif 1200w" sizes="50vw"><img loading="lazy" decoding="async" src="assets/img/shoot2/dsc08885-800.webp" srcset="assets/img/shoot2/dsc08885-800.webp 800w, assets/img/shoot2/dsc08885-1200.webp 1200w" sizes="50vw" alt="VE:LASH 07 Zip Hoodie"></picture></a>
+    <div class="shop-banner-copy">
+      <p class="shop-banner-k">Collection 02 — Coming soon</p>
+      <h2 class="shop-banner-title">Collection 02</h2>
+      <p class="shop-banner-sub">ボンバージャケットと「07」ジップパーカー。</p>
+      <p class="story-links shop-banner-links"><a href="collection.html#c02">ルックブック</a><a href="#soon">新作を見る</a></p>
     </div>
+  </section>
+
+  <section class="section soon" id="soon">
+    <h2 class="mini-head"><span>Coming soon</span><span id="soon-count"></span></h2>
     <div class="viewer">
       <div class="viewer-stage" id="viewer-stage" aria-label="商品の3Dビュー（ドラッグで回転）">
         <span class="viewer-label">3D VIEW — <span class="hint-mouse">DRAG</span><span class="hint-touch">SWIPE</span> TO ROTATE</span>

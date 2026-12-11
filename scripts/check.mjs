@@ -89,6 +89,18 @@ for (const f of walk('docs/assets/img')) {
   if (size > max) fail(`${f}: ${(size / 1024).toFixed(0)} KB is over ${(max / 1024).toFixed(0)} KB (re-encode with scripts/images.mjs)`);
 }
 
+// animations: every name used in animation / animation-name must have its @keyframes (a clean-up once dropped 34 of them)
+if (existsSync('docs/assets/css/site.css')) {
+  const css = readFileSync('docs/assets/css/site.css', 'utf8');
+  const defined = new Set([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
+  const KW = /^(none|normal|infinite|linear|ease(-in|-out|-in-out)?|step-(start|end)|alternate(-reverse)?|reverse|forwards|backwards|both|paused|running|inherit|initial|unset|revert)$/;
+  const used = new Set();
+  for (const [, v] of css.matchAll(/animation(?:-name)?:([^;}]+)/g)) {
+    for (const part of v.replace(/[\w-]+\([^)]*\)/g, '').split(',')) for (const t of part.trim().split(/\s+/)) if (/^-?[a-z_][\w-]*$/i.test(t) && !KW.test(t)) used.add(t);
+  }
+  for (const n of used) if (!defined.has(n)) fail(`site.css: animation "${n}" is used but its @keyframes is missing (it would silently not move)`);
+}
+
 // videos: short, muted web cuts only (re-encode long / raw footage before adding)
 if (existsSync('docs/assets/video')) for (const f of walk('docs/assets/video')) {
   const size = statSync(f).size;

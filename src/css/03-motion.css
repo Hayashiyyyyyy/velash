@@ -99,3 +99,13 @@ html.page-in main { animation: page-in 1.1s cubic-bezier(.16, 1, .3, 1) .25s bot
 .hero-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
 .hero-fallback img { width: 70%; }
 .is-framed body { display: none !important; }
+
+/* ---------- phones: same moves without live blur (blurring large layers every frame is what makes phones stutter) ----------
+   fades, slides and zooms stay exactly as on PC; only the blur part is left out */
+@media (max-width: 900px) {
+  .hero-ui, .page-hero .section-title { filter: none !important; }
+  .wipe[data-rv="focus"] { filter: brightness(1.6); }
+  .wipe[data-rv="focus"].in { filter: none; }
+  .look-text.reveal, .news-list.reveal { filter: none; }
+  .site-header::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(8, 8, 12, .9) !important; }
+}
