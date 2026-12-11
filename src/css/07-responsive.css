@@ -189,3 +189,10 @@
 .look-nav-g { flex: none; align-self: center; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(236, 235, 242, .32); white-space: nowrap; }
 .look-nav-g + a { margin-left: -8px; }
 .look-nav-g:not(:first-child) { padding-left: 18px; border-left: 1px solid rgba(236, 235, 242, .14); }
+
+/* PC jump bar: centred while it fits; on narrower windows it scrolls sideways inside itself instead of pushing the page wider */
+@media (min-width: 901px) {
+  .look-nav { justify-content: safe center !important; overflow-x: auto; scrollbar-width: none; max-width: 100vw; }
+  .look-nav::-webkit-scrollbar { display: none; }
+  .look-nav a, .look-nav-g { flex: none; }
+}

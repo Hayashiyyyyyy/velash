@@ -185,3 +185,7 @@
 @media (max-width: 600px) and (orientation: portrait) {
   .product-grid.soon-grid .product-card:first-child { grid-column: auto; }
 }
+/* PC: the two campaign photos fill their halves evenly (a 4:5 box capped by the window height left a gap on the right) */
+@media (min-width: 901px) {
+  .shop-banner-media { aspect-ratio: auto; height: min(88vh, 60vw); max-height: none; }
+}
