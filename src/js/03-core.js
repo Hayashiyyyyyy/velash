@@ -14,6 +14,7 @@ const PRODUCTS = CATALOG.products.flatMap((p) => (p.card.perColor ? p.colors : [
     handle: p.handle, name: p.title, color: c.name, swatch: c.swatch,
     img: image + '.webp', hover: p.card.hover ? p.card.hover + '.webp' : null, photo: !!p.card.photo,
     w: imgSet(image).w, price: p.price, sizes: p.sizes.join(' / '),
+    slides: [...new Set([image, p.card.perColor ? null : p.card.hover, ...c.images].filter(Boolean))].slice(0, 5),
     badge: p.status === 'coming_soon' ? 'COMING SOON' : null,
     url: productUrl(p, c.name),
   };
@@ -116,12 +117,14 @@ function renderGrid(grid) {
   if (count) count.textContent = `${list.length + (grid.id === 'product-grid' ? 0 : document.querySelectorAll('.soon .viewer').length)} items`;
   grid.innerHTML = withAvif(list.map((p) => `
     <article class="product-card reveal">
-      <a class="product-media" href="${esc(p.url)}" aria-label="${esc(p.name)} ${esc(p.color)}">
+      <div class="product-media pm">
         ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
-        <div class="tilt"><img loading="lazy" decoding="async" src="${IMG}${esc(p.img)}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${esc(p.name)} ${esc(p.color)}" ${p.photo ? 'class="photo"' : ''}></div>
-        ${p.hover ? `<img class="hover-look" loading="lazy" decoding="async" src="${IMG}${esc(p.hover)}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${esc(p.name)} 着用イメージ">` : ''}
-        <div class="shine"></div>
-      </a>
+        <div class="pm-track">${p.slides.map((id, i) => {
+          const pack = i === 0 && !p.photo;   // product shot on white: shown whole on the light tile; the rest are photos (fill the tile)
+          return `<a class="pm-slide${pack ? ' is-pack' : ''}" href="${esc(p.url)}" aria-label="${esc(p.name)} ${esc(p.color)}"${i ? ' tabindex="-1"' : ''}><img loading="lazy" decoding="async" src="${IMG}${esc(id)}.webp" srcset="${imgSet(id).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${i ? '' : `${esc(p.name)} ${esc(p.color)}`}" ${pack ? '' : 'class="photo"'}></a>`;
+        }).join('')}</div>
+        ${p.slides.length > 1 ? `<button type="button" class="pm-arrow pm-prev" aria-label="前の写真"></button><button type="button" class="pm-arrow pm-next" aria-label="次の写真"></button><div class="pm-dots" aria-hidden="true">${p.slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}
+      </div>
       <div class="product-info">
         <h3 class="product-name"><a href="${esc(p.url)}">${esc(p.name)}</a></h3>
         <div class="product-row"><span>${esc(p.color)}</span><span>${fmtPrice(p.price)}</span></div>

@@ -189,3 +189,29 @@
 @media (min-width: 901px) {
   .shop-banner-media { aspect-ratio: auto; height: min(88vh, 60vw); max-height: none; }
 }
+
+/* ---------- product cards: photo slider (swipe on phones, arrows on hover on desktop) ---------- */
+.pm { position: relative; }
+.pm-track {
+  display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+}
+.pm-track::-webkit-scrollbar { display: none; }
+.pm-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: block; position: relative; }
+.product-media .pm-slide img { width: 100%; height: 100%; object-fit: cover; padding: 0 !important; mix-blend-mode: normal !important; transition: scale .8s cubic-bezier(.16, 1, .3, 1); }
+.pm-slide.is-pack { background: #e9e9ec; }
+.product-media .pm-slide.is-pack img { object-fit: contain; padding: 10% !important; mix-blend-mode: multiply !important; }
+.pm-arrow {
+  position: absolute; top: 50%; z-index: 4; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%;
+  background: rgba(255, 255, 255, .82); opacity: 0; transition: opacity .3s ease;
+}
+.pm-arrow::before { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border: solid #111; border-width: 1.5px 1.5px 0 0; }
+.pm-prev { left: 10px; } .pm-prev::before { transform: translate(-30%, -50%) rotate(-135deg); }
+.pm-next { right: 10px; } .pm-next::before { transform: translate(-70%, -50%) rotate(45deg); }
+@media (hover: hover) and (pointer: fine) { .product-card:hover .pm-arrow, .pm-arrow:focus-visible { opacity: 1; } }
+@media (hover: none), (pointer: coarse) { .pm-arrow { display: none; } }
+.pm-dots { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 4; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+.pm-dots i { width: 14px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, .45); box-shadow: 0 0 2px rgba(0, 0, 0, .35); transition: background .3s, width .3s; }
+.pm-dots i.on { background: #fff; width: 22px; }
+.pm .badge { z-index: 5; }
+[data-page="shop"] .product-card:hover .product-media img { scale: 1; }

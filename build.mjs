@@ -53,16 +53,22 @@ ${body}
 </body>
 </html>
 `;
-const card = (p) => { const c = p.colors[0], i = img(p.card.image); return `
+// related-item cards on product pages: same photo slider as the shop grid (swipe / arrows, src/js/20-card-slides.js)
+const card = (p) => {
+  const slides = [...new Set([p.card.image, p.card.perColor ? null : p.card.hover, ...p.colors[0].images].filter(Boolean))].slice(0, 5);
+  const url = `products/${p.handle}.html`;
+  return `
       <article class="product-card">
-        <a class="product-media" href="products/${p.handle}.html" aria-label="${h(p.title)}">${p.status === 'coming_soon' ? '<span class="badge">COMING SOON</span>' : ''}
-          <div class="tilt"><img loading="lazy" decoding="async" src="${i.src}" srcset="${i.srcset}" sizes="(max-width: 900px) 50vw, 25vw" alt="${h(p.title)}"${p.card.photo ? ' class="photo"' : ''}></div>
-        </a>
+        <div class="product-media pm">${p.status === 'coming_soon' ? '<span class="badge">COMING SOON</span>' : ''}
+          <div class="pm-track">${slides.map((id, k) => { const i = img(id), pack = k === 0 && !p.card.photo; return `<a class="pm-slide${pack ? ' is-pack' : ''}" href="${url}" aria-label="${h(p.title)}"${k ? ' tabindex="-1"' : ''}><img loading="lazy" decoding="async" src="${i.src}" srcset="${i.srcset}" sizes="(max-width: 900px) 50vw, 25vw" alt="${k ? '' : h(p.title)}"${pack ? '' : ' class="photo"'}></a>`; }).join('')}</div>
+          ${slides.length > 1 ? `<button type="button" class="pm-arrow pm-prev" aria-label="前の写真"></button><button type="button" class="pm-arrow pm-next" aria-label="次の写真"></button><div class="pm-dots" aria-hidden="true">${slides.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}
+        </div>
         <div class="product-info">
-          <h3 class="product-name">${h(p.title)}</h3>
+          <h3 class="product-name"><a href="${url}">${h(p.title)}</a></h3>
           <div class="product-row"><span>${p.colors.map((x) => h(x.name)).join(' / ')}</span><span>${yen(p.price)}</span></div>
         </div>
-      </article>`; };
+      </article>`;
+};
 
 rmSync('docs/products', { recursive: true, force: true });
 mkdirSync('docs/products', { recursive: true });
