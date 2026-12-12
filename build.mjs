@@ -53,19 +53,24 @@ ${body}
 </body>
 </html>
 `;
-// related-item cards on product pages: same photo slider as the shop grid (swipe / arrows, src/js/20-card-slides.js)
+// related-item cards on product pages: same card as the shop (photo slider, hover photo, swatches, "New")
 const card = (p) => {
-  const slides = [...new Set([p.card.image, p.card.perColor ? null : p.card.hover, ...p.colors[0].images].filter(Boolean))].slice(0, 5);
-  const url = `products/${p.handle}.html`;
+  const c = p.colors[0];
+  const slides = [...new Set([p.card.perColor ? c.images[0] : p.card.image, p.card.perColor ? null : p.card.hover, ...c.images].filter(Boolean))].slice(0, 5);
+  const url = `products/${p.handle}.html${p.colors.length > 1 ? '?color=' + encodeURIComponent(c.name.toLowerCase()) : ''}`;
+  const hv = slides[1] && img(slides[1]);
   return `
-      <article class="product-card">
+      <article class="product-card" data-product="${h(p.handle)}">
         <div class="product-media pm">${p.status === 'coming_soon' ? '<span class="badge">COMING SOON</span>' : ''}
           <div class="pm-track">${slides.map((id, k) => { const i = img(id), pack = k === 0 && !p.card.photo; return `<a class="pm-slide${pack ? ' is-pack' : ''}" href="${url}" aria-label="${h(p.title)}"${k ? ' tabindex="-1"' : ''}><img loading="lazy" decoding="async" src="${i.src}" srcset="${i.srcset}" sizes="(max-width: 900px) 50vw, 25vw" alt="${k ? '' : h(p.title)}"${pack ? '' : ' class="photo"'}></a>`; }).join('')}</div>
+          ${hv ? `<img class="pm-hover" loading="lazy" decoding="async" src="${hv.src}" srcset="${hv.srcset}" sizes="25vw" alt="">` : ''}
           ${slides.length > 1 ? `<button type="button" class="pm-arrow pm-prev" aria-label="前の写真"></button><button type="button" class="pm-arrow pm-next" aria-label="次の写真"></button><div class="pm-dots" aria-hidden="true">${slides.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}
         </div>
         <div class="product-info">
+          ${p.isNew ? '<p class="product-flag">New</p>' : ''}
           <h3 class="product-name"><a href="${url}">${h(p.title)}</a></h3>
-          <div class="product-row"><span>${p.colors.map((x) => h(x.name)).join(' / ')}</span><span>${yen(p.price)}</span></div>
+          <div class="product-row"><span class="pc-color">${p.colors.length > 1 ? `${p.colors.length} colors` : h(c.name)}</span><span>${yen(p.price)}</span></div>
+          ${p.colors.length > 1 ? `<div class="pc-swatches" role="group" aria-label="カラー">${p.colors.map((x, k) => `<button type="button" class="pc-sw" data-color="${h(x.name)}" data-swatch="${h(x.swatch)}" aria-label="${h(x.name)}" aria-pressed="${k === 0}"></button>`).join('')}</div>` : ''}
         </div>
       </article>`;
 };

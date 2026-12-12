@@ -215,3 +215,89 @@
 .pm-dots i.on { background: #fff; width: 22px; }
 .pm .badge { z-index: 5; }
 [data-page="shop"] .product-card:hover .product-media img { scale: 1; }
+
+/* ======================================================================================
+   Shop v2 — fashion-house catalogue: small centred heading, pinned category / sort bar,
+   one edge-to-edge grid (4 columns PC / 2 phones) with hairline gaps, quiet small type.
+   ====================================================================================== */
+.shop-head { padding: clamp(104px, 14vh, 150px) 20px 34px; text-align: center; }
+.shop-crumb { font-size: 12px; color: rgba(236, 235, 242, .5); letter-spacing: .04em; }
+.shop-crumb a { color: inherit; } .shop-crumb a:hover { color: var(--fg); }
+.shop-crumb span { margin: 0 8px; opacity: .6; }
+.shop-title { margin-top: 18px; font-family: inherit; font-weight: 500; font-size: 15px; letter-spacing: .24em; text-transform: uppercase; color: var(--fg); }
+.shop-note { margin-top: 12px; font-size: 12px; color: rgba(236, 235, 242, .5); }
+
+.shop-bar {
+  position: sticky; top: 0; z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 0 clamp(16px, 2.4vw, 32px); background: rgba(5, 8, 15, .96);
+  border-top: 1px solid rgba(236, 235, 242, .1); border-bottom: 1px solid rgba(236, 235, 242, .1);
+  transition: top .45s cubic-bezier(.16, 1, .3, 1);
+}
+.site-header:not(.is-hidden) ~ main .shop-bar { top: 66px; }
+.shop-cats { display: flex; gap: clamp(18px, 2.6vw, 36px); overflow-x: auto; scrollbar-width: none; }
+.shop-cats::-webkit-scrollbar { display: none; }
+.shop-cats button {
+  position: relative; flex: none; padding: 17px 0 15px; font-size: 13px; letter-spacing: .04em; color: rgba(236, 235, 242, .55); white-space: nowrap; transition: color .3s;
+}
+.shop-cats button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--fg); transform: scaleX(0); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+.shop-cats button:hover { color: var(--fg); }
+.shop-cats button[aria-pressed="true"] { color: var(--fg); }
+.shop-cats button[aria-pressed="true"]::after { transform: none; }
+.shop-tools { display: flex; align-items: center; gap: 22px; flex: none; }
+.shop-count { font-size: 12px; color: rgba(236, 235, 242, .5); }
+.shop-sort { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(236, 235, 242, .5); }
+.shop-sort select {
+  appearance: none; -webkit-appearance: none; background: transparent; color: var(--fg); border: 0; font: inherit; font-size: 13px;
+  padding: 6px 18px 6px 0; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 6px top 55%, right 1px top 55%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.shop-sort select option { color: #111; }
+
+[data-page="shop"] .shop-items { max-width: none; margin: 0; padding: 0; }
+[data-page="shop"] .shop-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 2px !important; padding: 0 !important; background: none; border: 0; }
+[data-page="shop"] .shop-grid .product-card { grid-column: auto !important; background: transparent; }
+[data-page="shop"] .shop-grid .product-card[hidden] { display: none; }
+[data-page="shop"] .shop-grid .product-media { aspect-ratio: 3 / 4; }
+[data-page="shop"] .shop-grid .pm-slide.is-pack { background: #ecebe8; }
+[data-page="shop"] .shop-grid .badge { display: none; }
+[data-page="shop"] .shop-grid .product-info { padding: 14px 16px 34px !important; gap: 3px !important; }
+[data-page="shop"] .shop-grid .product-name { font-size: 13px !important; font-weight: 400; letter-spacing: .02em; }
+[data-page="shop"] .shop-grid .product-row { font-size: 12px !important; gap: 8px; }
+[data-page="shop"] .shop-grid .product-row span:last-child { font-weight: 400 !important; }
+[data-page="shop"] .shop-banner { margin: 96px 0 72px; }
+@media (max-width: 1100px) and (min-width: 601px) { [data-page="shop"] .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 600px) {
+  .shop-head { padding: 96px 16px 26px; }
+  .shop-bar { flex-direction: column; align-items: stretch; gap: 0; padding: 0 16px; }
+  .shop-cats button { padding: 14px 0 12px; }
+  .shop-tools { justify-content: space-between; padding: 8px 0 10px; border-top: 1px solid rgba(236, 235, 242, .08); }
+  [data-page="shop"] .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-page="shop"] .shop-grid .product-info { padding: 10px 10px 26px !important; }
+  [data-page="shop"] .shop-grid .product-name { font-size: 12px !important; }
+  [data-page="shop"] .shop-grid .product-row { font-size: 11px !important; }
+}
+[data-page="shop"] .shop-grid .product-card:nth-child(n) .product-name { font-size: 13px !important; }
+@media (max-width: 600px) { [data-page="shop"] .shop-grid .product-card:nth-child(n) .product-name { font-size: 12px !important; } }
+/* cards scale in as they appear; keep that inside the grid so the page never scrolls sideways */
+[data-page="shop"] .shop-items { overflow-x: clip; }
+
+/* ---------- card extras: hover photo (desktop), colour swatches, "New" ---------- */
+.pm-hover { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; padding: 0 !important; opacity: 0; pointer-events: none; transition: opacity .55s ease; display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .pm-hover { display: block; }
+  .product-card:hover .pm:not(.pm-moved) .pm-hover { opacity: 1; }
+}
+.product-flag { margin-bottom: 4px; font-size: 10.5px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #ff7ab8; }
+.pc-swatches { display: flex; gap: 8px; margin-top: 8px; }
+.pc-sw { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(236, 235, 242, .35); padding: 0; transition: box-shadow .25s; }
+.pc-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px rgba(236, 235, 242, .85); }
+.pc-sw:hover { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px rgba(236, 235, 242, .5); }
+@media (pointer: coarse) { .pc-swatches { gap: 12px; } .pc-sw { width: 18px; height: 18px; } }
+/* swatches: the dot stays small, the tap area is 28px (thumb-friendly) */
+.pc-swatches { gap: 2px !important; margin-left: -7px; }
+.pc-sw { position: relative; width: 28px !important; height: 28px !important; padding: 7px !important; border: 0 !important; background-clip: content-box !important; box-shadow: none !important; }
+.pc-sw::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(236, 235, 242, .35); }
+.pc-sw::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(236, 235, 242, 0); transition: box-shadow .25s; }
+.pc-sw[aria-pressed="true"]::before { box-shadow: 0 0 0 1px rgba(236, 235, 242, .85); }
+.pc-sw:hover::before { box-shadow: 0 0 0 1px rgba(236, 235, 242, .5); }

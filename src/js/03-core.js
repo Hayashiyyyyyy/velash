@@ -11,7 +11,7 @@ const PRODUCTS = CATALOG.products.flatMap((p) => (p.card.perColor ? p.colors : [
   const image = p.card.perColor ? c.images[0] : p.card.image;
   return {
     id: p.card.perColor ? 'sweat-' + c.name.toLowerCase() : p.handle,
-    handle: p.handle, name: p.title, color: c.name, swatch: c.swatch,
+    handle: p.handle, name: p.title, color: c.name, swatch: c.swatch, cat: p.category || '',
     img: image + '.webp', hover: p.card.hover ? p.card.hover + '.webp' : null, photo: !!p.card.photo,
     w: imgSet(image).w, price: p.price, sizes: p.sizes.join(' / '),
     slides: [...new Set([image, p.card.perColor ? null : p.card.hover, ...c.images].filter(Boolean))].slice(0, 5),
@@ -110,29 +110,75 @@ function renderChrome() {
 function renderProductGrid() {
   document.querySelectorAll('.product-grid[data-filter]').forEach(renderGrid);
 }
+// photo slides for one card (shop + product pages). A first photo that is a white-background product shot is shown whole.
+function cardSlides(p, color, ids, photoFirst) {
+  const url = productUrl(p, color);
+  return ids.map((id, i) => {
+    const pack = i === 0 && !photoFirst;
+    return `<a class="pm-slide${pack ? ' is-pack' : ''}" href="${esc(url)}" aria-label="${esc(p.title)} ${esc(color)}"${i ? ' tabindex="-1"' : ''}><img loading="lazy" decoding="async" src="${IMG}${esc(id)}.webp" srcset="${imgSet(id).srcset}" sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 25vw" alt="${i ? '' : esc(p.title + ' ' + color)}" ${pack ? '' : 'class="photo"'}></a>`;
+  }).join('');
+}
+const cardDots = (n) => (n > 1
+  ? `<button type="button" class="pm-arrow pm-prev" aria-label="前の写真"></button><button type="button" class="pm-arrow pm-next" aria-label="次の写真"></button><div class="pm-dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => (i ? '<i></i>' : '<i class="on"></i>')).join('')}</div>`
+  : '');
+// photos for a colour: the card image (and the model shot) first, then the rest of that colour's photos — at most 5
+const colorSlides = (p, c, first) => [...new Set([first, p.card.perColor ? null : p.card.hover, ...c.images].filter(Boolean))].slice(0, 5);
+
 function renderGrid(grid) {
   const skip = (grid.dataset.exclude || '').split(' ');
-  const list = PRODUCTS.filter((p) => (grid.dataset.filter === 'available' ? p.price != null : p.price == null) && !skip.includes(p.handle));
+  const f = grid.dataset.filter;
+  // one card per product: colours become swatches under the name
+  const list = CATALOG.products.filter((p) => (f === 'all' || (f === 'available' ? p.price != null : p.price == null)) && !skip.includes(p.handle));
   const count = document.getElementById(grid.id === 'product-grid' ? 'item-count' : 'soon-count');
-  if (count) count.textContent = `${list.length + (grid.id === 'product-grid' ? 0 : document.querySelectorAll('.soon .viewer').length)} items`;
-  grid.innerHTML = withAvif(list.map((p) => `
-    <article class="product-card reveal">
+  if (count) count.textContent = `${list.length} items`;
+  grid.innerHTML = withAvif(list.map((p) => {
+    const c = p.colors[0], first = p.card.perColor ? c.images[0] : p.card.image, ids = colorSlides(p, c, first);
+    const hoverId = ids[1];   // desktop: the second photo (usually worn) fades in on hover
+    const url = productUrl(p, c.name);
+    const swatches = p.colors.length > 1
+      ? `<div class="pc-swatches" role="group" aria-label="カラー">${p.colors.map((x, i) => `<button type="button" class="pc-sw" data-color="${esc(x.name)}" data-swatch="${esc(x.swatch)}" aria-label="${esc(x.name)}" aria-pressed="${i === 0}"></button>`).join('')}</div>`
+      : '';
+    return `
+    <article class="product-card reveal" data-product="${esc(p.handle)}" data-cat="${esc(p.category || '')}" data-price="${p.price == null ? '' : p.price}">
       <div class="product-media pm">
-        ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
-        <div class="pm-track">${p.slides.map((id, i) => {
-          const pack = i === 0 && !p.photo;   // product shot on white: shown whole on the light tile; the rest are photos (fill the tile)
-          return `<a class="pm-slide${pack ? ' is-pack' : ''}" href="${esc(p.url)}" aria-label="${esc(p.name)} ${esc(p.color)}"${i ? ' tabindex="-1"' : ''}><img loading="lazy" decoding="async" src="${IMG}${esc(id)}.webp" srcset="${imgSet(id).srcset}" sizes="(max-width: 900px) 50vw, 33vw" alt="${i ? '' : `${esc(p.name)} ${esc(p.color)}`}" ${pack ? '' : 'class="photo"'}></a>`;
-        }).join('')}</div>
-        ${p.slides.length > 1 ? `<button type="button" class="pm-arrow pm-prev" aria-label="前の写真"></button><button type="button" class="pm-arrow pm-next" aria-label="次の写真"></button><div class="pm-dots" aria-hidden="true">${p.slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}
+        ${p.status === 'coming_soon' ? '<span class="badge">COMING SOON</span>' : ''}
+        <div class="pm-track">${cardSlides(p, c.name, ids, !!p.card.photo)}</div>
+        ${hoverId ? `<img class="pm-hover" loading="lazy" decoding="async" src="${IMG}${esc(hoverId)}.webp" srcset="${imgSet(hoverId).srcset}" sizes="(max-width: 1100px) 33vw, 25vw" alt="">` : ''}
+        ${cardDots(ids.length)}
       </div>
       <div class="product-info">
-        <h3 class="product-name"><a href="${esc(p.url)}">${esc(p.name)}</a></h3>
-        <div class="product-row"><span>${esc(p.color)}</span><span>${fmtPrice(p.price)}</span></div>
-        <a class="add-btn" href="${esc(p.url)}">${p.price == null ? 'View item' : 'Shop now'}</a>
+        ${p.isNew ? '<p class="product-flag">New</p>' : ''}
+        <h3 class="product-name"><a href="${esc(url)}">${esc(p.title)}</a></h3>
+        <div class="product-row"><span class="pc-color">${p.colors.length > 1 ? `${p.colors.length} colors` : esc(c.name)}</span><span>${fmtPrice(p.price)}</span></div>
+        ${swatches}
+        <a class="add-btn" href="${esc(url)}">${p.price == null ? 'View item' : 'Shop now'}</a>
       </div>
-    </article>`).join(''));
-
+    </article>`;
+  }).join(''));
+  // swatch colours come from the catalogue (set through CSSOM — inline style attributes are blocked by the CSP)
+  grid.querySelectorAll('.pc-sw').forEach((b) => { b.style.background = b.dataset.swatch; });
 }
+
+// a swatch shows that colour's photos in the card and points the card's links at that colour
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.pc-sw');
+  if (!b) return;
+  const card = b.closest('.product-card');
+  const p = CATALOG.products.find((x) => x.handle === card.dataset.product);
+  const c = p && p.colors.find((x) => x.name === b.dataset.color);
+  if (!c) return;
+  const ids = colorSlides(p, c, c.images[0]);
+  const media = card.querySelector('.pm');
+  const track = media.querySelector('.pm-track');
+  track.innerHTML = withAvif(cardSlides(p, c.name, ids, !!p.card.photo && !p.card.perColor));
+  track.scrollLeft = 0;
+  media.querySelectorAll('.pm-dots i').forEach((d, i) => d.classList.toggle('on', i === 0));
+  const hov = media.querySelector('.pm-hover'); if (hov) hov.remove();   // the chosen colour wins over the hover photo
+  const url = productUrl(p, c.name);
+  card.querySelectorAll('.product-info a').forEach((a) => { a.href = url; });
+  card.querySelectorAll('.pc-sw').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  const col = card.querySelector('.pc-color'); if (col) col.textContent = c.name;
+});
 
 /* run an animation loop only while the element is on screen */
 function visibleLoop(el, step) {

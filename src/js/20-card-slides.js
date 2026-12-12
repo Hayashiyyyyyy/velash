@@ -30,3 +30,11 @@
     });
   }, { capture: true, passive: true });
 })();
+
+// swatch dots on cards built into the page (product pages): colour from the catalogue via CSSOM
+document.querySelectorAll('.pc-sw[data-swatch]').forEach((b) => { b.style.background = b.dataset.swatch; });
+// once someone browses with the arrows / swipes, the hover photo steps aside so the chosen photo stays visible
+document.addEventListener('scroll', (e) => {
+  const t = e.target;
+  if (t instanceof Element && t.classList.contains('pm-track') && t.scrollLeft > 4) t.parentElement.classList.add('pm-moved');
+}, { capture: true, passive: true });

@@ -14,7 +14,9 @@
     {
       "handle": "bomber-jacket",
       "title": "Bomber Jacket",
+      "category": "Outerwear",
       "status": "coming_soon",
+      "isNew": true,
       "price": null,
       "description": "胸にロゴ、背中に円形のグラフィックを配したボンバージャケット。（商品名・説明は仮）",
       "colors": [
@@ -44,7 +46,9 @@
     {
       "handle": "07-zip-hoodie",
       "title": "07 Zip Hoodie",
+      "category": "Hoodies",
       "status": "coming_soon",
+      "isNew": true,
       "price": null,
       "description": "胸に「07」のグラフィック、袖にロゴを配したジップパーカー。（商品名・説明は仮）",
       "colors": [
@@ -74,7 +78,9 @@
     {
       "handle": "full-zip-hoodie",
       "title": "VE:LASH Full-Zip Hoodie",
+      "category": "Hoodies",
       "status": "active",
+      "isNew": false,
       "price": 9000,
       "description": "胸に大きくVE:LASHロゴ、袖と背面にもロゴを配したフルジップパーカー。",
       "colors": [
@@ -139,7 +145,9 @@
     {
       "handle": "heart-logo-t-shirt",
       "title": "VE:LASH Heart Logo T-Shirt",
+      "category": "T-Shirts",
       "status": "active",
+      "isNew": false,
       "price": 4500,
       "description": "迷彩柄のハートロゴを胸に配したホワイトTシャツ。",
       "colors": [
@@ -203,7 +211,9 @@
     {
       "handle": "classic-t-shirt",
       "title": "VE:LASH Classic T-Shirt",
+      "category": "T-Shirts",
       "status": "active",
+      "isNew": false,
       "price": 4500,
       "description": "ブランドのマニフェストを全面にプリントしたブラックTシャツ。",
       "colors": [
@@ -268,7 +278,9 @@
     {
       "handle": "graffiti-logo-crew-sweat",
       "title": "Graffiti Logo Crew Sweat",
+      "category": "Sweatshirts",
       "status": "coming_soon",
+      "isNew": false,
       "price": null,
       "description": "タギングをモチーフにした立体刺繍ロゴのクルーネックスウェット。Black / Navy / Pink の3色展開。",
       "colors": [
