@@ -260,12 +260,14 @@ console.log(`news: ${NEWS.length} posts`);
 /* ---------- hand-written pages: share / search tags (between <!-- seo --> markers, rewritten on every build) ---------- */
 const ORG = { '@context': 'https://schema.org', '@type': 'Organization', name: 'VE:LASH', alternateName: 'VELASH', url: SITE_URL, sameAs: [IG_URL, CATALOG.baseStore] };
 const WEBSITE = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'VE:LASH', alternateName: 'VELASH', url: SITE_URL, inLanguage: 'ja' };
+// the privacy policy is published only once its draft (content/drafts/privacy.html) is completed and moved to docs/
+const HAS_PRIVACY = statSync('docs/privacy.html', { throwIfNoEntry: false }) != null;
 const STATIC = {
   'index.html': { path: '', og: 'home', alt: 'VE:LASH', ld: [ORG, WEBSITE] },
   'collection.html': { path: 'collection.html', og: 'collection', alt: 'VE:LASH Collection', crumb: 'Collection' },
   'shop.html': { path: 'shop.html', og: 'shop', alt: 'VE:LASH Shop', crumb: 'Shop' },
   'contact.html': { path: 'contact.html', og: 'home', alt: 'VE:LASH', crumb: 'Contact' },
-  'privacy.html': { path: 'privacy.html', og: 'home', alt: 'VE:LASH', crumb: 'Privacy Policy' },
+  ...(HAS_PRIVACY ? { 'privacy.html': { path: 'privacy.html', og: 'home', alt: 'VE:LASH', crumb: 'Privacy Policy' } } : {}),
   'news.html': { path: 'news.html', og: 'home', alt: 'VE:LASH', crumb: 'News', noindex: !NEWS.length },   // nothing to index while there are no posts
 };
 for (const [file, s] of Object.entries(STATIC)) {
@@ -283,7 +285,7 @@ for (const [file, s] of Object.entries(STATIC)) {
 
 /* ---------- sitemap.xml (for Google Search Console; GitHub Pages under /velash/ cannot serve a root robots.txt) ---------- */
 const urls = ['', 'collection.html', 'shop.html', ...CATALOG.products.map((p) => `products/${p.handle}.html`),
-  ...(NEWS.length ? ['news.html', ...NEWS.map((n) => `news/${n.slug}.html`)] : []), 'contact.html', 'privacy.html'];
+  ...(NEWS.length ? ['news.html', ...NEWS.map((n) => `news/${n.slug}.html`)] : []), 'contact.html', ...(HAS_PRIVACY ? ['privacy.html'] : [])];
 writeFileSync('docs/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${h(SITE_URL + u)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
 
@@ -323,7 +325,7 @@ console.log(`css: dropped ${dropped} unused selectors`);
 // the cart / checkout pages only exist in on-site checkout mode; in BASE mode their script is not shipped
 const siteSrc = files('src/js', '.js').filter((f) => siteCheckout || !/-cart\.js$/.test(f)).map(read).join('\n;\n');
 const site = await transform(siteSrc, { loader: 'js', minify: !process.env.NOMIN, target: ['es2020'] });
-writeFileSync(`${OUT}/js/site.js`, 'const CATALOG=' + JSON.stringify({ ...CATALOG, news: NEWS.length }) + ';\n' + site.code);
+writeFileSync(`${OUT}/js/site.js`, 'const CATALOG=' + JSON.stringify({ ...CATALOG, news: NEWS.length, privacy: statSync('docs/privacy.html', { throwIfNoEntry: false }) != null }) + ';\n' + site.code);
 
 /* ---------- 3D hero: Three.js bundled with only what is used (tree-shaken), ES module ---------- */
 await build({

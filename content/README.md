@@ -140,3 +140,7 @@ npm run images:add -- 写真1.jpg 写真2.jpg --name winter-beanie
 - 購入リンクは公式 BASE ストアのページのみ（ほかのURLは `npm run check` が止めます）
 - 外部サイトへのリンクは `https://` のみ。リンク先が信頼できるかはレビューで確認する
 - 写真は自分たちが権利を持つものだけを使う
+
+## プライバシーポリシー（草案）
+
+草案は `content/drafts/privacy.html`（非公開）。【要確認】の箇所（事業者名・所在地の扱い・保存期間・制定日）をすべて埋めてから `docs/privacy.html` に移し、`npm run build` → `npm run check`。移すとフッターのリンク・サイトマップ・OGPが自動で付きます。【要確認】が残っていると check が公開を止めます。
