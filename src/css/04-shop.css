@@ -301,3 +301,11 @@
 .pc-sw::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(236, 235, 242, 0); transition: box-shadow .25s; }
 .pc-sw[aria-pressed="true"]::before { box-shadow: 0 0 0 1px rgba(236, 235, 242, .85); }
 .pc-sw:hover::before { box-shadow: 0 0 0 1px rgba(236, 235, 242, .5); }
+
+/* sales status (content/products/*.json "status"): badge colours and the product page status line */
+.badge.badge-sold_out, .badge.badge-archived { background: rgba(10, 10, 14, .78); color: rgba(236, 235, 242, .85); border: 1px solid rgba(236, 235, 242, .28); }
+.pdp-status { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; color: rgba(236, 235, 242, .7); margin: 10px 0 6px; }
+.pdp-status-active { color: #9fe3b8; }
+.pdp-status + .pdp-desc { margin-top: 18px; }
+.pdp-alt { margin: 14px 0 6px; }
+.pdp-acc a { text-decoration: underline; text-underline-offset: 3px; }

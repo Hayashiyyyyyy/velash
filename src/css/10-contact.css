@@ -29,3 +29,9 @@ a.way:hover { border-color: rgba(236, 235, 242, .45); background: rgba(255, 255,
   .way-v { font-size: 16px; }
   .submit-btn { justify-self: stretch; width: 100%; }
 }
+
+/* contact: the three real channels side by side (no on-site form) */
+.contact-grid.is-links { grid-template-columns: 1fr !important; max-width: 1240px; }
+.contact-grid.is-links .contact-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .contact-grid.is-links .contact-ways { grid-template-columns: 1fr; } }
+.nl-follow { display: inline-block; margin-top: 18px; }

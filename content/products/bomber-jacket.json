@@ -6,7 +6,7 @@
   "status": "coming_soon",
   "isNew": true,
   "price": null,
-  "description": "胸にロゴ、背中に円形のグラフィックを配したボンバージャケット。（商品名・説明は仮）",
+  "description": "Collection 02 のアイテム。仕様・価格は発売時にお知らせします。",
   "colors": [
     {
       "name": "Black",
@@ -29,5 +29,6 @@
   "shopify": {
     "productId": null,
     "variants": {}
-  }
+  },
+  "memo": "未確定（公開しない）。元の説明文: 胸にロゴ、背中に円形のグラフィックを配したボンバージャケット。（商品名・説明は仮） ／ 商品名も仮。確定したら title・description を更新する。"
 }

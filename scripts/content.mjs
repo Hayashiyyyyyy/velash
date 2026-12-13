@@ -11,6 +11,15 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 
 export const NEWS_CATEGORIES = ['RELEASE', 'LOOKBOOK', 'POP UP', 'INFO'];
 export const PRODUCT_CATEGORIES = ['Outerwear', 'Hoodies', 'Sweatshirts', 'T-Shirts', 'Accessories'];
+// Sales status — set ONLY in content/products/<handle>.json ("status"); every page, card, label and buy button follows it.
+//   label: badge text · price: show the price · buy: buy button to the BASE item page · restock: link to BASE's
+//   "再入荷のお知らせを希望する" (BASE item page) · rank: order in lists (what can be bought comes first)
+export const STATUS = {
+  active:      { label: 'AVAILABLE NOW', price: true,  buy: true,  restock: false, rank: 0 },
+  coming_soon: { label: 'COMING SOON',   price: false, buy: false, restock: false, rank: 1 },
+  sold_out:    { label: 'SOLD OUT',      price: true,  buy: false, restock: true,  rank: 2 },
+  archived:    { label: 'ARCHIVE',       price: false, buy: false, restock: false, rank: 3 },
+};
 
 /* ---------- products ---------- */
 export function loadCatalog() {
@@ -24,9 +33,12 @@ export function loadCatalog() {
   return { ...shop, products };
 }
 // the published catalogue (what site.js gets): drafts and bookkeeping fields left out
+// order: products that can be bought first, then coming soon, sold out, archive (within each: "order")
 export const publicCatalog = (cat) => ({
   ...cat, _note: undefined,
-  products: cat.products.filter((p) => p.status !== 'draft').map(({ _file, order, ...p }) => p),
+  products: cat.products.filter((p) => p.status !== 'draft')
+    .map((p, i) => ({ p, i })).sort((a, b) => STATUS[a.p.status].rank - STATUS[b.p.status].rank || a.i - b.i)
+    .map(({ p: { _file, order, memo, ...p } }) => ({ ...p, state: STATUS[p.status] })),
 });
 
 /* ---------- news ---------- */
@@ -124,7 +136,7 @@ export function validateCatalog(cat) {
     if (handles.has(p.handle)) e('duplicate handle'); handles.add(p.handle);
     if (!p.title || p.title.length > 80) e('"title" is required (80 characters max)');
     if (!PRODUCT_CATEGORIES.includes(p.category)) e(`"category" must be one of ${PRODUCT_CATEGORIES.join(' / ')}`);
-    if (!['active', 'coming_soon', 'archived', 'draft'].includes(p.status)) e('"status" must be active / coming_soon / archived / draft');
+    if (!Object.keys(STATUS).concat('draft').includes(p.status)) e('"status" must be active / coming_soon / sold_out / archived / draft');
     if (p.price !== null && !(Number.isInteger(p.price) && p.price > 0)) e('"price" must be a whole number of yen, or null (not decided)');
     if (p.status === 'active' && p.price === null) e('an active product needs a price');
     if (!p.description || p.description.length > 300) e('"description" is required (300 characters max)');

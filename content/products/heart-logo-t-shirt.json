@@ -3,7 +3,7 @@
   "handle": "heart-logo-t-shirt",
   "title": "VE:LASH Heart Logo T-Shirt",
   "category": "T-Shirts",
-  "status": "active",
+  "status": "sold_out",
   "isNew": false,
   "price": 4500,
   "description": "迷彩柄のハートロゴを胸に配したホワイトTシャツ。",
@@ -63,5 +63,6 @@
   },
   "base": {
     "url": "https://velash.base.shop/items/156145271"
-  }
+  },
+  "memo": "2026-12-13: BASE の商品ページが SOLD OUT 表示（再入荷のお知らせ受付あり）のため sold_out に変更。販売再開時は \"active\" に戻す。"
 }

@@ -23,13 +23,13 @@
         <a class="t-media${p.photo ? ' is-photo' : ''}" href="${esc(p.url)}">
           <img loading="lazy" decoding="async" src="${IMG}${esc(p.img)}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 72vw, 26vw" alt="${esc(p.name)} ${esc(p.color)}">
           ${p.hover ? `<img class="t-hover" decoding="async" loading="lazy" src="${IMG}${esc(p.hover)}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 78vw, 34vw" alt="">` : ''}
-          ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
+          ${p.badge ? `<span class="badge badge-${esc(p.status)}">${esc(p.badge)}</span>` : ''}
         </a>
         <div class="t-info">
           <span class="t-num">${String(i + 1).padStart(2, '0')}</span>
           <h3 class="t-name">${esc(p.name)}</h3>
-          <p class="t-meta"><span>${esc(p.color)}</span><span>${fmtPrice(p.price)}</span></p>
-          <a class="t-buy" href="${esc(p.url)}">${p.price == null ? 'View item →' : 'Shop now →'}</a>
+          <p class="t-meta"><span>${esc(p.color)}</span><span>${esc(p.priceText)}</span></p>
+          <a class="t-buy" href="${esc(p.url)}">${p.badge ? 'View item →' : 'Shop now →'}</a>
         </div>
       </article>`).join(''));
 

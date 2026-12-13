@@ -4,6 +4,7 @@ date: 2026-11-27
 category: RELEASE
 image: shoot/dsc08707
 focus: 50% 30%
+draft: true
 summary: 
 ---
 

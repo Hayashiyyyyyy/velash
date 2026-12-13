@@ -3,7 +3,7 @@
   "handle": "full-zip-hoodie",
   "title": "VE:LASH Full-Zip Hoodie",
   "category": "Hoodies",
-  "status": "active",
+  "status": "sold_out",
   "isNew": false,
   "price": 9000,
   "description": "胸に大きくVE:LASHロゴ、袖と背面にもロゴを配したフルジップパーカー。",
@@ -64,5 +64,6 @@
   },
   "base": {
     "url": "https://velash.base.shop/items/142651814"
-  }
+  },
+  "memo": "2026-12-13: BASE の商品ページが SOLD OUT 表示（再入荷のお知らせ受付あり）のため sold_out に変更。販売再開時は \"active\" に戻す。"
 }

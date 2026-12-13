@@ -19,46 +19,28 @@
 <main>
   <section class="page-hero">
         <h1 class="section-title">Contact</h1>
-    <p>ご注文・商品・取材・コラボレーションに関するお問い合わせはこちらから。</p>
+    <p>ご注文・商品に関するお問い合わせはこちらから。</p>
   </section>
 
   <section class="section">
-    <div class="contact-grid">
-      <aside class="contact-ways reveal" aria-label="お問い合わせ先">
-        <a class="way" href="https://velash.base.shop/" target="_blank" rel="noopener noreferrer">
-          <span class="way-k">ご注文・配送</span>
-          <span class="way-v">オンラインストア（BASE）↗</span>
-          <span class="way-n">注文番号を添えてお問い合わせください。</span>
+    <div class="contact-grid is-links">
+      <div class="contact-ways reveal" role="list" aria-label="お問い合わせ先">
+        <a class="way" role="listitem" href="https://thebase.com/inquiry/velash-base-shop" target="_blank" rel="noopener noreferrer">
+          <span class="way-k">お問い合わせフォーム</span>
+          <span class="way-v">BASE のフォーム ↗</span>
+          <span class="way-n">ご注文・配送・商品についてのお問い合わせはこちら。ご注文の際は注文番号を添えてください。</span>
         </a>
-        <a class="way" href="https://www.instagram.com/ve_lash_official/" target="_blank" rel="noopener noreferrer">
+        <a class="way" role="listitem" href="https://velash.base.shop/law" target="_blank" rel="noopener noreferrer">
+          <span class="way-k">送料・返品・お支払い</span>
+          <span class="way-v">特定商取引法に基づく表記 ↗</span>
+          <span class="way-n">オンラインストア（BASE）の表記ページで確認できます。</span>
+        </a>
+        <a class="way" role="listitem" href="https://www.instagram.com/ve_lash_official/" target="_blank" rel="noopener noreferrer">
           <span class="way-k">Instagram</span>
           <span class="way-v">@ve_lash_official ↗</span>
           <span class="way-n">新作・入荷情報はこちらでも発信しています。</span>
         </a>
-        <div class="way">
-          <span class="way-k">メール</span>
-          <span class="way-v">info@example.com（仮）</span>
-          <span class="way-n">取材・コラボレーションのご相談もこちらへ。</span>
-        </div>
-      </aside>
-      <form class="form reveal" id="contact-form">
-        <div class="field"><label for="f-type">お問い合わせ種別<span class="req">必須</span></label>
-          <select id="f-type" required>
-            <option value="">選択してください</option>
-            <option>ご注文・配送について</option>
-            <option>商品について</option>
-            <option>取材・コラボレーション</option>
-            <option>その他</option>
-          </select>
-        </div>
-        <div class="field-row">
-          <div class="field"><label for="f-name">お名前<span class="req">必須</span></label><input id="f-name" required autocomplete="name" maxlength="80" enterkeyhint="next"></div>
-          <div class="field"><label for="f-mail">メールアドレス<span class="req">必須</span></label><input id="f-mail" type="email" required autocomplete="email" inputmode="email" maxlength="254" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>
-        </div>
-        <div class="field"><label for="f-msg">お問い合わせ内容<span class="req">必須</span></label><textarea id="f-msg" required maxlength="2000"></textarea></div>
-        <button class="submit-btn" type="submit">送信する</button>
-        <p class="form-msg" id="form-msg" role="status"></p>
-      </form>
+      </div>
     </div>
   </section>
 </main>

@@ -15,7 +15,7 @@ const PRODUCTS = CATALOG.products.flatMap((p) => (p.card.perColor ? p.colors : [
     img: image + '.webp', hover: p.card.hover ? p.card.hover + '.webp' : null, photo: !!p.card.photo,
     w: imgSet(image).w, price: p.price, sizes: p.sizes.join(' / '),
     slides: [...new Set([image, p.card.perColor ? null : p.card.hover, ...c.images].filter(Boolean))].slice(0, 5),
-    badge: p.status === 'coming_soon' ? 'COMING SOON' : null,
+    badge: p.state && !p.state.buy ? p.state.label : null, status: p.status, priceText: priceOrState(p),
     url: productUrl(p, c.name),
   };
 }));
@@ -27,7 +27,7 @@ function renderChrome() {
     ['index.html', 'Home', 'home'],
     ['collection.html', 'Collection', 'collection'],
     ['shop.html', 'Shop', 'shop'],
-    ['news.html', 'News', 'news'],
+    ...(CATALOG.news ? [['news.html', 'News', 'news']] : []),
     ['contact.html', 'Contact', 'contact'],
   ];
   const header = document.createElement('header');
@@ -67,29 +67,17 @@ function renderChrome() {
   footer.innerHTML = `
     <div class="footer-top">
       <div>
-        <p class="section-label">Newsletter</p>
-        <p class="nl-head">ニュースレター</p>
-        <p class="nl-sub">新作・再入荷のお知らせをメールでお届けします。</p>
-        <form class="newsletter" novalidate>
-          <input type="email" required maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="your@email.com" aria-label="メールアドレス">
-          <button type="submit">JOIN</button>
-        </form>
+        <p class="section-label">Follow</p>
+        <p class="nl-head">最新情報</p>
+        <p class="nl-sub">新作・入荷情報は公式Instagramでお知らせしています。</p>
+        <a class="section-link nl-follow" href="${IG_URL}" target="_blank" rel="noopener noreferrer">@ve_lash_official ↗</a>
       </div>
       <div class="footer-nav">
-        <ul><li>SITE</li><li><a href="index.html">Home</a></li><li><a href="collection.html">Collection</a></li><li><a href="shop.html">Shop</a></li><li><a href="news.html">News</a></li><li><a href="contact.html">Contact</a></li></ul>
+        <ul><li>SITE</li><li><a href="index.html">Home</a></li><li><a href="collection.html">Collection</a></li><li><a href="shop.html">Shop</a></li>${CATALOG.news ? '<li><a href="news.html">News</a></li>' : ''}<li><a href="contact.html">Contact</a></li></ul>
         <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li><li><a href="${STORE_LINK.href}"${STORE_LINK.ext}>${STORE_LINK.label}</a></li></ul>
       </div>
     </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span></span></div>`;
   document.body.append(footer);
-  // newsletter (prototype: not sent anywhere yet) - handled here, not via inline handler, so CSP can forbid inline script
-  const nl = footer.querySelector(".newsletter");
-  nl.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const input = nl.querySelector("input");
-    if (!input.checkValidity()) { input.reportValidity(); return; }
-    input.value = "";
-    nl.querySelector("button").textContent = "THANKS";
-  });
 
 
   const menuBtn = document.getElementById('menu-btn');
@@ -128,7 +116,7 @@ function renderGrid(grid) {
   const skip = (grid.dataset.exclude || '').split(' ');
   const f = grid.dataset.filter;
   // one card per product: colours become swatches under the name
-  const list = CATALOG.products.filter((p) => (f === 'all' || (f === 'available' ? p.price != null : p.price == null)) && !skip.includes(p.handle));
+  const list = CATALOG.products.filter((p) => (f === 'all' || (f === 'available' ? p.state.buy : !p.state.buy)) && !skip.includes(p.handle));
   const count = document.getElementById(grid.id === 'product-grid' ? 'item-count' : 'soon-count');
   if (count) count.textContent = `${list.length} items`;
   grid.innerHTML = withAvif(list.map((p) => {
@@ -141,7 +129,7 @@ function renderGrid(grid) {
     return `
     <article class="product-card reveal" data-product="${esc(p.handle)}" data-cat="${esc(p.category || '')}" data-price="${p.price == null ? '' : p.price}">
       <div class="product-media pm">
-        ${p.status === 'coming_soon' ? '<span class="badge">COMING SOON</span>' : ''}
+        ${p.state && !p.state.buy ? `<span class="badge badge-${esc(p.status)}">${esc(p.state.label)}</span>` : ''}
         <div class="pm-track">${cardSlides(p, c.name, ids, !!p.card.photo)}</div>
         ${hoverId ? `<img class="pm-hover" loading="lazy" decoding="async" src="${IMG}${esc(hoverId)}.webp" srcset="${imgSet(hoverId).srcset}" sizes="(max-width: 1100px) 33vw, 25vw" alt="">` : ''}
         ${cardDots(ids.length)}
@@ -149,9 +137,9 @@ function renderGrid(grid) {
       <div class="product-info">
         ${p.isNew ? '<p class="product-flag">New</p>' : ''}
         <h3 class="product-name"><a href="${esc(url)}">${esc(p.title)}</a></h3>
-        <div class="product-row"><span class="pc-color">${p.colors.length > 1 ? `${p.colors.length} colors` : esc(c.name)}</span><span>${fmtPrice(p.price)}</span></div>
+        <div class="product-row"><span class="pc-color">${p.colors.length > 1 ? `${p.colors.length} colors` : esc(c.name)}</span><span>${esc(priceOrState(p))}</span></div>
         ${swatches}
-        <a class="add-btn" href="${esc(url)}">${p.price == null ? 'View item' : 'Shop now'}</a>
+        <a class="add-btn" href="${esc(url)}">${p.state && p.state.buy ? 'Shop now' : 'View item'}</a>
       </div>
     </article>`;
   }).join(''));

@@ -4,6 +4,7 @@ date: 2026-11-20
 category: LOOKBOOK
 image: shoot/dsc08758
 focus: 50% 35%
+draft: true
 summary: 
 ---
 

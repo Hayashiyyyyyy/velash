@@ -16,6 +16,8 @@ const MAX_QTY = 10;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => (n == null ? 'COMING SOON' : '¥' + Number(n).toLocaleString('ja-JP'));
 const fmtPrice = money;
+// what a card shows where the price goes: the price when the status shows one, else the status (COMING SOON / ARCHIVE)
+const priceOrState = (p) => (p.state && !p.state.price ? p.state.label : money(p.price));
 // every photo is offered as AVIF first (about 30% smaller); browsers without AVIF use the WebP <img>
 const withAvif = (html) => html.replace(/<img ([^>]*?)srcset="([^"]+\.webp[^"]*)"([^>]*)>/g, (m, pre, set, post) => {
   const sizes = (pre + post).match(/sizes="([^"]*)"/);

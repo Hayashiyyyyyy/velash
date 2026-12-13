@@ -67,7 +67,7 @@ const card = (p) => {
   const hv = slides[1] && img(slides[1]);
   return `
       <article class="product-card" data-product="${h(p.handle)}">
-        <div class="product-media pm">${p.status === 'coming_soon' ? '<span class="badge">COMING SOON</span>' : ''}
+        <div class="product-media pm">${p.state.buy ? '' : `<span class="badge badge-${p.status}">${p.state.label}</span>`}
           <div class="pm-track">${slides.map((id, k) => { const i = img(id), pack = k === 0 && !p.card.photo; return `<a class="pm-slide${pack ? ' is-pack' : ''}" href="${url}" aria-label="${h(p.title)}"${k ? ' tabindex="-1"' : ''}><img loading="lazy" decoding="async" src="${i.src}" srcset="${i.srcset}" sizes="(max-width: 900px) 50vw, 25vw" alt="${k ? '' : h(p.title)}"${pack ? '' : ' class="photo"'}></a>`; }).join('')}</div>
           ${hv ? `<img class="pm-hover" loading="lazy" decoding="async" src="${hv.src}" srcset="${hv.srcset}" sizes="25vw" alt="">` : ''}
           ${slides.length > 1 ? `<button type="button" class="pm-arrow pm-prev" aria-label="前の写真"></button><button type="button" class="pm-arrow pm-next" aria-label="次の写真"></button><div class="pm-dots" aria-hidden="true">${slides.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}
@@ -75,7 +75,7 @@ const card = (p) => {
         <div class="product-info">
           ${p.isNew ? '<p class="product-flag">New</p>' : ''}
           <h3 class="product-name"><a href="${url}">${h(p.title)}</a></h3>
-          <div class="product-row"><span class="pc-color">${p.colors.length > 1 ? `${p.colors.length} colors` : h(c.name)}</span><span>${yen(p.price)}</span></div>
+          <div class="product-row"><span class="pc-color">${p.colors.length > 1 ? `${p.colors.length} colors` : h(c.name)}</span><span>${p.state.price && p.price != null ? yen(p.price) : p.state.label}</span></div>
           ${p.colors.length > 1 ? `<div class="pc-swatches" role="group" aria-label="カラー">${p.colors.map((x, k) => `<button type="button" class="pc-sw" data-color="${h(x.name)}" data-swatch="${h(x.swatch)}" aria-label="${h(x.name)}" aria-pressed="${k === 0}"></button>`).join('')}</div>` : ''}
         </div>
       </article>`;
@@ -85,7 +85,7 @@ rmSync('docs/products', { recursive: true, force: true });
 mkdirSync('docs/products', { recursive: true });
 for (const p of CATALOG.products) {
   const c = p.colors[0], first = img(c.images[0]);
-  const buyable = p.status === 'active' && p.price != null;
+  const buyable = p.state.buy && p.price != null;
   const viaBase = CATALOG.checkout === 'base';   // current: purchases happen on the BASE store
   const chart = p.sizeChart ? `
           <details class="pdp-acc" open><summary>Size guide（${h(p.sizeChart.unit)}）</summary>
@@ -103,7 +103,8 @@ for (const p of CATALOG.products) {
     <div class="pdp-info">
       <nav class="crumbs" aria-label="パンくず"><a href="shop.html">Shop</a><span>/</span><span>${h(p.title)}</span></nav>
       <h1 class="pdp-title">${h(p.title)}</h1>
-      <p class="pdp-price">${yen(p.price)}</p>
+      <p class="pdp-status pdp-status-${p.status}">${p.state.label}</p>
+      ${p.state.price && p.price != null ? `<p class="pdp-price">${yen(p.price)}</p>` : ''}
       <p class="pdp-desc">${h(p.description)}</p>
       <div class="pdp-opt">
         <p class="opt-label">Color — <span id="pdp-color">${h(c.name)}</span></p>
@@ -114,14 +115,18 @@ for (const p of CATALOG.products) {
         <div class="pdp-sizes">${p.sizes.map((s) => `<button type="button" data-size="${h(s)}" aria-pressed="false">${h(s)}</button>`).join('')}</div>
       </div>` : ''}
       ${buyable && viaBase && p.base ? `<div class="pdp-buy">
-        <a class="add-btn pdp-add" href="${h(p.base.url)}" target="_blank" rel="noopener noreferrer">Buy on BASE ↗</a>
+        <a class="add-btn pdp-add" href="${h(p.base.url)}" target="_blank" rel="noopener noreferrer">BUY NOW ↗</a>
       </div>
       <p class="pdp-note">ご購入はオンラインストア（BASE）で承っています。</p>` : buyable ? `<div class="pdp-buy">
         <div class="qty" role="group" aria-label="数量"><button type="button" data-step="-1" aria-label="1つ減らす">−</button><span id="pdp-qty">1</span><button type="button" data-step="1" aria-label="1つ増やす">+</button></div>
         <button type="button" class="add-btn pdp-add" id="pdp-add">Add to cart</button>
-      </div>` : '<div class="pdp-buy"><span class="add-btn is-disabled pdp-add" aria-disabled="true">Coming soon</span></div>'}
+      </div>` : p.state.restock && viaBase && p.base && p.base.url ? `<p class="pdp-note">現在売り切れです。再入荷のお知らせはオンラインストア（BASE）の商品ページで受け付けています。</p>
+      <p class="pdp-alt"><a class="section-link" href="${h(p.base.url)}" target="_blank" rel="noopener noreferrer">再入荷のお知らせを受け取る（BASE）↗</a></p>`
+      : p.status === 'archived' ? '<p class="pdp-note">この商品の販売は終了しました。</p>'
+      : p.status === 'sold_out' ? '<p class="pdp-note">現在売り切れです。</p>'
+      : '<p class="pdp-note">発売前の商品です。</p>'}
       <p class="pdp-msg" id="pdp-msg" role="status" aria-live="polite"></p>${chart}
-      <details class="pdp-acc"><summary>Shipping &amp; Returns</summary><p>送料・お届け日数・返品について記載予定です。</p></details>
+      <details class="pdp-acc"><summary>Shipping &amp; Returns</summary><p>送料・お届け・返品・お支払い方法は、オンラインストア（BASE）の<a href="https://velash.base.shop/law" target="_blank" rel="noopener noreferrer">特定商取引法に基づく表記 ↗</a>をご確認ください。</p></details>
     </div>
   </section>
 
@@ -131,7 +136,7 @@ for (const p of CATALOG.products) {
     </div>
   </section>`;
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.description, image: SITE_URL + first.src, brand: { '@type': 'Brand', name: 'VE:LASH' },
-    ...(buyable ? { offers: { '@type': 'Offer', priceCurrency: CATALOG.currency, price: p.price, availability: 'https://schema.org/InStock', url: `${SITE_URL}products/${p.handle}.html` } } : {}) };
+    ...(p.state.price && p.price != null && (p.status === 'active' || p.status === 'sold_out') ? { offers: { '@type': 'Offer', priceCurrency: CATALOG.currency, price: p.price, availability: p.status === 'active' ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: `${SITE_URL}products/${p.handle}.html` } } : {}) };
   writeFileSync(`docs/products/${p.handle}.html`, withAvif(page({
     title: `${p.title} | VE:LASH`, desc: p.description, body, base: '../', canonical: `${SITE_URL}products/${p.handle}.html`,
     head: `<meta property="og:type" content="product">\n<meta property="og:title" content="${h(p.title)}">\n<meta property="og:image" content="${SITE_URL}${first.src}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
@@ -145,6 +150,18 @@ if (siteCheckout) writeFileSync('docs/checkout.html', page({ title: 'Checkout | 
     <ol class="co-steps" aria-label="購入の流れ"><li>Cart</li><li aria-current="step">Review</li><li>Payment</li></ol></section>
   <section class="section cart" id="checkout-root"><p class="cart-empty">読み込み中…</p></section>` }));
 console.log(`pages: ${CATALOG.products.length} products${siteCheckout ? ' + cart + checkout' : ' (checkout via BASE)'}`);
+
+/* ---------- hand-written pages: status words follow content/products ("status"), never typed by hand ---------- */
+for (const f of files('docs', '.html')) {
+  const src = read(f);
+  const out = src.replace(/(<(\w+) [^>]*data-status-of="([\w-]+)"[^>]*>)[^<]*(<\/\2>)/g, (m, open, tag, handle, close) => {
+    const p = CATALOG.products.find((x) => x.handle === handle);
+    if (!p) throw new Error(`${f}: data-status-of="${handle}" — no published product with that handle`);
+    const w = p.state.label.toLowerCase();
+    return open + w[0].toUpperCase() + w.slice(1) + close;   // sentence case: "Coming soon", "Sold out", …
+  });
+  if (out !== src) writeFileSync(f, out);
+}
 
 /* ---------- news: content/news/*.md -> news list, latest three on the home page, one page per post ---------- */
 const NEWS = loadNews();
@@ -169,6 +186,12 @@ const fill = (file, key, html) => {
 };
 fill('docs/news.html', 'news:list', newsCards);
 fill('docs/index.html', 'news:latest', newsLatest);
+// no published posts: the home News section is hidden (hidden attribute) and the list page shows a short note
+{
+  const ix = read('docs/index.html');
+  writeFileSync('docs/index.html', ix.replace(/<section class="section"( hidden)? data-news-section>/, `<section class="section"${NEWS.length ? '' : ' hidden'} data-news-section>`));
+}
+if (!NEWS.length) fill('docs/news.html', 'news:list', '      <p class="news-empty">現在、お知らせはありません。</p>');
 rmSync('docs/news', { recursive: true, force: true });
 mkdirSync('docs/news', { recursive: true });
 for (const [i, n] of NEWS.entries()) {
@@ -231,7 +254,7 @@ console.log(`css: dropped ${dropped} unused selectors`);
 // the cart / checkout pages only exist in on-site checkout mode; in BASE mode their script is not shipped
 const siteSrc = files('src/js', '.js').filter((f) => siteCheckout || !/-cart\.js$/.test(f)).map(read).join('\n;\n');
 const site = await transform(siteSrc, { loader: 'js', minify: !process.env.NOMIN, target: ['es2020'] });
-writeFileSync(`${OUT}/js/site.js`, 'const CATALOG=' + JSON.stringify(CATALOG) + ';\n' + site.code);
+writeFileSync(`${OUT}/js/site.js`, 'const CATALOG=' + JSON.stringify({ ...CATALOG, news: NEWS.length }) + ';\n' + site.code);
 
 /* ---------- 3D hero: Three.js bundled with only what is used (tree-shaken), ES module ---------- */
 await build({
