@@ -114,3 +114,4 @@
   .avail-head { align-items: flex-end; }
 }
 .avail { overflow-x: clip; }
+.hero-explore { pointer-events: auto; }   /* the hero overlay lets clicks through to the 3D logo; this link must catch them */

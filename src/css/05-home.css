@@ -238,3 +238,40 @@ body::after { display: none !important; }
   .teaser-toggle { right: clamp(20px, 3vw, 48px); bottom: clamp(48px, 9vh, 110px); z-index: 3; }
   .teaser-bar { z-index: 3; }
 }
+
+/* ================= 02 LATEST COLLECTION — Collection 02 as a magazine spread =================
+   PC: the vertical film at full height (whole figure) facing one large still; the words sit under the spread.
+   Phones: the film edge to edge at its own 9:16 shape (nothing cropped), words below. No text on the pictures. */
+.c02 { position: relative; z-index: 1; padding: clamp(24px, 4vh, 48px) 0 clamp(80px, 12vh, 140px); }
+.c02-spread { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px; height: min(100vh, 1100px); padding: 0 clamp(0px, 1vw, 16px); }
+.c02-film { position: relative; height: 100%; aspect-ratio: 9 / 16; overflow: hidden; background: #0b0b0e; }
+.c02-film .teaser-video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.c02-still { display: block; height: 100%; overflow: hidden; background: #0b0b0e; }
+.c02-still img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; display: block; transition: scale .6s cubic-bezier(.16, 1, .3, 1); }
+.c02-still:hover img { scale: 1.03; }
+.c02 .teaser-toggle { top: auto !important; bottom: 14px !important; right: 14px !important; width: 36px; height: 36px; background: rgba(8, 8, 12, .45); border-color: rgba(236, 235, 242, .2); }
+.c02 .teaser-toggle::before, .c02 .teaser-toggle::after { top: 11px; height: 12px; }
+.c02 .teaser-toggle::before { left: 12px; } .c02 .teaser-toggle::after { right: 12px; }
+.c02 .teaser-toggle:not(.is-playing)::before { left: 14px; border-left-width: 10px; border-top-width: 6px; border-bottom-width: 6px; }
+.c02-caption { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; padding: clamp(28px, 4vh, 44px) clamp(16px, 3vw, 40px) 0; }
+.c02-k { font-size: 11px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: rgba(236, 235, 242, .55); margin-bottom: 10px; }
+.c02-title { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(40px, 6vw, 96px); line-height: .9; letter-spacing: -.04em; }
+.c02-links { display: flex; flex-wrap: wrap; gap: 8px 36px; }
+.c02-look { font-weight: 600; }
+@media (max-width: 900px) {
+  .c02 { padding: 0 0 80px; }
+  .c02-spread { display: block; height: auto; padding: 0; }
+  .c02-film { width: 100%; height: auto; aspect-ratio: 9 / 16; max-height: none; }
+  .c02-still { display: none; }   /* phones: the film alone carries the section (no second tall picture) */
+  .c02-caption { display: block; padding: 26px 16px 0; }
+  .c02-title { font-size: clamp(40px, 12vw, 64px); }
+  .c02-links { flex-direction: column; gap: 2px; margin-top: 20px; }
+  .c02-links .u-link { font-size: 14px; padding: 10px 0; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  .c02-spread { display: grid; grid-template-columns: auto minmax(0, 1fr); height: 100vh; }
+  .c02-film { height: 100%; width: auto; }
+  .c02-still { display: block; }
+}
+/* phones: "COLLECTION" (8.0em wide in Unbounded) always fits the line */
+@media (max-width: 900px) { .c02-title { font-size: min(64px, calc((100vw - 32px) / 8.1)); } }
