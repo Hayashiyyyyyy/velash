@@ -186,7 +186,7 @@
 .soon-grid { margin-top: 48px; }
 
 /* jump bar: small collection names between the tabs */
-.look-nav-g { flex: none; align-self: center; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(236, 235, 242, .32); white-space: nowrap; }
+.look-nav-g { flex: none; align-self: center; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(236, 235, 242, .6); white-space: nowrap; }
 .look-nav-g + a { margin-left: -8px; }
 .look-nav-g:not(:first-child) { padding-left: 18px; border-left: 1px solid rgba(236, 235, 242, .14); }
 
