@@ -97,7 +97,7 @@ npm run images:add -- 写真1.jpg 写真2.jpg --name winter-beanie
 | handle | 商品ID（英小文字・数字・`-`）。**ファイル名と同じ**にする |
 | title | 商品名 |
 | category | `Outerwear` / `Hoodies` / `Sweatshirts` / `T-Shirts` / `Accessories` |
-| status | `draft`（非公開）/ `coming_soon`（近日発売）/ `active`（販売中）/ `archived`（終了） |
+| status | `draft`（非公開）/ `coming_soon`（COMING SOON）/ `active`（AVAILABLE NOW＝販売中）/ `sold_out`（SOLD OUT）/ `archived`（ARCHIVE＝販売終了） |
 | isNew | `true` で「New」表示 |
 | price | 価格（円・整数）。未定なら `null` |
 | description | 商品説明（300文字まで） |
@@ -112,6 +112,20 @@ npm run images:add -- 写真1.jpg 写真2.jpg --name winter-beanie
 `status` を `coming_soon` か `active` にして、`npm run build` → `npm run check`。
 
 ---
+
+## 販売状況を変える（売り切れ・再販・販売終了）
+
+販売状況は **商品ファイルの `"status"` 1か所だけ** で決まります。カード・商品ページ・ボタン・トップ／ショップの「Coming soon」表記・構造化データはすべて自動で切り替わります（同じ商品を複数ファイルで直す必要はありません）。
+
+| status | サイトの表示 | 必要な項目 |
+|---|---|---|
+| `active` | AVAILABLE NOW・価格・「BUY NOW ↗」（BASEの商品ページへ）・スマホは下部に購入バー。一覧の先頭に並ぶ | `price`、`base.url` |
+| `coming_soon` | COMING SOON。価格・購入ボタンは出ない | — |
+| `sold_out` | SOLD OUT・価格。購入ボタンは出ず、「再入荷のお知らせを受け取る（BASE）↗」を表示 | `base.url`（あれば再入荷通知リンクを表示） |
+| `archived` | ARCHIVE。価格・購入ボタンは出ない（ページ・写真は閲覧できる） | — |
+
+**更新の手順**：BASE の管理画面で在庫を確認 → `content/products/<商品>.json` の `status` を書き換え → `npm run build` → `npm run check` → 公開。
+在庫はサイトに自動では連動しません（BASE の管理用APIキーをサイトに置かないため）。BASE で売り切れ・再販にしたら、同じ日にこちらも更新してください。`memo` 欄は社内メモで、サイトには公開されません。
 
 ## 公開までの流れ（共通）
 
