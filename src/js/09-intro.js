@@ -11,7 +11,7 @@
     dispatchEvent(new Event('velash:intro-done'));
   };
 
-  if (sessionStorage.getItem('velash-intro') || reduce) {
+  if (SESSION.get('velash-intro') || reduce) {
     intro.remove();
     finish();
     return;
@@ -61,7 +61,7 @@
       intro.remove();
       body.classList.remove('intro-lock');
     }, 1500);
-    sessionStorage.setItem('velash-intro', '1');
+    SESSION.set('velash-intro', '1');
   }
 
   document.getElementById('intro-skip').addEventListener('click', leave);

@@ -795,3 +795,6 @@ a.add-btn, span.add-btn { display: block; }
 
 /* <picture> only chooses the file (AVIF / WebP); it must not add a box around the image */
 picture { display: contents; }
+
+/* phones: no automatic text enlargement when an iPhone is turned sideways (it broke line lengths and layouts) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

@@ -11,8 +11,8 @@
   veil.innerHTML = '<i class="veil-a"></i><i class="veil-b"></i><img class="veil-logo" src="assets/img/logo-white.webp" alt=""><span class="veil-bar"></span>';
   document.body.append(veil);
   let arrived = false;
-  if (!reduce && sessionStorage.getItem('velash-nav')) {
-    sessionStorage.removeItem('velash-nav');
+  if (!reduce && SESSION.get('velash-nav')) {
+    SESSION.del('velash-nav');
     arrived = true;
     veil.className = 'veil is-cover';
     document.documentElement.classList.add('page-in');
@@ -27,7 +27,7 @@
     const href = a.getAttribute('href');
     if (!href || a.target === '_blank' || href.startsWith('#') || /^(https?:|mailto:|tel:)/.test(href) || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    sessionStorage.setItem('velash-nav', '1');
+    SESSION.set('velash-nav', '1');
     veil.className = 'veil is-in';
     setTimeout(() => { location.href = href; }, 480);
   });

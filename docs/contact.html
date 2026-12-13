@@ -6,7 +6,10 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080f">
+<meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
 <title>Contact | VE:LASH</title>
+<meta name="description" content="VE:LASH へのお問い合わせ（ご注文・取材・コラボレーション）。">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preload" href="assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
@@ -49,8 +52,8 @@
           </select>
         </div>
         <div class="field-row">
-          <div class="field"><label for="f-name">お名前<span class="req">必須</span></label><input id="f-name" required autocomplete="name" maxlength="80"></div>
-          <div class="field"><label for="f-mail">メールアドレス<span class="req">必須</span></label><input id="f-mail" type="email" required autocomplete="email" inputmode="email" maxlength="254"></div>
+          <div class="field"><label for="f-name">お名前<span class="req">必須</span></label><input id="f-name" required autocomplete="name" maxlength="80" enterkeyhint="next"></div>
+          <div class="field"><label for="f-mail">メールアドレス<span class="req">必須</span></label><input id="f-mail" type="email" required autocomplete="email" inputmode="email" maxlength="254" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>
         </div>
         <div class="field"><label for="f-msg">お問い合わせ内容<span class="req">必須</span></label><textarea id="f-msg" required maxlength="2000"></textarea></div>
         <button class="submit-btn" type="submit">送信する</button>

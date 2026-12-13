@@ -52,14 +52,14 @@ const LocalAdapter = {
   read() {
     // storage can be edited by the user: accept only known, buyable variants with sane quantities
     try {
-      const raw = JSON.parse(localStorage.getItem(this.KEY) || '[]');
+      const raw = JSON.parse(LOCAL.get(this.KEY) || '[]');
       if (!Array.isArray(raw)) return [];
       return raw
         .map((l) => ({ id: l && l.id, qty: clampQty(l && l.qty) }))
         .filter((l) => l.qty > 0 && findVariant(l.id) && findVariant(l.id).available);
     } catch (e) { return []; }
   },
-  write(lines) { try { localStorage.setItem(this.KEY, JSON.stringify(lines)); } catch (e) { /* private mode */ } },
+  write(lines) { LOCAL.set(this.KEY, JSON.stringify(lines)); },
   async getCart() {
     return summarize(this.read().map((l) => { const v = findVariant(l.id); return { ...l, variant: v, total: v.price * l.qty }; }));
   },
@@ -104,13 +104,13 @@ const ShopifyAdapter = {
   },
   CART_FIELDS: 'id checkoutUrl lines(first: 50) { nodes { id quantity merchandise { ... on ProductVariant { id } } } }',
   async cart() {
-    const id = localStorage.getItem(this.KEY);
+    const id = LOCAL.get(this.KEY);
     if (id) {
       const d = await this.gql(`query($id: ID!) { cart(id: $id) { ${this.CART_FIELDS} } }`, { id });
       if (d.cart) return d.cart;
     }
     const d = await this.gql(`mutation { cartCreate { cart { ${this.CART_FIELDS} } } }`);
-    localStorage.setItem(this.KEY, d.cartCreate.cart.id);
+    LOCAL.set(this.KEY, d.cartCreate.cart.id);
     return d.cartCreate.cart;
   },
   toLocal(cart) {

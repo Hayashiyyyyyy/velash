@@ -18,3 +18,13 @@ if (window.top !== window.self) {
   try { window.top.location.replace(window.self.location.href); }
   catch (e) { document.documentElement.classList.add('is-framed'); }
 }
+
+/* Browser storage that never throws. Some in-app browsers (Instagram / LINE …) and private / locked-down modes throw
+   on any sessionStorage / localStorage access — one uncaught throw would stop every script after it. Use these instead. */
+const safeStore = (area) => ({
+  get(k) { try { return window[area].getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window[area].setItem(k, v); } catch (e) { /* storage unavailable: carry on without it */ } },
+  del(k) { try { window[area].removeItem(k); } catch (e) { /* storage unavailable */ } },
+});
+const SESSION = safeStore('sessionStorage');
+const LOCAL = safeStore('localStorage');

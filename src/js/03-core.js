@@ -71,7 +71,7 @@ function renderChrome() {
         <p class="nl-head">ニュースレター</p>
         <p class="nl-sub">新作・再入荷のお知らせをメールでお届けします。</p>
         <form class="newsletter" novalidate>
-          <input type="email" required maxlength="254" autocomplete="email" placeholder="your@email.com" aria-label="メールアドレス">
+          <input type="email" required maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="your@email.com" aria-label="メールアドレス">
           <button type="submit">JOIN</button>
         </form>
       </div>

@@ -41,6 +41,8 @@ ${CSP}
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080f">
+<meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
 ${base ? `<base href="${base}">\n` : ''}<title>${h(title)}</title>
 <meta name="description" content="${h(desc)}">
 ${canonical ? `<link rel="canonical" href="${canonical}">\n` : ''}<link rel="icon" type="image/png" href="assets/img/favicon.png">

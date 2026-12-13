@@ -30,6 +30,12 @@ for (const file of pages) {
     if (!/<source type="image\/avif"[^>]*>$/.test(html.slice(Math.max(0, m.index - 600), m.index))) fail(`${file}: photo without an AVIF <picture> source: ${m[0].slice(0, 90)}`);
   }
   for (const [, p] of html.matchAll(/(assets\/img\/[\w/.-]+\.(?:avif|webp))/g)) if (!existsSync('docs/' + p)) fail(`${file}: missing image file ${p}`);
+  // phones: zoom must stay allowed (accessibility), digits must not turn into phone links, browser bar matches the site
+  const vp = html.match(/<meta name="viewport" content="([^"]*)">/);
+  if (!vp) fail(`${file}: viewport meta tag missing`);
+  else if (/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/i.test(vp[1])) fail(`${file}: viewport blocks zooming (remove user-scalable / maximum-scale)`);
+  if (!/<meta name="format-detection" content="telephone=no/.test(html)) fail(`${file}: <meta name="format-detection" content="telephone=no, …"> missing (iOS would turn numbers into phone links)`);
+  if (!/<meta name="theme-color" content="#[0-9a-f]{6}">/i.test(html)) fail(`${file}: <meta name="theme-color"> missing`);
   for (const a of html.match(/<a [^>]*target="_blank"[^>]*>/g) || []) {
     if (!/rel="noopener noreferrer"/.test(a)) fail(`${file}: target="_blank" link without rel="noopener noreferrer": ${a.slice(0, 80)}`);
   }
@@ -44,6 +50,8 @@ for (const file of sources) {
   if (/\beval\s*\(|new Function\s*\(/.test(s)) fail(`${file}: eval / new Function is not allowed`);
   if (/document\.write\s*\(/.test(s)) fail(`${file}: document.write is not allowed`);
   if (file.startsWith(join('src', 'js')) && /\$\{p\.(name|color|badge|url|title|img|hover)\}/.test(s)) fail(`${file}: catalogue text inserted into HTML without esc()`);
+  // storage access can throw (in-app browsers, private modes) and would stop every later script: use SESSION / LOCAL (00-guard.js)
+  if (file.startsWith(join('src', 'js')) && !file.endsWith('00-guard.js') && /\b(session|local)Storage\s*\./.test(s.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''))) fail(`${file}: use SESSION / LOCAL from 00-guard.js instead of sessionStorage / localStorage`);
 }
 
 /* ---------- 2b. published folder: nothing private, security.txt still valid ---------- */
