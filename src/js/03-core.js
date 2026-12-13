@@ -284,3 +284,14 @@ renderProductGrid();
 initViewer();
 initReveal();
 initForm();
+
+// home: upcoming items as one quiet line under AVAILABLE NOW ("Coming soon — Bomber Jacket, 07 Zip Hoodie … →")
+(() => {
+  const el = document.getElementById('soon-line');
+  if (!el) return;
+  const soon = CATALOG.products.filter((p) => p.price == null && p.status !== 'archived');
+  if (!soon.length) { el.parentElement.remove(); return; }
+  el.textContent = `Coming soon — ${soon.map((p) => p.title).join(', ')} `;
+  const arrow = document.createElement('span'); arrow.className = 'u-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '→';
+  el.append(arrow);
+})();

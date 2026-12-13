@@ -44,9 +44,9 @@
       <div class="hero-bottom">
         <h1 class="hero-copy hero-en">VE:LASH <span>— Collection 02 / Tokyo</span></h1>
         <div class="hero-meta">
-          <span class="hint-mouse"><strong>MOVE</strong> TO ROTATE / <strong>HOLD</strong> TO WARP</span><span class="hint-touch"><strong>TOUCH &amp; HOLD</strong> TO WARP</span><br>
-          <span class="scroll-hint">SCROLL ↓</span>
+          <span class="hint-mouse"><strong>MOVE</strong> TO ROTATE / <strong>HOLD</strong> TO WARP</span><span class="hint-touch"><strong>TOUCH &amp; HOLD</strong> TO WARP</span>
         </div>
+      <a class="hero-explore" href="#teaser">Explore Collection<span class="hero-explore-arrow" aria-hidden="true">↓</span></a>
       </div>
     </div>
   </section>
@@ -76,19 +76,14 @@
     </div>
   </section>
 
-  <!-- New Drop shelf (horizontal, arrows) -->
-  <section class="track" id="track" aria-label="New Drop">
-    <div class="track-sticky">
-      <div class="track-head">
-        <div>
-          <p class="section-label">01 / New Arrivals</p>
-          <h2 class="section-title">New Drop</h2>
-        </div>
-        <a class="section-link" href="shop.html">View all items →</a>
-      </div>
-      <div class="track-rail" id="track-rail"></div>
-      <div class="track-bar" aria-hidden="true"><i id="track-bar"></i></div>
+  <!-- 03 AVAILABLE NOW: what can be bought today (same cards as the shop); coming-soon items as one quiet line -->
+  <section class="avail" id="available" aria-label="Available now">
+    <div class="avail-head">
+      <h2 class="section-title">Available Now</h2>
+      <a class="u-link" href="shop.html">Shop all <span class="u-arrow" aria-hidden="true">→</span></a>
     </div>
+    <div class="product-grid avail-grid" data-filter="available"></div>
+    <p class="soon-line"><a class="u-link" id="soon-line" href="shop.html"></a></p>
   </section>
 
   <!-- product story (Apple-style): the photo stays pinned while the feature copy scrolls past -->
@@ -152,22 +147,6 @@
       <div class="reel-bar" aria-hidden="true"><i id="reel-bar"></i></div>
     </div>
   </section>
-
-  <!-- featured product: two large photos and a quiet caption (fashion-house editorial) -->
-  <section class="spot" id="feature-hoodie" aria-label="VE:LASH Full-Zip Hoodie">
-    <div class="spot-media">
-      <a class="spot-img spot-main" href="products/full-zip-hoodie.html" aria-label="Full-Zip Hoodie の商品ページへ"><picture><source type="image/avif" srcset="assets/img/hoodie-look-night-640.avif 640w, assets/img/hoodie-look-night-1000.avif 1000w, assets/img/hoodie-look-night.avif 1600w" sizes="(max-width: 900px) 100vw, 58vw"><img loading="lazy" decoding="async" src="assets/img/hoodie-look-night-640.webp" srcset="assets/img/hoodie-look-night-640.webp 640w, assets/img/hoodie-look-night-1000.webp 1000w, assets/img/hoodie-look-night.webp 1600w" sizes="(max-width: 900px) 100vw, 58vw" alt="VE:LASH Full-Zip Hoodie 着用イメージ"></picture></a>
-      <a class="spot-img spot-sub" href="products/full-zip-hoodie.html" aria-label="Full-Zip Hoodie の商品ページへ" tabindex="-1"><picture><source type="image/avif" srcset="assets/img/hoodie-flat-front-640.avif 640w, assets/img/hoodie-flat-front-1000.avif 1000w, assets/img/hoodie-flat-front.avif 1600w" sizes="(max-width: 900px) 100vw, 38vw"><img loading="lazy" decoding="async" src="assets/img/hoodie-flat-front-640.webp" srcset="assets/img/hoodie-flat-front-640.webp 640w, assets/img/hoodie-flat-front-1000.webp 1000w, assets/img/hoodie-flat-front.webp 1600w" sizes="(max-width: 900px) 100vw, 38vw" alt="VE:LASH Full-Zip Hoodie"></picture></a>
-    </div>
-    <div class="spot-copy">
-      <p class="spot-k">Featured</p>
-      <h2 class="spot-title">Full-Zip Hoodie</h2>
-      <p class="spot-price">¥9,000</p>
-      <p class="spot-sub-text">胸に大きくVE:LASHロゴ。袖と背面にもロゴを配したフルジップパーカー。</p>
-      <p class="spot-links"><a href="products/full-zip-hoodie.html">商品を見る</a><a href="https://velash.base.shop/items/142651814" target="_blank" rel="noopener noreferrer">オンラインストアで購入</a></p>
-    </div>
-  </section>
-
 
   <section class="section">
     <div class="bg-word" data-speed="0.2" aria-hidden="true">NEWS</div>
