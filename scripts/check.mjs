@@ -36,6 +36,13 @@ for (const file of pages) {
   else if (/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/i.test(vp[1])) fail(`${file}: viewport blocks zooming (remove user-scalable / maximum-scale)`);
   if (!/<meta name="format-detection" content="telephone=no/.test(html)) fail(`${file}: <meta name="format-detection" content="telephone=no, …"> missing (iOS would turn numbers into phone links)`);
   if (!/<meta name="theme-color" content="#[0-9a-f]{6}">/i.test(html)) fail(`${file}: <meta name="theme-color"> missing`);
+  // search / share: every public page carries canonical + OGP + X card in the HTML itself (crawlers do not run JavaScript)
+  if (!/404.html$/.test(file)) {
+    for (const tag of ['rel="canonical"', 'property="og:title"', 'property="og:description"', 'property="og:image"', 'property="og:url"', 'name="twitter:card"'])
+      if (!html.includes(tag)) fail(`${file}: ${tag} missing (run npm run build)`);
+    const og = html.match(/property="og:image" content="https?:\/\/[^"]+?\/(assets\/og\/[^"]+)"/);
+    if (og && !existsSync('docs/' + og[1])) fail(`${file}: og:image file ${og[1]} not found`);
+  }
   // drafts: text the operator still has to confirm is marked 【要確認…】 and must never reach the live site
   if (html.includes('【要確認')) fail(`${file}: contains 【要確認】 (unconfirmed draft text) — fill it in before publishing`);
   for (const a of html.match(/<a [^>]*target="_blank"[^>]*>/g) || []) {

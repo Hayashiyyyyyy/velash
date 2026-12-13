@@ -126,6 +126,8 @@ export function validateNews(list) {
 export function validateCatalog(cat) {
   const errors = [];
   if (!['base', 'site'].includes(cat.checkout)) errors.push('content/shop.json: "checkout" must be "base" or "site"');
+  // the public address of this site (canonical / OGP / sitemap): moving to a custom domain = change only this
+  if (!/^https:\/\/[a-z0-9.-]+\/([\w-]+\/)*$/.test(cat.siteUrl || '')) errors.push('content/shop.json: "siteUrl" must be an https URL ending with / (e.g. https://hayashiyyyyyy.github.io/velash/)');
   if (!/^https:\/\/[a-z0-9.-]+\/?$/.test(cat.baseStore || '')) errors.push('content/shop.json: "baseStore" must be an https URL like https://velash.base.shop/');
   const store = (cat.baseStore || '').replace(/\/?$/, '/');
   const handles = new Set();

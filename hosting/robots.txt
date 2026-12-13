@@ -1,0 +1,6 @@
+# For a custom domain (robots.txt only works at the root of a domain; under hayashiyyyyyy.github.io/velash/ it cannot be used).
+# Replace the domain below with the final one, then place this file at the root of the published folder.
+User-agent: *
+Allow: /
+
+Sitemap: https://example-domain-to-replace/sitemap.xml

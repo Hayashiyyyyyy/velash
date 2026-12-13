@@ -5,6 +5,7 @@
 import { build, transform } from 'esbuild';
 import postcss from 'postcss';
 import { glslMin } from './scripts/glsl-min.mjs';
+import { makeOg } from './scripts/og.mjs';
 import { loadCatalog, publicCatalog, loadNews, renderPost, validateCatalog, validateNews } from './scripts/content.mjs';
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, statSync, rmSync } from 'node:fs';
 
@@ -20,7 +21,8 @@ const ALL = loadCatalog();
 const problems = [...validateCatalog(ALL), ...validateNews(loadNews({ includeDrafts: true }))];
 if (problems.length) { console.error(problems.map((p) => 'content error: ' + p).join(String.fromCharCode(10))); process.exit(1); }
 const CATALOG = publicCatalog(ALL);
-const SITE_URL = 'https://hayashiyyyyyy.github.io/velash/';
+const SITE_URL = ALL.siteUrl;   // content/shop.json "siteUrl" — the only place the site address is written
+const IG_URL = 'https://www.instagram.com/ve_lash_official/';
 const CSP = read('docs/shop.html').match(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/)[0];
 // every photo is offered as AVIF first (about 30% smaller); browsers without AVIF use the WebP <img>
 const withAvif = (html) => html.replace(/<img ([^>]*?)srcset="([^"]+\.webp[^"]*)"([^>]*)>/g, (m, pre, set, post) => {
@@ -33,6 +35,40 @@ const img = (id) => {
   const s = /^shoot\d*\//.test(id), src = `assets/img/${id}.webp`, small = `assets/img/${id}${s ? '-800' : '-640'}.webp`;
   return { src, small, srcset: s ? `${small} 800w, assets/img/${id}-1200.webp 1200w, ${src} 2000w` : `${small} 640w, assets/img/${id}-1000.webp 1000w, ${src} 1600w` };
 };
+/* ---------- SEO / share: canonical, OGP, X card, JSON-LD — written into every page's <head> (no JavaScript needed) ---------- */
+const ldTag = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+const breadcrumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE_URL + path })) });
+const seoHead = ({ path, title, desc, image, alt, type = 'website', ld = [], noindex = false }) => [
+  `<link rel="canonical" href="${h(SITE_URL + path)}">`,
+  noindex ? '<meta name="robots" content="noindex, follow">' : '',
+  `<meta property="og:type" content="${type}">`,
+  '<meta property="og:site_name" content="VE:LASH">',
+  '<meta property="og:locale" content="ja_JP">',
+  `<meta property="og:url" content="${h(SITE_URL + path)}">`,
+  `<meta property="og:title" content="${h(title)}">`,
+  `<meta property="og:description" content="${h(desc)}">`,
+  `<meta property="og:image" content="${h(SITE_URL + image)}">`,
+  '<meta property="og:image:type" content="image/jpeg">',
+  '<meta property="og:image:width" content="1200">',
+  '<meta property="og:image:height" content="630">',
+  `<meta property="og:image:alt" content="${h(alt)}">`,
+  '<meta name="twitter:card" content="summary_large_image">',
+  `<meta name="twitter:title" content="${h(title)}">`,
+  `<meta name="twitter:description" content="${h(desc)}">`,
+  `<meta name="twitter:image" content="${h(SITE_URL + image)}">`,
+  `<meta name="twitter:image:alt" content="${h(alt)}">`,
+  ...ld.map(ldTag),
+].filter(Boolean).join('\n') + '\n';
+// share images (1200×630 JPEG) from the site's own photos — see scripts/og.mjs
+rmSync(`${OUT}/og`, { recursive: true, force: true });
+mkdirSync(`${OUT}/og/products`, { recursive: true });
+await makeOg(`${OUT}/og/home.jpg`, { photo: 'shoot/dsc08758', y: 0.32, logo: 'lower', dim: 0.3 });
+await makeOg(`${OUT}/og/collection.jpg`, { photo: 'shoot2/dsc08903', y: 0.36, logo: 'lower', dim: 0.3 });
+await makeOg(`${OUT}/og/shop.jpg`, { photo: 'shoot/dsc08837', y: 0.3, logo: 'lower', dim: 0.3 });
+const ogProduct = (p) => p.colors[0].images.find((id) => !CATALOG.cutoutImages.includes(id)) || p.colors[0].images[0];
+for (const p of CATALOG.products) await makeOg(`${OUT}/og/products/${p.handle}.jpg`, { photo: ogProduct(p), fit: 'contain' });
+
 const page = ({ title, desc, body, base = '', canonical, head = '', pageKey = 'shop' }) => `<!doctype html>
 <html lang="ja">
 <head>
@@ -135,11 +171,13 @@ for (const p of CATALOG.products) {
     <div class="product-grid pdp-related">${CATALOG.products.filter((x) => x.handle !== p.handle).map(card).join('')}
     </div>
   </section>`;
-  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.description, image: SITE_URL + first.src, brand: { '@type': 'Brand', name: 'VE:LASH' },
+  // structured data says exactly what the page shows: name, photos, and a price / stock only where the page shows them
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.description, image: c.images.slice(0, 4).map((id) => SITE_URL + img(id).src), brand: { '@type': 'Brand', name: 'VE:LASH' },
     ...(p.state.price && p.price != null && (p.status === 'active' || p.status === 'sold_out') ? { offers: { '@type': 'Offer', priceCurrency: CATALOG.currency, price: p.price, availability: p.status === 'active' ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: `${SITE_URL}products/${p.handle}.html` } } : {}) };
   writeFileSync(`docs/products/${p.handle}.html`, withAvif(page({
-    title: `${p.title} | VE:LASH`, desc: p.description, body, base: '../', canonical: `${SITE_URL}products/${p.handle}.html`,
-    head: `<meta property="og:type" content="product">\n<meta property="og:title" content="${h(p.title)}">\n<meta property="og:image" content="${SITE_URL}${first.src}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
+    title: `${p.title} | VE:LASH`, desc: p.description, body, base: '../',
+    head: seoHead({ path: `products/${p.handle}.html`, title: `${p.title} | VE:LASH`, desc: `${p.state.label} — ${p.description}`, image: `assets/og/products/${p.handle}.jpg`, alt: `VE:LASH ${p.title}`, type: 'product',
+      ld: [ld, breadcrumbs([['Home', ''], ['Shop', 'shop.html'], [p.title, `products/${p.handle}.html`]])] }),
   })));
 }
 const siteCheckout = CATALOG.checkout !== 'base';
@@ -209,13 +247,44 @@ ${renderPost(n.body)}
     <nav class="post-nav" aria-label="ほかの記事">${prev ? `<a class="post-prev" href="news/${h(prev.slug)}.html"><span>新しい記事</span>${h(prev.title)}</a>` : '<span></span>'}${next ? `<a class="post-next" href="news/${h(next.slug)}.html"><span>前の記事</span>${h(next.title)}</a>` : '<span></span>'}</nav>
     <p class="post-back"><a href="news.html">ニュース一覧へ</a></p>
   </article>`;
-  const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: n.title, datePublished: n.date, image: `${SITE_URL}assets/img/${n.image}.webp`, publisher: { '@type': 'Organization', name: 'VE:LASH' } };
+  const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: n.title, datePublished: n.date, image: `${SITE_URL}assets/og/news-${n.slug}.jpg`, publisher: { '@type': 'Organization', name: 'VE:LASH', url: SITE_URL } };
+  await makeOg(`${OUT}/og/news-${n.slug}.jpg`, { photo: n.image, fit: 'contain' });
   writeFileSync(`docs/news/${n.slug}.html`, withAvif(page({
-    title: `${n.title} | News | VE:LASH`, desc: n.summary || n.title, body, base: '../', canonical: `${SITE_URL}news/${n.slug}.html`, pageKey: 'news',
-    head: `<meta property="og:type" content="article">\n<meta property="og:title" content="${h(n.title)}">\n<meta property="og:image" content="${SITE_URL}assets/img/${h(n.image)}.webp">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
+    title: `${n.title} | News | VE:LASH`, desc: n.summary || n.title, body, base: '../', pageKey: 'news',
+    head: seoHead({ path: `news/${n.slug}.html`, title: `${n.title} | VE:LASH`, desc: n.summary || n.title, image: `assets/og/news-${n.slug}.jpg`, alt: n.title, type: 'article',
+      ld: [ld, breadcrumbs([['Home', ''], ['News', 'news.html'], [n.title, `news/${n.slug}.html`]])] }),
   })));
 }
 console.log(`news: ${NEWS.length} posts`);
+
+/* ---------- hand-written pages: share / search tags (between <!-- seo --> markers, rewritten on every build) ---------- */
+const ORG = { '@context': 'https://schema.org', '@type': 'Organization', name: 'VE:LASH', alternateName: 'VELASH', url: SITE_URL, sameAs: [IG_URL, CATALOG.baseStore] };
+const WEBSITE = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'VE:LASH', alternateName: 'VELASH', url: SITE_URL, inLanguage: 'ja' };
+const STATIC = {
+  'index.html': { path: '', og: 'home', alt: 'VE:LASH', ld: [ORG, WEBSITE] },
+  'collection.html': { path: 'collection.html', og: 'collection', alt: 'VE:LASH Collection', crumb: 'Collection' },
+  'shop.html': { path: 'shop.html', og: 'shop', alt: 'VE:LASH Shop', crumb: 'Shop' },
+  'contact.html': { path: 'contact.html', og: 'home', alt: 'VE:LASH', crumb: 'Contact' },
+  'privacy.html': { path: 'privacy.html', og: 'home', alt: 'VE:LASH', crumb: 'Privacy Policy' },
+  'news.html': { path: 'news.html', og: 'home', alt: 'VE:LASH', crumb: 'News', noindex: !NEWS.length },   // nothing to index while there are no posts
+};
+for (const [file, s] of Object.entries(STATIC)) {
+  const src = read(`docs/${file}`);
+  const title = src.match(/<title>([^<]*)<\/title>/)[1].replace(/&amp;/g, '&');
+  const desc = src.match(/<meta name="description" content="([^"]*)">/)[1].replace(/&amp;/g, '&');
+  const tags = seoHead({ path: s.path, title, desc, image: `assets/og/${s.og}.jpg`, alt: s.alt, noindex: s.noindex,
+    ld: s.ld || [breadcrumbs([['Home', ''], [s.crumb, s.path]])] });
+  const block = `<!-- seo (generated by npm run build from build.mjs STATIC) -->\n${tags}<!-- /seo -->\n`;
+  const out = /<!-- seo [\s\S]*?<!-- \/seo -->\n/.test(src)
+    ? src.replace(/<!-- seo [\s\S]*?<!-- \/seo -->\n/, block)
+    : src.replace(/(<meta name="description" content="[^"]*">\n)/, `$1${block}`);
+  writeFileSync(`docs/${file}`, out);
+}
+
+/* ---------- sitemap.xml (for Google Search Console; GitHub Pages under /velash/ cannot serve a root robots.txt) ---------- */
+const urls = ['', 'collection.html', 'shop.html', ...CATALOG.products.map((p) => `products/${p.handle}.html`),
+  ...(NEWS.length ? ['news.html', ...NEWS.map((n) => `news/${n.slug}.html`)] : []), 'contact.html', 'privacy.html'];
+writeFileSync('docs/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${h(SITE_URL + u)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
 
 /* ---------- CSS: concatenate in order, drop rules for classes/ids that no page or script uses, minify ---------- */
