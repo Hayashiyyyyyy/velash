@@ -110,6 +110,21 @@ if (CSP.includes('trusted-types default') && existsSync('docs/assets/js/site.js'
   fail("docs/assets/js/site.js: CSP requires Trusted Types but the 'default' policy is missing — run npm run build (src/js/00-guard.js)");
 }
 
+// privacy: published photos and videos carry no camera / location metadata (iPhone originals embed GPS)
+{
+  const { default: sharp } = await import('sharp').catch(() => ({ default: null }));
+  if (sharp) {
+    for (const f of walk('docs/assets').filter((x) => /\.(webp|avif|png|jpe?g)$/i.test(x))) {
+      const m = await sharp(f).metadata().catch(() => ({}));
+      if (m.exif || m.xmp || m.iptc) fail(`${f}: contains EXIF / XMP / IPTC metadata (camera, location) — re-export it with npm run images:add`);
+    }
+  }
+  if (existsSync('docs/assets/video')) for (const f of walk('docs/assets/video').filter((x) => /\.(mp4|mov|webm)$/i.test(x))) {
+    const bin = readFileSync(f).toString('latin1');
+    if (/©xyz|ISO6709|com\.apple\.quicktime\.location/.test(bin)) fail(`${f}: contains location metadata — re-encode with ffmpeg … -map_metadata -1`);
+  }
+}
+
 // videos: short, muted web cuts only (re-encode long / raw footage before adding)
 if (existsSync('docs/assets/video')) for (const f of walk('docs/assets/video')) {
   const size = statSync(f).size;

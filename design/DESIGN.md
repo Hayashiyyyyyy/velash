@@ -192,6 +192,9 @@ content/news/*.md ───── 一覧・トップ最新3件・記事ページ
 | リポジトリ側の強制 | GitHub の設定で「コミットID固定でないアクションは実行不可」「使えるアクションは GitHub 公式＋zizmor のみ」「ワークフローの既定権限は読み取りのみ」 |
 | ストレージの安全な利用 | sessionStorage / localStorage は直接触らず 00-guard.js の SESSION / LOCAL を使う（アプリ内ブラウザや制限モードではアクセスだけで例外になり、以降のスクリプトが全停止するため）。npm run check が直接利用を検出 |
 | スマホ向けメタ | 全ページに format-detection（数字・日付の自動リンク無効）・theme-color、ズームを禁止しない viewport。npm run check が欠落を検出 |
+| 写真・動画のメタデータ | 公開する写真・動画にカメラ情報・撮影位置（GPS）を残さない。写真は npm run images:add（自動で除去）、動画は ffmpeg に -map_metadata -1 を付けて書き出す。npm run check が残っていれば止める |
+| 供給網の安全性スコア | OpenSSF Scorecard（.github/workflows/scorecard.yml）を毎週実行し、結果は Security → Code scanning に表示。CodeQL は security-extended（より深い検査セット） |
+| 404ページ | docs/404.html（同じCSP・スマホ用メタ、どの階層のURLでも表示が崩れないよう base を固定） |
 | インライン禁止 | `<script>` の中身・`onclick` などのイベント属性・`style=""` を使わない（CSPで動作しない＝XSSの入口を塞ぐ） |
 | 外部依存なし | フォント・ライブラリを含め全て自サイトから配信。第三者への通信ゼロ |
 | エスケープ | HTMLに文字列を埋め込む箇所は `esc()`（JS）／`h()`（build.mjs）を通す |
