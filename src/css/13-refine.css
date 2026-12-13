@@ -115,3 +115,7 @@
 }
 .avail { overflow-x: clip; }
 .hero-explore { pointer-events: auto; }   /* the hero overlay lets clicks through to the 3D logo; this link must catch them */
+
+/* every "… →" text link shares the same quiet motion (overrides the older underline style) */
+.section-link.u-link { text-decoration: none !important; border: 0 !important; }
+.section-link.u-link::after { content: none !important; }
