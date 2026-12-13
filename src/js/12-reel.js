@@ -1,46 +1,57 @@
-/* VE:LASH lookbook reel (top page): pinned section, shoot photos change with scroll like a film.
-   Each frame crossfades in while slowly zooming out (Ken Burns); caption + counter follow. */
+/* VE:LASH lookbook (top page): full-screen photos that cross-fade.
+   Swipe (phones), arrows, ← → keys; advances on its own every 6s only while on screen and untouched
+   (never with reduced motion). The line under the photo names what is worn and links to it. */
 (() => {
-  const reel = document.getElementById('reel');
-  if (!reel) return;
+  const root = document.getElementById('reel');
+  if (!root || !root.classList.contains('lb')) return;
+  const stage = root.querySelector('.lb-stage');
+  const slides = [...root.querySelectorAll('.lb-slide')];
+  const num = document.getElementById('lb-num');
+  const item = document.getElementById('lb-item');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const frames = [...reel.querySelectorAll('.reel-frame')];
-  const imgs = frames.map((f) => f.querySelector('img'));
-  const num = document.getElementById('reel-num');
-  const text = document.getElementById('reel-text');
-  const bar = document.getElementById('reel-bar');
-  const n = frames.length;
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  let shown = -1;
+  const n = slides.length;
+  let i = 0, timer = 0, onScreen = false, held = false;
 
-  // warm the next images once the reel is close, so frames never pop in blank
-  new IntersectionObserver(([e], o) => {
-    if (e.isIntersecting) { imgs.forEach((i) => { i.loading = 'eager'; }); o.disconnect(); }
-  }, { rootMargin: '30% 0px' }).observe(reel);   // start fetching just before the reel arrives, not on page load
-
-  function update() {
-    const r = reel.getBoundingClientRect();
-    const p = clamp(-r.top / Math.max(1, reel.offsetHeight - innerHeight));
-    const pos = p * (n - 1);                       // 0 .. n-1, fractional
-    frames.forEach((f, k) => {
-      const d = pos - k;                           // <0 upcoming, 0 current, >0 past
-      // hold each photo, then a short crossfade into the next
-      const o = reduce ? (Math.round(pos) === k ? 1 : 0) : clamp(1 - Math.max(0, Math.abs(d) - 0.25) / 0.5);
-      f.style.opacity = o.toFixed(3);
-      f.style.zIndex = String(10 - Math.abs(Math.round(d)));
-      if (!reduce) imgs[k].style.transform = `scale(${(1.14 - clamp(d + 0.75, 0, 1.5) * 0.08).toFixed(4)})`;
+  const show = (k) => {
+    i = (k + n) % n;
+    slides.forEach((s, j) => {
+      const on = j === i;
+      s.classList.toggle('is-on', on);
+      if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+      // warm the next photo so the fade never shows an empty frame
+      if (j === (i + 1) % n) s.querySelector('img').loading = 'eager';
     });
-    const cur = Math.round(pos);
-    if (cur !== shown) {
-      shown = cur;
-      if (num) num.textContent = String(cur + 1).padStart(2, '0');
-      if (text) {
-        text.classList.remove('in'); void text.offsetWidth;
-        text.textContent = frames[cur].dataset.cap || '';
-        text.classList.add('in');
-      }
+    if (num) num.textContent = String(i + 1).padStart(2, '0');
+    if (item) {
+      item.href = slides[i].dataset.href;
+      item.firstChild.textContent = slides[i].dataset.cap + ' ';
     }
-    if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
-  }
-  Frame.onScroll(update);
+  };
+  const go = (d) => { show(i + d); restart(); };
+  const restart = () => {
+    clearTimeout(timer);
+    if (!reduce && onScreen && !held && !document.hidden) timer = setTimeout(() => { show(i + 1); restart(); }, 6000);
+  };
+
+  root.querySelector('.lb-prev').addEventListener('click', () => go(-1));
+  root.querySelector('.lb-next').addEventListener('click', () => go(1));
+  stage.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+  // swipe: a mostly horizontal drag of 40px or more turns the page; vertical drags scroll the page as usual
+  let x0 = null, y0 = 0;
+  stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; held = true; clearTimeout(timer); }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    held = false;
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) go(dx < 0 ? 1 : -1); else restart();
+  }, { passive: true });
+  stage.addEventListener('mouseenter', () => { held = true; clearTimeout(timer); });
+  stage.addEventListener('mouseleave', () => { held = false; restart(); });
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; restart(); }, { threshold: 0.4 }).observe(stage);
+  document.addEventListener('visibilitychange', restart);
+  show(0);
 })();
