@@ -8,7 +8,7 @@
   const veil = document.createElement('div');
   veil.className = 'veil';
   veil.setAttribute('aria-hidden', 'true');
-  veil.innerHTML = '<i class="veil-a"></i><i class="veil-b"></i><img class="veil-logo" src="assets/img/logo-white.webp" alt=""><span class="veil-bar"></span>';
+  veil.innerHTML = '<i class="veil-a"></i><i class="veil-b"></i><img class="veil-logo" src="assets/img/logo-white-400.webp" srcset="assets/img/logo-white-400.webp 400w, assets/img/logo-white.webp 966w" sizes="min(240px, 50vw)" alt=""><span class="veil-bar"></span>';
   document.body.append(veil);
   let arrived = false;
   if (!reduce && SESSION.get('velash-nav')) {

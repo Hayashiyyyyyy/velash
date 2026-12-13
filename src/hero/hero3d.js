@@ -559,7 +559,11 @@ document.fonts && document.fonts.ready.then(resize); // headline height changes 
 const clock = new THREE.Clock();
 let visible = true;
 // while the opaque 3D hero is on screen, the page backdrop (snow, glow) behind it is invisible: stop drawing it
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; document.documentElement.classList.toggle('hero-in-view', visible); }).observe(hero);
+// the frame loop fully stops while the hero is off screen or the tab is hidden (no wake-ups every frame), and resumes on return
+let started = false, looping = false;
+const resume = () => { if (started && !looping && visible && !document.hidden) { looping = true; requestAnimationFrame(tick); } };
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; document.documentElement.classList.toggle('hero-in-view', visible); resume(); }).observe(hero);
+document.addEventListener('visibilitychange', resume);
 let warp = 0, nextGlitch = 3, glitch = 0, last = 0;
 let frames = 0, fpsT0 = -1;
 
@@ -583,8 +587,8 @@ function adapt(now, ready) {
 let scrolling = 0, odd = false;
 if (lite) addEventListener('scroll', () => { scrolling = performance.now(); }, { passive: true });
 function tick() {
+  if (!visible || document.hidden) { fpsT0 = -1; looping = false; return; }
   requestAnimationFrame(tick);
-  if (!visible || document.hidden) { fpsT0 = -1; return; }
   if (lite && performance.now() - scrolling < 150) { odd = !odd; if (odd) { fpsT0 = -1; return; } }
   const now = clock.getElapsedTime();
   const dt = Math.min(0.05, now - last); last = now;
@@ -686,4 +690,4 @@ const logoWasVisible = logoGroup.visible;
 logoGroup.visible = true;
 const compiling = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve();
 logoGroup.visible = logoWasVisible;
-compiling.catch(() => {}).finally(tick);
+compiling.catch(() => {}).finally(() => { started = true; resume(); });

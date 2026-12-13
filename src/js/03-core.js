@@ -33,7 +33,7 @@ function renderChrome() {
   const header = document.createElement('header');
   header.className = 'site-header';
   header.innerHTML = `
-    <a class="brand" href="index.html" aria-label="VE:LASH home"><img class="brand-logo" src="${IMG}logo-white.webp" alt="VE:LASH"></a>
+    <a class="brand" href="index.html" aria-label="VE:LASH home"><img class="brand-logo" src="${IMG}logo-white-240.webp" srcset="${IMG}logo-white-240.webp 240w, ${IMG}logo-white-400.webp 400w, ${IMG}logo-white.webp 966w" sizes="90px" alt="VE:LASH"></a>
     <nav class="site-nav" id="site-nav">
       <i class="nav-sweep" aria-hidden="true"></i>
       <i class="nav-grid" aria-hidden="true"></i>

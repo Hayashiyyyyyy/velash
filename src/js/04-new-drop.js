@@ -21,7 +21,7 @@
     rail.innerHTML = withAvif(PRODUCTS.map((p, i) => `
       <article class="t-card">
         <a class="t-media${p.photo ? ' is-photo' : ''}" href="${esc(p.url)}">
-          <img ${i > 1 ? 'loading="lazy" ' : ''}decoding="async" src="${IMG}${esc(p.img)}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 72vw, 26vw" alt="${esc(p.name)} ${esc(p.color)}">
+          <img loading="lazy" decoding="async" src="${IMG}${esc(p.img)}" srcset="${imgSet(p.img.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 72vw, 26vw" alt="${esc(p.name)} ${esc(p.color)}">
           ${p.hover ? `<img class="t-hover" decoding="async" loading="lazy" src="${IMG}${esc(p.hover)}" srcset="${imgSet(p.hover.replace('.webp', '')).srcset}" sizes="(max-width: 900px) 78vw, 34vw" alt="">` : ''}
           ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
         </a>

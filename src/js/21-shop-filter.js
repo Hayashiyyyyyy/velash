@@ -25,6 +25,14 @@
   });
   const sel = document.getElementById('shop-sort');
   if (sel) sel.addEventListener('change', () => sort(sel.value));
-  const m = location.hash.match(/^#cat=(.+)$/);
-  show(m ? decodeURIComponent(m[1]) : '');
+  // the URL can be edited or mangled by apps: only a category that really exists is applied (else: everything)
+  const known = new Set([...bar.querySelectorAll('[data-cat]')].map((b) => b.dataset.cat));
+  const fromHash = () => {
+    const m = location.hash.match(/^#cat=(.+)$/);
+    let cat = '';
+    try { cat = m ? decodeURIComponent(m[1]) : ''; } catch (e) { /* malformed %-escape */ }
+    return known.has(cat) ? cat : '';
+  };
+  show(fromHash());
+  addEventListener('hashchange', () => show(fromHash()));
 })();
