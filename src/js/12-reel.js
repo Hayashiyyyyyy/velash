@@ -18,17 +18,20 @@
     if (e.isIntersecting) { imgs.forEach((i) => { i.loading = 'eager'; }); o.disconnect(); }
   }, { rootMargin: '30% 0px' }).observe(reel);   // start fetching just before the reel arrives, not on page load
 
+  const last = [];
+  const put = (el, prop, v, k) => { if (last[k] !== v) { last[k] = v; el.style[prop] = v; } };
   function update() {
     const r = reel.getBoundingClientRect();
+    if (shown >= 0 && (r.bottom < -innerHeight || r.top > innerHeight * 1.5)) return;   // far away: nothing visible changes
     const p = clamp(-r.top / Math.max(1, reel.offsetHeight - innerHeight));
     const pos = p * (n - 1);                       // 0 .. n-1, fractional
     frames.forEach((f, k) => {
       const d = pos - k;                           // <0 upcoming, 0 current, >0 past
       // hold each photo, then a short crossfade into the next
       const o = reduce ? (Math.round(pos) === k ? 1 : 0) : clamp(1 - Math.max(0, Math.abs(d) - 0.25) / 0.5);
-      f.style.opacity = o.toFixed(3);
-      f.style.zIndex = String(10 - Math.abs(Math.round(d)));
-      if (!reduce) imgs[k].style.transform = `scale(${(1.14 - clamp(d + 0.75, 0, 1.5) * 0.08).toFixed(4)})`;
+      put(f, 'opacity', o.toFixed(3), 'o' + k);
+      put(f, 'zIndex', String(10 - Math.abs(Math.round(d))), 'z' + k);
+      if (!reduce) put(imgs[k], 'transform', `scale(${(1.14 - clamp(d + 0.75, 0, 1.5) * 0.08).toFixed(4)})`, 't' + k);
     });
     const cur = Math.round(pos);
     if (cur !== shown) {
@@ -40,7 +43,7 @@
         text.classList.add('in');
       }
     }
-    if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    if (bar) put(bar, 'transform', `scaleX(${p.toFixed(4)})`, 'bar');
   }
   Frame.onScroll(update);
 })();

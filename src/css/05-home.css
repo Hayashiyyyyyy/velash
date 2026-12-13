@@ -100,7 +100,7 @@ body::after { display: none !important; }
   .story-links { gap: 26px; }
   .story-body { display: block; padding: 0; }
   /* the whole screen pins: photo on top, caption below it; both only cross-fade */
-  .story-media { top: 0; height: 100svh; z-index: 1; padding: 64px 12px 0; background: #000; display: flex; flex-direction: column; }
+  .story-media { top: 0; height: 100svh; height: 100lvh; z-index: 1; padding: 64px 12px 0; background: #000; display: flex; flex-direction: column; }
   .story-frame, .story-body.no-swatches .story-frame { flex: none; height: 56svh; border-radius: 4px; }
   .story-swatches { margin-top: 14px; }
   .story-caps { position: relative; flex: 1; margin-top: 18px; }
@@ -197,7 +197,7 @@ body::after { display: none !important; }
   .teaser-stage { display: contents; }
   .teaser-stage::before, .teaser-stage::after, .teaser-items { display: none; }
   .teaser-plink { display: inline; }
-  .teaser-media { grid-area: film; align-self: start; position: sticky; top: 0; width: 100%; height: 100vh; height: 100svh; max-height: none; aspect-ratio: auto; box-shadow: none; transform: none; transition: none; }
+  .teaser-media { grid-area: film; align-self: start; position: sticky; top: 0; width: 100%; height: 100vh; height: 100lvh; max-height: none; aspect-ratio: auto; box-shadow: none; transform: none; transition: none; }
   .teaser-media::after {
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(to top, rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .45) 28%, rgba(0, 0, 0, 0) 52%);
@@ -262,3 +262,10 @@ body::after { display: none !important; }
 .story-cap h3.story-word + p { margin-top: 14px; font-size: 13px !important; line-height: 1.8; color: rgba(236, 235, 242, .7); }
 /* "EMBROIDERY" is 8.3em wide in Unbounded: every step word fits a phone line (40px = the caption's side padding) */
 @media (max-width: 900px) { .story-cap h3.story-word, .story-step h3.story-word { font-size: min(56px, calc((100vw - 40px) / 8.4)) !important; } }
+
+/* phones: iOS grows the screen when the toolbar collapses; 100svh panels then left a strip of page background under them.
+   The film's playback line rides with the copy (pinned to the real bottom of the screen) instead of the film's edge. */
+@media (max-width: 900px) and (orientation: portrait) {
+  .teaser-copy > .teaser-bar { position: absolute; left: 20px; right: 20px; bottom: calc(16px + env(safe-area-inset-bottom)); top: auto; height: 2px; opacity: 1; transform: none; }
+}
+.reel { background: #000; }

@@ -40,6 +40,9 @@
 
   // thin playback line along the bottom of the film (runs only while playing)
   const bar = root.querySelector('.teaser-bar i');
+  const phone = matchMedia('(max-width: 900px) and (orientation: portrait)');
+  const placeBar = () => { const el = bar && bar.parentElement; if (el) (phone.matches ? root.querySelector('.teaser-copy') : root.querySelector('.teaser-media')).append(el); };
+  placeBar(); phone.addEventListener('change', placeBar);
   const tick = () => {
     if (video.paused || !bar) return;
     if (video.duration) bar.style.transform = `scaleX(${(video.currentTime / video.duration).toFixed(4)})`;
@@ -48,7 +51,6 @@
   video.addEventListener('play', () => requestAnimationFrame(tick));
 
   // the copy rises in as the stage locks in place (phones: once the film has almost filled the screen)
-  const phone = matchMedia('(max-width: 900px) and (orientation: portrait)');
   Frame.onScroll(() => {
     const r = root.getBoundingClientRect();
     setClass(root, 'is-in', r.top <= innerHeight * (phone.matches ? 0.12 : 0.3) && r.bottom > innerHeight * 0.5);
