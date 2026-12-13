@@ -50,6 +50,10 @@
   };
   video.addEventListener('play', () => requestAnimationFrame(tick));
 
+  // hero scroll cue: glide down to the film without adding #teaser to the address (a reload then starts at the top as usual)
+  const cue = document.querySelector('.scroll-cue');
+  if (cue) cue.addEventListener('click', (e) => { e.preventDefault(); root.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); });
+
   // the copy rises in as the stage locks in place (phones: once the film has almost filled the screen)
   Frame.onScroll(() => {
     const r = root.getBoundingClientRect();

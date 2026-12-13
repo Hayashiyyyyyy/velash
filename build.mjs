@@ -221,7 +221,10 @@ prune.postcss = true;
 const cssSrc = files('src/css', '.css').map(read).join('\n');
 const pruned = (await postcss([prune()]).process(cssSrc, { from: undefined })).css;
 const css = await transform(pruned, { loader: 'css', minify: true, target: ['chrome100', 'safari15', 'firefox100'] });
-writeFileSync(`${OUT}/css/site.css`, css.code);
+// @keyframes that no animation refers to any more (left behind when their rules were pruned or rewritten)
+const animUses = [...css.code.matchAll(/animation(?:-name)?:([^;}]+)/g)].map((m) => m[1]).join(' ');
+const cssOut = css.code.replace(/@keyframes\s+([\w-]+)\{(?:[^{}]|\{[^{}]*\})*\}/g, (m, name) => (new RegExp(`(^|[\\s,])${name}([\\s,]|$)`).test(animUses) ? m : ''));
+writeFileSync(`${OUT}/css/site.css`, cssOut);
 console.log(`css: dropped ${dropped} unused selectors`);
 
 /* ---------- JS: site scripts, minified, one classic script ---------- */

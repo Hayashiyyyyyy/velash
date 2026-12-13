@@ -239,29 +239,24 @@ body::after { display: none !important; }
   .teaser-bar { z-index: 3; }
 }
 
-/* sweat story: one voice for all four steps — a big display word, a small label above, one short Japanese line under it */
-.story-step h3.story-word {
+/* sweat story: one voice for all four steps — a big display word, a small label above, one short Japanese line under it
+   (phones show the steps as .story-cap copies under the pinned photo) */
+.story-step h3.story-word, .story-cap h3.story-word {
   font-family: var(--display); font-weight: 900; text-transform: uppercase;
   font-size: clamp(48px, 6vw, 108px) !important; line-height: .9 !important; letter-spacing: -.045em !important;
 }
-.story-step .story-k { font-family: var(--body); font-size: 11px; font-weight: 500; letter-spacing: .24em; color: rgba(236, 235, 242, .55); margin-bottom: 18px; }
-.story-step h3.story-word + p { margin-top: 22px; font-size: clamp(14px, 1.15vw, 17px) !important; line-height: 1.8; color: rgba(236, 235, 242, .7); }
+.story-step .story-k, .story-cap .story-k { font-family: var(--body); font-size: 11px; font-weight: 500; letter-spacing: .24em; color: rgba(236, 235, 242, .55); margin-bottom: 18px; }
+.story-step h3.story-word + p, .story-cap h3.story-word + p { margin-top: 22px; font-size: clamp(14px, 1.15vw, 17px) !important; line-height: 1.8; color: rgba(236, 235, 242, .7); }
 /* the embroidery close-up eases slowly toward the viewer while DETAIL is on */
 .story-frame img.is-detail { transform: scale(1.08); transition: opacity .6s ease, transform 6s cubic-bezier(.16, 1, .3, 1); }
 .story-frame img.is-detail.on { transform: scale(1); }
-@media (max-width: 900px) {
-  .story-step h3.story-word { font-size: clamp(40px, 12vw, 60px) !important; }
-}
 @media (prefers-reduced-motion: reduce) { .story-frame img.is-detail { transform: none; transition: opacity .3s; } }
-/* phones show the steps as captions under the pinned photo (copies of the step markup): same voice there */
-.story-cap h3.story-word {
-  font-family: var(--display); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(36px, 11vw, 56px) !important; line-height: .9 !important; letter-spacing: -.045em !important;
+/* phones: "EMBROIDERY" is 8.3em wide in Unbounded, so every step word fits one line (40px = the caption's side padding) */
+@media (max-width: 900px) {
+  .story-cap h3.story-word, .story-step h3.story-word { font-size: min(56px, calc((100vw - 40px) / 8.4)) !important; }
+  .story-cap .story-k { font-size: 10.5px; margin-bottom: 0; }
+  .story-cap h3.story-word + p { margin-top: 14px; font-size: 13px !important; }
 }
-.story-cap .story-k { font-family: var(--body); font-size: 10.5px; font-weight: 500; letter-spacing: .24em; color: rgba(236, 235, 242, .55); }
-.story-cap h3.story-word + p { margin-top: 14px; font-size: 13px !important; line-height: 1.8; color: rgba(236, 235, 242, .7); }
-/* "EMBROIDERY" is 8.3em wide in Unbounded: every step word fits a phone line (40px = the caption's side padding) */
-@media (max-width: 900px) { .story-cap h3.story-word, .story-step h3.story-word { font-size: min(56px, calc((100vw - 40px) / 8.4)) !important; } }
 
 /* phones: iOS grows the screen when the toolbar collapses; 100svh panels then left a strip of page background under them.
    The film's playback line rides with the copy (pinned to the real bottom of the screen) instead of the film's edge. */
@@ -269,3 +264,23 @@ body::after { display: none !important; }
   .teaser-copy > .teaser-bar { position: absolute; left: 20px; right: 20px; bottom: calc(16px + env(safe-area-inset-bottom)); top: auto; height: 2px; opacity: 1; transform: none; }
 }
 .reel { background: #000; }
+
+/* hero: scroll cue — a thin line with a light running down it, bottom centre (phones: bottom right, clear of the copy) */
+.scroll-cue {
+  position: absolute; left: 50%; bottom: 24px; translate: -50% 0; z-index: 2; pointer-events: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 14px 0;
+  font-family: var(--body); font-size: 10px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase;
+  color: rgba(236, 235, 242, .72); text-decoration: none; transition: color .3s, opacity 1s 1.6s;
+}
+.scroll-cue span { padding-left: .32em; }   /* letter-spacing adds space on the right only: keep the word centred */
+.scroll-cue i { position: relative; display: block; width: 1px; height: 64px; overflow: hidden; background: rgba(236, 235, 242, .2); }
+.scroll-cue i::after { content: ""; position: absolute; inset: 0; background: var(--fg); animation: cue-drop 2.4s cubic-bezier(.76, 0, .24, 1) infinite; }
+.scroll-cue:hover { color: var(--fg); }
+body:not(.intro-done) .scroll-cue { opacity: 0; }
+@keyframes cue-drop { 0% { transform: translateY(-100%); } 55%, 100% { transform: translateY(100%); } }
+@media (max-width: 900px) {
+  .scroll-cue { left: auto; right: 8px; translate: none; bottom: 18px; gap: 10px; }
+  .scroll-cue span { writing-mode: vertical-rl; padding: 0; letter-spacing: .28em; }
+  .scroll-cue i { height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-cue i::after { animation: none; transform: none; opacity: .6; } }
