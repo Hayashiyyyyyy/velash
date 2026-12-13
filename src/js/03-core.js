@@ -76,7 +76,7 @@ function renderChrome() {
         <ul><li>SITE</li><li><a href="index.html">Home</a></li><li><a href="collection.html">Collection</a></li><li><a href="shop.html">Shop</a></li>${CATALOG.news ? '<li><a href="news.html">News</a></li>' : ''}<li><a href="contact.html">Contact</a></li></ul>
         <ul><li>SOCIAL</li><li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li><li><a href="${STORE_LINK.href}"${STORE_LINK.ext}>${STORE_LINK.label}</a></li></ul>
       </div>
-    </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span></span></div>`;
+    </div>    <div class="footer-bottom"><span>&copy; VE:LASH</span><span><a class="footer-legal" href="privacy.html">Privacy Policy</a></span></div>`;
   document.body.append(footer);
 
 

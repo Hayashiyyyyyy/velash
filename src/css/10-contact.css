@@ -35,3 +35,15 @@ a.way:hover { border-color: rgba(236, 235, 242, .45); background: rgba(255, 255,
 .contact-grid.is-links .contact-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .contact-grid.is-links .contact-ways { grid-template-columns: 1fr; } }
 .nl-follow { display: inline-block; margin-top: 18px; }
+
+/* privacy policy and other long text: a calm reading column on the dark theme */
+.legal { max-width: 760px; font-size: 15px; line-height: 1.95; color: rgba(236, 235, 242, .82); }
+.legal h2 { margin: 52px 0 14px; font-size: 18px; font-weight: 700; line-height: 1.5; color: var(--fg); }
+.legal p + p { margin-top: 12px; }
+.legal ul { margin: 12px 0 0 1.2em; list-style: disc; }
+.legal li + li { margin-top: 6px; }
+.legal-lead { font-size: 16px; }
+.legal-date { margin-top: 56px; font-size: 13px; color: rgba(236, 235, 242, .6); }
+.footer-legal { color: rgba(236, 235, 242, .6); }
+.footer-legal:hover { color: var(--fg); }
+@media (max-width: 900px) { .legal { font-size: 14px; } .legal h2 { margin-top: 40px; font-size: 16px; } }

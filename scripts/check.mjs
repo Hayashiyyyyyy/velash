@@ -36,6 +36,8 @@ for (const file of pages) {
   else if (/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/i.test(vp[1])) fail(`${file}: viewport blocks zooming (remove user-scalable / maximum-scale)`);
   if (!/<meta name="format-detection" content="telephone=no/.test(html)) fail(`${file}: <meta name="format-detection" content="telephone=no, …"> missing (iOS would turn numbers into phone links)`);
   if (!/<meta name="theme-color" content="#[0-9a-f]{6}">/i.test(html)) fail(`${file}: <meta name="theme-color"> missing`);
+  // drafts: text the operator still has to confirm is marked 【要確認…】 and must never reach the live site
+  if (html.includes('【要確認')) fail(`${file}: contains 【要確認】 (unconfirmed draft text) — fill it in before publishing`);
   for (const a of html.match(/<a [^>]*target="_blank"[^>]*>/g) || []) {
     if (!/rel="noopener noreferrer"/.test(a)) fail(`${file}: target="_blank" link without rel="noopener noreferrer": ${a.slice(0, 80)}`);
   }

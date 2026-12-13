@@ -1,0 +1,18 @@
+# Security headers for AFTER moving off GitHub Pages (Cloudflare Pages / Netlify read this file as-is when it is
+# placed in the published folder; Vercel uses vercel.json "headers" with the same values).
+# GitHub Pages ignores this file and cannot send custom headers — this file is NOT active on the current site.
+# Not copied into docs/ on purpose: move it there only as part of the migration, then verify with
+#   curl -sI https://<domain>/ | grep -i -E "content-security|x-frame|x-content|referrer|permissions|strict-transport"
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# asset file names carry no version hash (site.css / site.js keep their names), so no long "immutable" cache:
+# a short cache lets every update reach visitors within the hour
+/assets/*
+  Cache-Control: public, max-age=3600
