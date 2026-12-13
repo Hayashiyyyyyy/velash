@@ -2,7 +2,7 @@
 //   npm run new:product -- --handle winter-beanie --title "Winter Beanie" --category Accessories --price 5500
 // The product starts as a draft (status: "draft") and is not published until you change the status.
 // Add its photos with  npm run images:add -- <photo files> --name winter-beanie
-import { writeFileSync, existsSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { PRODUCT_CATEGORIES, loadCatalog } from './content.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).join(' ').split(/\s*--/).filter(Boolean).map((a) => {
@@ -11,7 +11,6 @@ const args = Object.fromEntries(process.argv.slice(2).join(' ').split(/\s*--/).f
 const handle = (args.handle || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
 if (!handle) { console.error('give the product an id:  npm run new:product -- --handle winter-beanie --title "Winter Beanie"'); process.exit(1); }
 const file = `content/products/${handle}.json`;
-if (existsSync(file)) { console.error(`${file} already exists`); process.exit(1); }
 const order = Math.min(0, ...loadCatalog().products.map((p) => p.order ?? 0)) - 10;   // newest first in the shop
 const price = args.price && /^\d+$/.test(args.price) ? Number(args.price) : null;
 const product = {
@@ -30,7 +29,8 @@ const product = {
   shopify: { productId: null, variants: {} },
   base: { url: '' },
 };
-writeFileSync(file, JSON.stringify(product, null, 2) + '\n');
+try { writeFileSync(file, JSON.stringify(product, null, 2) + '\n', { flag: 'wx' }); }   // "wx": create only — never overwrite
+catch (e) { if (e.code === 'EEXIST') { console.error(`${file} already exists`); process.exit(1); } throw e; }
 console.log(`created ${file} (status "draft" = not published)
 next:
   1. photos:   npm run images:add -- path/to/photo1.jpg path/to/photo2.jpg --name ${handle}

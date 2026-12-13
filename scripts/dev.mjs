@@ -2,7 +2,7 @@
 //   npm run dev        (stop with Ctrl+C)
 // Reload the browser after a rebuild (live reload is not possible under the site's strict CSP).
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { open } from 'node:fs/promises';
 import { watch } from 'node:fs';
 import { join, extname, normalize } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -21,9 +21,13 @@ createServer(async (req, res) => {
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(ROOT, path));
     if (!file.startsWith(normalize(ROOT))) { res.writeHead(403); return res.end(); }   // no access outside docs/
-    if (!(await stat(file)).isFile()) throw new Error('not a file');
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-    res.end(await readFile(file));
+    const fh = await open(file, 'r');   // one handle: what was checked is what gets read
+    try {
+      if (!(await fh.stat()).isFile()) throw new Error('not a file');
+      const body = await fh.readFile();
+      res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      res.end(body);
+    } finally { await fh.close(); }
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('404 Not Found');
   }

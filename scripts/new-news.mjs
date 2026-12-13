@@ -2,7 +2,7 @@
 //   npm run new:news -- --slug holiday-popup --title "HOLIDAY POP UP 開催" --category "POP UP" --image shoot2/dsc08903
 // Every option is optional; anything left out is filled with a placeholder you then edit by hand.
 // The post is created as a draft (draft: true) — change it to false when it is ready to publish.
-import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { NEWS_CATEGORIES } from './content.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).join(' ').split(/\s*--/).filter(Boolean).map((a) => {
@@ -13,9 +13,12 @@ const date = args.date || today;
 const slug = (args.slug || 'post').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'post';
 const category = NEWS_CATEGORIES.includes((args.category || '').toUpperCase()) ? args.category.toUpperCase() : 'INFO';
 const file = `content/news/${date}-${slug}.md`;
-if (existsSync(file)) { console.error(`${file} already exists — choose another --slug`); process.exit(1); }
 mkdirSync('content/news', { recursive: true });
-writeFileSync(file, `---
+const create = (body) => {
+  try { writeFileSync(file, body, { flag: 'wx' }); }   // "wx": create only — never overwrite an existing post
+  catch (e) { if (e.code === 'EEXIST') { console.error(`${file} already exists — choose another --slug`); process.exit(1); } throw e; }
+};
+create(`---
 title: ${args.title || 'ここにタイトル'}
 date: ${date}
 category: ${category}
