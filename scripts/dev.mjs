@@ -42,4 +42,5 @@ const rebuild = () => {
   });
 };
 watch('src', { recursive: true }, () => { clearTimeout(timer); timer = setTimeout(rebuild, 150); });
+watch('content', { recursive: true }, () => { clearTimeout(timer); timer = setTimeout(rebuild, 150); });   // products / news edits rebuild too
 rebuild();

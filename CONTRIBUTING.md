@@ -54,13 +54,14 @@ git push -u origin feature/<内容>
 
 ## 5. よくある作業
 
-### 商品を追加・変更する
-1. `src/data/products.json` を編集（項目の意味は設計書 §4）
-2. 写真を `scripts/images.mjs` の対象に追加して `npm run images`（元データはリポジトリ外。担当者に確認）
-3. `npm run build` → `npm run check`（画像の不足や価格の形式ミスを検出）
+### 商品・ニュースを追加・変更する
+手順は **[content/README.md](content/README.md)** にまとめています（ファイルを手で書くだけ）。
+- 商品：`npm run new:product` → `npm run images:add` → `content/products/<id>.json` を編集
+- ニュース：`npm run new:news` → `content/news/<日付>-<名前>.md` を編集
+- 最後に `npm run build` → `npm run check`（書き間違い・危険な内容・画像の不足を検出）
 
 ### 写真を追加する
-- 必ず `scripts/images.mjs` 経由で書き出す（複数サイズの WebP が作られる）
+- 商品・ニュースの写真は `npm run images:add -- <写真> --name <名前>`（WebP・AVIF を3サイズ作成）
 - 1枚の上限は 400 KB（ルックブックの2000px版のみ 520 KB）
 
 ### 文言を変える

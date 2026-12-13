@@ -5,6 +5,7 @@
 import { build, transform } from 'esbuild';
 import postcss from 'postcss';
 import { glslMin } from './scripts/glsl-min.mjs';
+import { loadCatalog, publicCatalog, loadNews, renderPost, validateCatalog, validateNews } from './scripts/content.mjs';
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, statSync, rmSync } from 'node:fs';
 
 const OUT = 'docs/assets';
@@ -14,8 +15,11 @@ mkdirSync(`${OUT}/css`, { recursive: true });
 mkdirSync(`${OUT}/js`, { recursive: true });
 
 /* ---------- catalogue -> product pages, cart + checkout pages (static, work without JS) ---------- */
-const CATALOG = JSON.parse(read('src/data/products.json'));
-delete CATALOG._note;
+// products and news come from content/ (hand-edited files); a bad file stops the build with a readable message
+const ALL = loadCatalog();
+const problems = [...validateCatalog(ALL), ...validateNews(loadNews({ includeDrafts: true }))];
+if (problems.length) { console.error(problems.map((p) => 'content error: ' + p).join(String.fromCharCode(10))); process.exit(1); }
+const CATALOG = publicCatalog(ALL);
 const SITE_URL = 'https://hayashiyyyyyy.github.io/velash/';
 const CSP = read('docs/shop.html').match(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/)[0];
 // every photo is offered as AVIF first (about 30% smaller); browsers without AVIF use the WebP <img>
@@ -140,10 +144,59 @@ if (siteCheckout) writeFileSync('docs/checkout.html', page({ title: 'Checkout | 
   <section class="section cart" id="checkout-root"><p class="cart-empty">読み込み中…</p></section>` }));
 console.log(`pages: ${CATALOG.products.length} products${siteCheckout ? ' + cart + checkout' : ' (checkout via BASE)'}`);
 
+/* ---------- news: content/news/*.md -> news list, latest three on the home page, one page per post ---------- */
+const NEWS = loadNews();
+const dot = (d) => d.replace(/-/g, '.');
+const shootImg = (id) => /^shoot\d*\//.test(id);
+const thumb = (n, lead) => {
+  const s = shootImg(n.image), sm = s ? '800' : '640', lg = s ? '1200' : '1000';
+  const sizes = lead ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 900px) 30vw, 30vw';
+  return `<img${lead ? '' : ' loading="lazy"'} decoding="async" src="assets/img/${h(n.image)}-${sm}.webp" srcset="assets/img/${h(n.image)}-${sm}.webp ${sm}w, assets/img/${h(n.image)}-${lg}.webp ${lg}w" sizes="${sizes}" alt=""${n.focus ? ` data-pos="${h(n.focus)}"` : ''}>`;
+};
+const newsCards = NEWS.map((n, i) => `      <a class="news-item news-card${i === 0 ? ' is-lead' : ''}" href="news/${h(n.slug)}.html" data-cat="${h(n.category)}">
+        <span class="news-thumb">${thumb(n, i === 0)}</span>
+        <span class="news-body"><span class="news-meta"><span class="news-cat">${h(n.category)}</span><span class="news-date">${dot(n.date)}</span></span><span class="news-title">${h(n.title)}</span></span>
+      </a>`).join('\n');
+const newsLatest = NEWS.slice(0, 3).map((n) => `      <a class="news-item" href="news/${h(n.slug)}.html"><span class="news-date">${dot(n.date)}</span><span class="news-cat">${h(n.category)}</span><span class="news-title">${h(n.title)}</span><span class="news-arrow">→</span></a>`).join('\n');
+// fill the marked regions of the hand-made pages (everything outside the markers stays as written)
+const fill = (file, key, html) => {
+  const src = read(file);
+  const re = new RegExp(`(<!-- ${key} [^>]*-->\\n)[\\s\\S]*?(<!-- /${key} -->)`);
+  if (!re.test(src)) throw new Error(`${file}: marker <!-- ${key} … --> missing`);
+  writeFileSync(file, src.replace(re, (m, a, b) => `${a}${withAvif(html)}\n${b}`));
+};
+fill('docs/news.html', 'news:list', newsCards);
+fill('docs/index.html', 'news:latest', newsLatest);
+rmSync('docs/news', { recursive: true, force: true });
+mkdirSync('docs/news', { recursive: true });
+for (const [i, n] of NEWS.entries()) {
+  const s = shootImg(n.image), sm = s ? '800' : '640', lg = s ? '1200' : '1000', xl = s ? '2000' : '1600';
+  const next = NEWS[i + 1], prev = NEWS[i - 1];
+  const body = `  <article class="post">
+    <nav class="crumbs" aria-label="パンくず"><a href="news.html">News</a><span>/</span><span>${h(n.category)}</span></nav>
+    <p class="post-meta"><span class="news-cat">${h(n.category)}</span><time datetime="${h(n.date)}">${dot(n.date)}</time></p>
+    <h1 class="post-title">${h(n.title)}</h1>
+    ${n.summary ? `<p class="post-lead">${h(n.summary)}</p>` : ''}
+    <figure class="post-hero"><img decoding="async" src="assets/img/${h(n.image)}-${lg}.webp" srcset="assets/img/${h(n.image)}-${sm}.webp ${sm}w, assets/img/${h(n.image)}-${lg}.webp ${lg}w, assets/img/${h(n.image)}.webp ${xl}w" sizes="(max-width: 900px) 100vw, 760px" alt=""${n.focus ? ` data-pos="${h(n.focus)}"` : ''}></figure>
+    <div class="post-body">
+${renderPost(n.body)}
+    </div>
+    <nav class="post-nav" aria-label="ほかの記事">${prev ? `<a class="post-prev" href="news/${h(prev.slug)}.html"><span>新しい記事</span>${h(prev.title)}</a>` : '<span></span>'}${next ? `<a class="post-next" href="news/${h(next.slug)}.html"><span>前の記事</span>${h(next.title)}</a>` : '<span></span>'}</nav>
+    <p class="post-back"><a href="news.html">ニュース一覧へ</a></p>
+  </article>`;
+  const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: n.title, datePublished: n.date, image: `${SITE_URL}assets/img/${n.image}.webp`, publisher: { '@type': 'Organization', name: 'VE:LASH' } };
+  writeFileSync(`docs/news/${n.slug}.html`, withAvif(page({
+    title: `${n.title} | News | VE:LASH`, desc: n.summary || n.title, body, base: '../', canonical: `${SITE_URL}news/${n.slug}.html`, pageKey: 'news',
+    head: `<meta property="og:type" content="article">\n<meta property="og:title" content="${h(n.title)}">\n<meta property="og:image" content="${SITE_URL}assets/img/${h(n.image)}.webp">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
+  })));
+}
+console.log(`news: ${NEWS.length} posts`);
+
+
 /* ---------- CSS: concatenate in order, drop rules for classes/ids that no page or script uses, minify ---------- */
 // every word that appears in the pages and scripts counts as "in use" (conservative: also catches classes added from JS)
 const used = new Set();
-for (const f of [...files('docs', '.html'), ...files('docs/products', '.html'), ...files('src/js', '.js'), ...files('src/hero', '.js')]) {
+for (const f of [...files('docs', '.html'), ...files('docs/products', '.html'), ...files('docs/news', '.html'), ...files('src/js', '.js'), ...files('src/hero', '.js')]) {
   for (const w of read(f).match(/[A-Za-z_][\w-]*/g) || []) used.add(w);
 }
 const unusedIn = (sel) => {

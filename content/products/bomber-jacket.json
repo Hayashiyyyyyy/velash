@@ -1,0 +1,33 @@
+{
+  "order": 10,
+  "handle": "bomber-jacket",
+  "title": "Bomber Jacket",
+  "category": "Outerwear",
+  "status": "coming_soon",
+  "isNew": true,
+  "price": null,
+  "description": "胸にロゴ、背中に円形のグラフィックを配したボンバージャケット。（商品名・説明は仮）",
+  "colors": [
+    {
+      "name": "Black",
+      "swatch": "#111111",
+      "images": [
+        "shoot2/dsc08852",
+        "shoot2/dsc08856",
+        "shoot2/dsc08868",
+        "shoot2/dsc08934"
+      ]
+    }
+  ],
+  "sizes": [],
+  "sizeChart": null,
+  "card": {
+    "image": "shoot2/dsc08852",
+    "hover": "shoot2/dsc08856",
+    "photo": true
+  },
+  "shopify": {
+    "productId": null,
+    "variants": {}
+  }
+}

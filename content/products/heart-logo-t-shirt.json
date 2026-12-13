@@ -1,0 +1,67 @@
+{
+  "order": 40,
+  "handle": "heart-logo-t-shirt",
+  "title": "VE:LASH Heart Logo T-Shirt",
+  "category": "T-Shirts",
+  "status": "active",
+  "isNew": false,
+  "price": 4500,
+  "description": "迷彩柄のハートロゴを胸に配したホワイトTシャツ。",
+  "colors": [
+    {
+      "name": "White",
+      "swatch": "#f4f4f4",
+      "images": [
+        "heart-tee",
+        "heart-tee-look1",
+        "heart-tee-look2",
+        "look-street"
+      ]
+    }
+  ],
+  "sizes": [
+    "S",
+    "M",
+    "L"
+  ],
+  "sizeChart": {
+    "unit": "cm",
+    "cols": [
+      "身丈",
+      "身幅",
+      "肩幅",
+      "袖丈"
+    ],
+    "rows": {
+      "S": [
+        63,
+        47,
+        42,
+        18
+      ],
+      "M": [
+        68,
+        52,
+        46,
+        22
+      ],
+      "L": [
+        72,
+        55,
+        50,
+        22
+      ]
+    }
+  },
+  "card": {
+    "image": "heart-tee",
+    "hover": "heart-tee-look2"
+  },
+  "shopify": {
+    "productId": null,
+    "variants": {}
+  },
+  "base": {
+    "url": "https://velash.base.shop/items/156145271"
+  }
+}

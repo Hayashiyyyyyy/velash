@@ -1,0 +1,68 @@
+{
+  "order": 30,
+  "handle": "full-zip-hoodie",
+  "title": "VE:LASH Full-Zip Hoodie",
+  "category": "Hoodies",
+  "status": "active",
+  "isNew": false,
+  "price": 9000,
+  "description": "胸に大きくVE:LASHロゴ、袖と背面にもロゴを配したフルジップパーカー。",
+  "colors": [
+    {
+      "name": "Black",
+      "swatch": "#111111",
+      "images": [
+        "hoodie-flat-front",
+        "hoodie-detail",
+        "hoodie-look-night",
+        "hoodie-look-street"
+      ]
+    }
+  ],
+  "sizes": [
+    "S",
+    "M",
+    "L"
+  ],
+  "sizeChart": {
+    "unit": "cm",
+    "cols": [
+      "身丈",
+      "身幅",
+      "肩幅",
+      "袖丈"
+    ],
+    "rows": {
+      "S": [
+        60,
+        58,
+        55,
+        57
+      ],
+      "M": [
+        63,
+        61,
+        58,
+        58
+      ],
+      "L": [
+        66,
+        64,
+        61,
+        59
+      ]
+    }
+  },
+  "card": {
+    "image": "hoodie-flat-front",
+    "hover": "hoodie-look-night",
+    "photo": true
+  },
+  "shopify": {
+    "productId": null,
+    "variants": {}
+  },
+  "base": {
+    "url": "https://velash.base.shop/items/142651814"
+  }
+}

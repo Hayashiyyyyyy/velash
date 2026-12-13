@@ -1,0 +1,12 @@
+{
+  "checkout": "base",
+  "baseStore": "https://velash.base.shop/",
+  "currency": "JPY",
+  "cutoutImages": [
+    "heart-tee",
+    "classic-tee",
+    "sweat-black",
+    "sweat-navy",
+    "sweat-pink"
+  ]
+}

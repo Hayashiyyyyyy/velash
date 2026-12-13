@@ -1,0 +1,57 @@
+{
+  "order": 60,
+  "handle": "graffiti-logo-crew-sweat",
+  "title": "Graffiti Logo Crew Sweat",
+  "category": "Sweatshirts",
+  "status": "coming_soon",
+  "isNew": false,
+  "price": null,
+  "description": "タギングをモチーフにした立体刺繍ロゴのクルーネックスウェット。Black / Navy / Pink の3色展開。",
+  "colors": [
+    {
+      "name": "Black",
+      "swatch": "#111111",
+      "images": [
+        "sweat-black",
+        "shoot/dsc08616",
+        "shoot/dsc08622",
+        "shoot/dsc08741"
+      ]
+    },
+    {
+      "name": "Navy",
+      "swatch": "#1b2340",
+      "images": [
+        "sweat-navy",
+        "shoot/dsc08689",
+        "shoot/dsc08707",
+        "shoot/dsc08692"
+      ]
+    },
+    {
+      "name": "Pink",
+      "swatch": "#f2a6c8",
+      "images": [
+        "sweat-pink",
+        "shoot/dsc08596",
+        "shoot/dsc08585",
+        "shoot/dsc08660"
+      ]
+    }
+  ],
+  "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "sizeChart": null,
+  "card": {
+    "image": "sweat-black",
+    "perColor": true
+  },
+  "shopify": {
+    "productId": null,
+    "variants": {}
+  }
+}

@@ -25,7 +25,7 @@
 ```
 velash-site/
 ├─ src/                    ← 編集するのはここ
-│   ├─ data/products.json  商品データ（唯一の正）
+│   （商品・ニュースは content/ — content/README.md 参照）
 │   ├─ js/NN-*.js          サイト共通スクリプト（番号順に結合）
 │   ├─ css/NN-*.css        スタイル（番号順に結合、後のファイルが優先）
 │   └─ hero/hero3d.js      トップの3Dロゴ（Three.js）
@@ -46,9 +46,10 @@ velash-site/
 ```
 src/css/*.css ──結合→ 未使用ルールの削除 → 圧縮 ──────────→ docs/assets/css/site.css
 src/js/*.js   ──結合（BASEモードでは 15-cart.js を除外）→ 圧縮 → docs/assets/js/site.js
-                 └ 先頭に const CATALOG = products.json を埋め込み
+                 └ 先頭に const CATALOG（content/products の公開分）を埋め込み
 src/hero/hero3d.js ── Three.js と束ねる（使う部品だけ）→ docs/assets/js/hero.js
-src/data/products.json ── 商品ごとのページを生成 ──────→ docs/products/<handle>.html
+content/products/*.json ── 商品ごとのページを生成 ──→ docs/products/<handle>.html
+content/news/*.md ───── 一覧・トップ最新3件・記事ページ ─→ docs/news.html / docs/index.html（印の間）/ docs/news/<slug>.html
 ```
 
 - 生成物（`site.css` / `site.js` / `hero.js` / `products/*.html`）は**手で編集しない**。必ず `src/` を直して `npm run build`。
@@ -72,7 +73,7 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 
 ---
 
-## 4. データ設計（`src/data/products.json`）
+## 4. データ設計（`content/products/*.json`・`content/news/*.md`、書き方は content/README.md）
 
 | キー | 型 | 説明 |
 |------|------|------|
@@ -186,6 +187,8 @@ src/data/products.json ── 商品ごとのページを生成 ─────�
 | npm の公開直後バージョン拒否 | `.npmrc` の `min-release-age=7`：公開から7日未満のバージョンはインストールしない（乗っ取られたパッケージの多くは数日以内に発見・削除されるため）。`ignore-scripts=true`：手元でもインストール時スクリプトを実行しない |
 | Dependabot の待機期間 | `cooldown`：新バージョンの提案は公開7日後（メジャー更新は14日後）。セキュリティ修正は待たずにすぐ届く |
 | ワークフローの静的解析 | `.github/workflows/zizmor.yml`（Trail of Bits の zizmor）：権限の付けすぎ・コマンド注入・認証情報の漏れ・キャッシュ汚染・固定コミットの偽装（impostor commit）を検出し、見つかれば失敗 |
+| 公開前のレビュー | main への反映はプルリクエストでオーナー（CODEOWNERS）の承認が必須。承認後に追加の変更があれば承認は取り消し。会話の未解決があればマージ不可 |
+| 商品・ニュースの入力チェック | content/ のファイルは信頼しない前提：HTMLタグ禁止・リンクは https か自サイトのみ（外部は noopener）・購入リンクは公式 BASE ストアのみ・画像は存在する名前のみ・鍵やトークンの混入を検出。表示時はすべてエスケープ（scripts/content.mjs） |
 | リポジトリ側の強制 | GitHub の設定で「コミットID固定でないアクションは実行不可」「使えるアクションは GitHub 公式＋zizmor のみ」「ワークフローの既定権限は読み取りのみ」 |
 | インライン禁止 | `<script>` の中身・`onclick` などのイベント属性・`style=""` を使わない（CSPで動作しない＝XSSの入口を塞ぐ） |
 | 外部依存なし | フォント・ライブラリを含め全て自サイトから配信。第三者への通信ゼロ |

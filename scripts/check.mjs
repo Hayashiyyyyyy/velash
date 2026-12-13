@@ -2,6 +2,7 @@
 // Fails (exit 1) on anything that would weaken security, break the catalogue or blow the size budget.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { loadCatalog, loadNews, validateCatalog, validateNews } from './content.mjs';
 
 const errors = [];
 const fail = (msg) => errors.push(msg);
@@ -12,6 +13,7 @@ const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 's
 const pages = [
   ...readdirSync('docs').filter((f) => f.endsWith('.html')).map((f) => join('docs', f)),
   ...(existsSync('docs/products') ? readdirSync('docs/products').filter((f) => f.endsWith('.html')).map((f) => join('docs/products', f)) : []),
+  ...(existsSync('docs/news') ? readdirSync('docs/news').filter((f) => f.endsWith('.html')).map((f) => join('docs/news', f)) : []),
 ];
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
@@ -54,25 +56,12 @@ const exp = sec.match(/^Expires:\s*(.+)$/m);
 if (!exp) fail('docs/.well-known/security.txt: missing (or no Expires line)');
 else if (new Date(exp[1]) < new Date(Date.now() + 30 * 864e5)) fail('docs/.well-known/security.txt: Expires is less than 30 days away — update the date');
 
-/* ---------- 3. catalogue (src/data/products.json) ---------- */
-const cat = JSON.parse(readFileSync('src/data/products.json', 'utf8'));
-if (!['base', 'site'].includes(cat.checkout)) fail('products.json: "checkout" must be "base" or "site"');
-if (!/^https:\/\//.test(cat.baseStore || '')) fail('products.json: "baseStore" must be an https URL');
-const handles = new Set();
-const sizes = (id) => (/^shoot\d*\//.test(id) ? ['', '-800', '-1200'] : ['', '-640', '-1000']);
-const imgExists = (id) => sizes(id).every((sfx) => existsSync(`docs/assets/img/${id}${sfx}.webp`) && existsSync(`docs/assets/img/${id}${sfx}.avif`));
-for (const p of cat.products || []) {
-  const where = `products.json → ${p.handle || '(no handle)'}`;
-  if (!/^[a-z0-9-]+$/.test(p.handle || '')) fail(`${where}: handle must be lowercase letters, digits and hyphens`);
-  if (handles.has(p.handle)) fail(`${where}: duplicate handle`);
-  handles.add(p.handle);
-  if (!p.title) fail(`${where}: title missing`);
-  if (!['active', 'coming_soon', 'archived'].includes(p.status)) fail(`${where}: status must be active / coming_soon / archived`);
-  if (p.price !== null && !(Number.isInteger(p.price) && p.price > 0)) fail(`${where}: price must be a positive integer (yen) or null`);
-  if (p.status === 'active' && p.price === null) fail(`${where}: an active product needs a price`);
-  if (!Array.isArray(p.colors) || !p.colors.length) fail(`${where}: at least one colour is required`);
-  for (const c of p.colors || []) for (const id of c.images || []) if (!imgExists(id)) fail(`${where}: image "${id}" (all sizes) not found in docs/assets/img`);
-  if (cat.checkout === 'base' && p.status === 'active' && !/^https:\/\//.test(p.base?.url || '')) fail(`${where}: active product needs base.url (https) in BASE mode`);
+/* ---------- 3. content: products (content/products/*.json) and news (content/news/*.md) ---------- */
+const cat = loadCatalog();
+for (const e of [...validateCatalog(cat), ...validateNews(loadNews({ includeDrafts: true }))]) fail(e);
+for (const f of existsSync('content') ? walk('content') : []) {
+  const s = readFileSync(f, 'utf8');
+  if (/shpat_[0-9a-f]{16,}|shpss_[0-9a-f]{16,}|sk_live_[0-9a-zA-Z]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(s)) fail(`${f}: looks like a secret — never put keys or tokens in content files`);
 }
 
 /* ---------- 4. size budget (raw bytes of the built files and photos) ---------- */

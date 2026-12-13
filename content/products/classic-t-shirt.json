@@ -1,0 +1,68 @@
+{
+  "order": 50,
+  "handle": "classic-t-shirt",
+  "title": "VE:LASH Classic T-Shirt",
+  "category": "T-Shirts",
+  "status": "active",
+  "isNew": false,
+  "price": 4500,
+  "description": "ブランドのマニフェストを全面にプリントしたブラックTシャツ。",
+  "colors": [
+    {
+      "name": "Black",
+      "swatch": "#111111",
+      "images": [
+        "classic-tee",
+        "classic-tee-look",
+        "classic-tee-look-duo",
+        "classic-tee-look-night",
+        "look-tee"
+      ]
+    }
+  ],
+  "sizes": [
+    "S",
+    "M",
+    "L"
+  ],
+  "sizeChart": {
+    "unit": "cm",
+    "cols": [
+      "身丈",
+      "身幅",
+      "肩幅",
+      "袖丈"
+    ],
+    "rows": {
+      "S": [
+        63,
+        47,
+        42,
+        18
+      ],
+      "M": [
+        68,
+        52,
+        46,
+        22
+      ],
+      "L": [
+        72,
+        55,
+        50,
+        22
+      ]
+    }
+  },
+  "card": {
+    "image": "classic-tee",
+    "hover": "classic-tee-look"
+  },
+  "shopify": {
+    "productId": null,
+    "variants": {}
+  },
+  "base": {
+    "url": "https://velash.base.shop/items/156146666"
+  }
+}

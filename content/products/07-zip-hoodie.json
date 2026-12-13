@@ -1,0 +1,33 @@
+{
+  "order": 20,
+  "handle": "07-zip-hoodie",
+  "title": "07 Zip Hoodie",
+  "category": "Hoodies",
+  "status": "coming_soon",
+  "isNew": true,
+  "price": null,
+  "description": "胸に「07」のグラフィック、袖にロゴを配したジップパーカー。（商品名・説明は仮）",
+  "colors": [
+    {
+      "name": "Black",
+      "swatch": "#111111",
+      "images": [
+        "shoot2/dsc08885",
+        "shoot2/dsc08876",
+        "shoot2/dsc08898",
+        "shoot2/dsc08892"
+      ]
+    }
+  ],
+  "sizes": [],
+  "sizeChart": null,
+  "card": {
+    "image": "shoot2/dsc08885",
+    "hover": "shoot2/dsc08898",
+    "photo": true
+  },
+  "shopify": {
+    "productId": null,
+    "variants": {}
+  }
+}

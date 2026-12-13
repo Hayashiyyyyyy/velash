@@ -42,3 +42,28 @@
   .news-cards .is-lead .news-thumb { aspect-ratio: 4 / 3; }
   .news-cards .is-lead .news-title { font-size: 21px !important; }
 }
+
+/* ---------- news post page (docs/news/<slug>.html, generated from content/news) ---------- */
+.post { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: clamp(110px, 15vh, 160px) 20px 96px; }
+.post .crumbs { font-size: 12px; color: rgba(236, 235, 242, .5); display: flex; gap: 8px; }
+.post .crumbs a:hover { color: var(--fg); }
+.post-meta { display: flex; align-items: center; gap: 14px; margin-top: 28px; font-size: 12px; color: rgba(236, 235, 242, .6); letter-spacing: .08em; }
+.post-title { margin-top: 14px; font-family: var(--body); font-weight: 600; font-size: clamp(24px, 3.2vw, 36px); line-height: 1.45; letter-spacing: .02em; }
+.post-lead { margin-top: 16px; font-size: 16px; line-height: 1.85; color: rgba(236, 235, 242, .75); }
+.post-hero { margin: 34px 0 0; aspect-ratio: 16 / 10; overflow: hidden; background: #0b0b0e; }
+.post-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.post-body { margin-top: 40px; font-size: 15.5px; line-height: 2; color: rgba(236, 235, 242, .82); }
+.post-body p + p, .post-body ul + p, .post-body p + ul { margin-top: 1.2em; }
+.post-body h2 { margin: 2.2em 0 .8em; font-family: var(--body); font-size: 20px; font-weight: 600; color: var(--fg); }
+.post-body h3 { margin: 1.8em 0 .6em; font-family: var(--body); font-size: 17px; font-weight: 600; color: var(--fg); }
+.post-body ul { padding-left: 1.2em; list-style: disc; }
+.post-body li + li { margin-top: .4em; }
+.post-body a { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(236, 235, 242, .4); }
+.post-body strong { color: var(--fg); font-weight: 600; }
+.post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 72px; padding-top: 28px; border-top: 1px solid rgba(236, 235, 242, .12); }
+.post-nav a { display: grid; gap: 6px; font-size: 14px; line-height: 1.6; }
+.post-nav a span { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: rgba(236, 235, 242, .5); }
+.post-nav .post-next { text-align: right; }
+.post-back { margin-top: 40px; text-align: center; font-size: 14px; }
+.post-back a { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: rgba(236, 235, 242, .35); }
+@media (max-width: 600px) { .post-nav { grid-template-columns: 1fr; } .post-nav .post-next { text-align: left; } }

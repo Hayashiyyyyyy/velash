@@ -1,6 +1,6 @@
 /* VE:LASH commerce layer.
    Every page talks to `Commerce` only - never to localStorage or Shopify directly.
-   - provider 'local'  (now): catalogue = src/data/products.json (injected as CATALOG by the build),
+   - provider 'local'  (now): catalogue = content/products/*.json (published entries injected as CATALOG by the build),
                               cart in localStorage, checkout = preview page (no payment, no personal data).
    - provider 'shopify' (planned): same API backed by the Shopify Storefront API (Cart API);
                               checkout redirects to Shopify's hosted checkout (payment never touches this site).
