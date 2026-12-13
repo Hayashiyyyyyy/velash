@@ -44,92 +44,130 @@
       <div class="hero-bottom">
         <h1 class="hero-copy hero-en">VE:LASH <span>— Collection 02 / Tokyo</span></h1>
         <div class="hero-meta">
-          <span class="hint-mouse"><strong>MOVE</strong> TO ROTATE / <strong>HOLD</strong> TO WARP</span><span class="hint-touch"><strong>TOUCH &amp; HOLD</strong> TO WARP</span>
+          <span class="hint-mouse"><strong>MOVE</strong> TO ROTATE / <strong>HOLD</strong> TO WARP</span><span class="hint-touch"><strong>TOUCH &amp; HOLD</strong> TO WARP</span><br>
+          <span class="scroll-hint">SCROLL ↓</span>
         </div>
-      <a class="hero-explore" href="#teaser">Explore Collection<span class="hero-explore-arrow" aria-hidden="true">↓</span></a>
       </div>
     </div>
   </section>
   </div>
 
 
-  <!-- 02 LATEST COLLECTION: Collection 02 film + still (18-teaser.js plays the film only while on screen) -->
-  <section class="c02" id="teaser" aria-label="Collection 02">
-    <!-- a magazine spread: the film (whole figure, never cropped) and one large still; no text on the pictures -->
-    <div class="c02-spread">
-      <div class="c02-film">
-        <video class="teaser-video" muted playsinline loop preload="none" data-poster="assets/video/c02-teaser-poster.webp" aria-label="Collection 02 ティーザー映像">
+  <!-- Collection 02 teaser film: muted loop, plays only while on screen (18-teaser.js) -->
+  <section class="teaser" id="teaser" aria-label="Collection 02">
+    <div class="teaser-stage">
+      <div class="teaser-media">
+        <video class="teaser-video" muted playsinline loop preload="none" data-poster="assets/video/c02-teaser-poster.webp" data-wide="assets/video/c02-teaser-wide.mp4" data-wide-poster="assets/video/c02-teaser-wide-poster.webp" aria-label="Collection 02 ティーザー映像">
           <source src="assets/video/c02-teaser.mp4" type="video/mp4">
         </video>
         <button type="button" class="teaser-toggle" aria-label="再生"></button>
         <div class="teaser-bar" aria-hidden="true"><i></i></div>
       </div>
-      <a class="c02-still" href="products/bomber-jacket.html" aria-label="Bomber Jacket の商品ページへ"><picture><source type="image/avif" srcset="assets/img/shoot2/dsc08852-800.avif 800w, assets/img/shoot2/dsc08852-1200.avif 1200w, assets/img/shoot2/dsc08852.avif 2000w" sizes="(max-width: 900px) 100vw, 62vw"><img loading="lazy" decoding="async" src="assets/img/shoot2/dsc08852-1200.webp" srcset="assets/img/shoot2/dsc08852-800.webp 800w, assets/img/shoot2/dsc08852-1200.webp 1200w, assets/img/shoot2/dsc08852.webp 2000w" sizes="(max-width: 900px) 100vw, 62vw" alt="VE:LASH Bomber Jacket"></picture></a>
-    </div>
-    <div class="c02-caption">
-      <div>
-        <p class="c02-k">Coming soon</p>
-        <h2 class="c02-title">Collection 02</h2>
+      <div class="teaser-copy">
+        <p class="teaser-k">Collection 02 — Coming soon</p>
+        <h2 class="teaser-title">Collection<br>02</h2>
+        <p class="teaser-sub">ボンバージャケットと「07」ジップパーカー。</p>
+        <div class="teaser-items">
+          <a class="teaser-item" href="products/bomber-jacket.html"><picture><source type="image/avif" srcset="assets/img/shoot2/dsc08852-800.avif 800w" sizes="96px"><img loading="lazy" decoding="async" src="assets/img/shoot2/dsc08852-800.webp" srcset="assets/img/shoot2/dsc08852-800.webp 800w" sizes="96px" alt="Bomber Jacket"></picture><span><b>Bomber Jacket</b><small>Coming soon</small></span></a>
+          <a class="teaser-item" href="products/07-zip-hoodie.html"><picture><source type="image/avif" srcset="assets/img/shoot2/dsc08885-800.avif 800w" sizes="96px"><img loading="lazy" decoding="async" src="assets/img/shoot2/dsc08885-800.webp" srcset="assets/img/shoot2/dsc08885-800.webp 800w" sizes="96px" alt="07 Zip Hoodie"></picture><span><b>07 Zip Hoodie</b><small>Coming soon</small></span></a>
+        </div>
+        <p class="story-links teaser-links"><a href="collection.html#c02">ルックブック</a><a class="teaser-plink" href="products/bomber-jacket.html">Bomber Jacket</a><a class="teaser-plink" href="products/07-zip-hoodie.html">07 Zip Hoodie</a></p>
       </div>
-      <nav class="c02-links" aria-label="Collection 02">
-        <a class="u-link" href="products/bomber-jacket.html">Bomber Jacket <span class="u-arrow" aria-hidden="true">→</span></a>
-        <a class="u-link" href="products/07-zip-hoodie.html">07 Zip Hoodie <span class="u-arrow" aria-hidden="true">→</span></a>
-        <a class="u-link c02-look" href="collection.html#c02">View Lookbook <span class="u-arrow" aria-hidden="true">→</span></a>
-      </nav>
     </div>
   </section>
 
-  <!-- 03 AVAILABLE NOW: what can be bought today (same cards as the shop); coming-soon items as one quiet line -->
-  <section class="avail" id="available" aria-label="Available now">
-    <div class="avail-head">
-      <h2 class="section-title">Available Now</h2>
-      <a class="u-link" href="shop.html">Shop all <span class="u-arrow" aria-hidden="true">→</span></a>
-    </div>
-    <div class="product-grid avail-grid" data-filter="available"></div>
-    <p class="soon-line"><a class="u-link" id="soon-line" href="shop.html"></a></p>
-  </section>
-
-  <!-- 04 CAMPAIGN: Graffiti Logo Crew Sweat — embroidery close-ups, worn shots and product shots in an asymmetric spread -->
-  <section class="cp" id="story" aria-label="Graffiti Logo Crew Sweat">
-    <div class="cp-grid">
-      <header class="cp-head reveal">
-        <p class="cp-k">Campaign — Coming soon</p>
-        <h2 class="cp-title">Graffiti Logo<br>Crew Sweat</h2>
-        <p class="cp-sub">タギングをモチーフにした立体刺繍ロゴ。</p>
-        <a class="u-link" href="products/graffiti-logo-crew-sweat.html">View item <span class="u-arrow" aria-hidden="true">→</span></a>
-      </header>
-      <figure class="cp-tile cp-a"><a href="products/graffiti-logo-crew-sweat.html?color=black" aria-label="Graffiti Logo Crew Sweat Black 刺繍"><picture><source type="image/avif" srcset="assets/img/sweat-detail-black-640.avif 640w, assets/img/sweat-detail-black-1000.avif 1000w, assets/img/sweat-detail-black.avif 1600w" sizes="(max-width: 900px) 100vw, 58vw"><img loading="lazy" decoding="async" src="assets/img/sweat-detail-black-1000.webp" srcset="assets/img/sweat-detail-black-640.webp 640w, assets/img/sweat-detail-black-1000.webp 1000w, assets/img/sweat-detail-black.webp 1600w" sizes="(max-width: 900px) 100vw, 58vw" alt="Graffiti Logo Crew Sweat Black 刺繍"></picture></a><figcaption class="cp-cap reveal"><span>Detail</span>立体刺繍のタギングロゴ。</figcaption></figure>
-      <figure class="cp-tile cp-b"><a href="products/graffiti-logo-crew-sweat.html?color=black" aria-label="Graffiti Logo Crew Sweat Black 着用"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08616-800.avif 800w, assets/img/shoot/dsc08616-1200.avif 1200w, assets/img/shoot/dsc08616-1600.avif 1600w, assets/img/shoot/dsc08616.avif 2000w" sizes="(max-width: 900px) 50vw, 40vw"><img loading="lazy" decoding="async" src="assets/img/shoot/dsc08616-1200.webp" srcset="assets/img/shoot/dsc08616-800.webp 800w, assets/img/shoot/dsc08616-1200.webp 1200w, assets/img/shoot/dsc08616-1600.webp 1600w, assets/img/shoot/dsc08616.webp 2000w" sizes="(max-width: 900px) 50vw, 40vw" alt="Graffiti Logo Crew Sweat Black 着用"></picture></a></figure>
-      <figure class="cp-tile cp-c is-pack"><a href="products/graffiti-logo-crew-sweat.html?color=black" aria-label="Graffiti Logo Crew Sweat Black"><picture><source type="image/avif" srcset="assets/img/sweat-black-640.avif 640w, assets/img/sweat-black-1000.avif 1000w, assets/img/sweat-black.avif 1600w" sizes="(max-width: 900px) 50vw, 32vw"><img loading="lazy" decoding="async" src="assets/img/sweat-black-1000.webp" srcset="assets/img/sweat-black-640.webp 640w, assets/img/sweat-black-1000.webp 1000w, assets/img/sweat-black.webp 1600w" sizes="(max-width: 900px) 50vw, 32vw" alt="Graffiti Logo Crew Sweat Black"></picture></a><figcaption class="cp-cap reveal"><span>Black</span>黒のボディに、白のロゴ。</figcaption></figure>
-      <figure class="cp-tile cp-d"><a href="products/graffiti-logo-crew-sweat.html?color=navy" aria-label="Graffiti Logo Crew Sweat Navy 着用"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08689-800.avif 800w, assets/img/shoot/dsc08689-1200.avif 1200w, assets/img/shoot/dsc08689-1600.avif 1600w, assets/img/shoot/dsc08689.avif 2000w" sizes="(max-width: 900px) 100vw, 48vw"><img loading="lazy" decoding="async" src="assets/img/shoot/dsc08689-1200.webp" srcset="assets/img/shoot/dsc08689-800.webp 800w, assets/img/shoot/dsc08689-1200.webp 1200w, assets/img/shoot/dsc08689-1600.webp 1600w, assets/img/shoot/dsc08689.webp 2000w" sizes="(max-width: 900px) 100vw, 48vw" alt="Graffiti Logo Crew Sweat Navy 着用"></picture></a><figcaption class="cp-cap reveal"><span>Navy</span>落ち着いた紺に、白のロゴ。</figcaption></figure>
-      <figure class="cp-tile cp-e"><a href="products/graffiti-logo-crew-sweat.html?color=navy" aria-label="Graffiti Logo Crew Sweat Navy 刺繍"><picture><source type="image/avif" srcset="assets/img/sweat-detail-navy-640.avif 640w, assets/img/sweat-detail-navy-1000.avif 1000w, assets/img/sweat-detail-navy.avif 1600w" sizes="(max-width: 900px) 50vw, 32vw"><img loading="lazy" decoding="async" src="assets/img/sweat-detail-navy-1000.webp" srcset="assets/img/sweat-detail-navy-640.webp 640w, assets/img/sweat-detail-navy-1000.webp 1000w, assets/img/sweat-detail-navy.webp 1600w" sizes="(max-width: 900px) 50vw, 32vw" alt="Graffiti Logo Crew Sweat Navy 刺繍"></picture></a></figure>
-      <figure class="cp-tile cp-f is-pack"><a href="products/graffiti-logo-crew-sweat.html?color=pink" aria-label="Graffiti Logo Crew Sweat Pink"><picture><source type="image/avif" srcset="assets/img/sweat-pink-640.avif 640w, assets/img/sweat-pink-1000.avif 1000w, assets/img/sweat-pink.avif 1600w" sizes="(max-width: 900px) 50vw, 32vw"><img loading="lazy" decoding="async" src="assets/img/sweat-pink-1000.webp" srcset="assets/img/sweat-pink-640.webp 640w, assets/img/sweat-pink-1000.webp 1000w, assets/img/sweat-pink.webp 1600w" sizes="(max-width: 900px) 50vw, 32vw" alt="Graffiti Logo Crew Sweat Pink"></picture></a></figure>
-      <figure class="cp-tile cp-g"><a href="products/graffiti-logo-crew-sweat.html?color=pink" aria-label="Graffiti Logo Crew Sweat Pink 刺繍"><picture><source type="image/avif" srcset="assets/img/sweat-detail-pink-640.avif 640w, assets/img/sweat-detail-pink-1000.avif 1000w, assets/img/sweat-detail-pink.avif 1600w" sizes="(max-width: 900px) 100vw, 64vw"><img loading="lazy" decoding="async" src="assets/img/sweat-detail-pink-1000.webp" srcset="assets/img/sweat-detail-pink-640.webp 640w, assets/img/sweat-detail-pink-1000.webp 1000w, assets/img/sweat-detail-pink.webp 1600w" sizes="(max-width: 900px) 100vw, 64vw" alt="Graffiti Logo Crew Sweat Pink 刺繍"></picture></a><figcaption class="cp-cap reveal"><span>Pink</span>淡いピンクに、ピンクのロゴ。</figcaption></figure>
+  <!-- New Drop shelf (horizontal, arrows) -->
+  <section class="track" id="track" aria-label="New Drop">
+    <div class="track-sticky">
+      <div class="track-head">
+        <div>
+          <p class="section-label">01 / New Arrivals</p>
+          <h2 class="section-title">New Drop</h2>
+        </div>
+        <a class="section-link" href="shop.html">View all items →</a>
+      </div>
+      <div class="track-rail" id="track-rail"></div>
+      <div class="track-bar" aria-hidden="true"><i id="track-bar"></i></div>
     </div>
   </section>
 
-  <!-- 05 LOOKBOOK: full-screen photos with a soft cross-fade (12-reel.js); minimal UI under the picture -->
-  <section class="lb" id="reel" aria-label="Lookbook" aria-roledescription="carousel">
-    <div class="lb-head reveal">
-      <h2 class="section-title">Lookbook</h2>
-      <a class="u-link" href="collection.html">View all <span class="u-arrow" aria-hidden="true">→</span></a>
-    </div>
-    <div class="lb-stage" tabindex="0" aria-label="ルックブックの写真（左右にスワイプ・矢印キーで切り替え）">
-      <figure class="lb-slide is-on" data-cap="Graffiti Logo Crew Sweat — Black / Navy" data-href="products/graffiti-logo-crew-sweat.html?color=black" aria-roledescription="slide" aria-label="1 / 8"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08758-800.avif 800w, assets/img/shoot/dsc08758-1200.avif 1200w, assets/img/shoot/dsc08758-1600.avif 1600w, assets/img/shoot/dsc08758.avif 2000w" sizes="100vw"><img data-pos="50% 16%" decoding="async" src="assets/img/shoot/dsc08758-1200.webp" srcset="assets/img/shoot/dsc08758-800.webp 800w, assets/img/shoot/dsc08758-1200.webp 1200w, assets/img/shoot/dsc08758-1600.webp 1600w, assets/img/shoot/dsc08758.webp 2000w" sizes="100vw" alt="VE:LASH Graffiti Logo Crew Sweat — Black / Navy"></picture></figure>
-      <figure class="lb-slide" data-cap="Bomber Jacket / 07 Zip Hoodie" data-href="products/bomber-jacket.html" aria-roledescription="slide" aria-label="2 / 8" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/shoot2/dsc08903-800.avif 800w, assets/img/shoot2/dsc08903-1200.avif 1200w, assets/img/shoot2/dsc08903.avif 2000w" sizes="100vw"><img data-pos="50% 32%" loading="lazy" decoding="async" src="assets/img/shoot2/dsc08903-1200.webp" srcset="assets/img/shoot2/dsc08903-800.webp 800w, assets/img/shoot2/dsc08903-1200.webp 1200w, assets/img/shoot2/dsc08903.webp 2000w" sizes="100vw" alt="VE:LASH Bomber Jacket / 07 Zip Hoodie"></picture></figure>
-      <figure class="lb-slide" data-cap="Graffiti Logo Crew Sweat — Black" data-href="products/graffiti-logo-crew-sweat.html?color=black" aria-roledescription="slide" aria-label="3 / 8" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08616-800.avif 800w, assets/img/shoot/dsc08616-1200.avif 1200w, assets/img/shoot/dsc08616-1600.avif 1600w, assets/img/shoot/dsc08616.avif 2000w" sizes="100vw"><img data-pos="50% 14%" loading="lazy" decoding="async" src="assets/img/shoot/dsc08616-1200.webp" srcset="assets/img/shoot/dsc08616-800.webp 800w, assets/img/shoot/dsc08616-1200.webp 1200w, assets/img/shoot/dsc08616-1600.webp 1600w, assets/img/shoot/dsc08616.webp 2000w" sizes="100vw" alt="VE:LASH Graffiti Logo Crew Sweat — Black"></picture></figure>
-      <figure class="lb-slide" data-cap="07 Zip Hoodie" data-href="products/07-zip-hoodie.html" aria-roledescription="slide" aria-label="4 / 8" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/shoot2/dsc08885-800.avif 800w, assets/img/shoot2/dsc08885-1200.avif 1200w, assets/img/shoot2/dsc08885.avif 2000w" sizes="100vw"><img data-pos="50% 14%" loading="lazy" decoding="async" src="assets/img/shoot2/dsc08885-1200.webp" srcset="assets/img/shoot2/dsc08885-800.webp 800w, assets/img/shoot2/dsc08885-1200.webp 1200w, assets/img/shoot2/dsc08885.webp 2000w" sizes="100vw" alt="VE:LASH 07 Zip Hoodie"></picture></figure>
-      <figure class="lb-slide" data-cap="Graffiti Logo Crew Sweat — Pink" data-href="products/graffiti-logo-crew-sweat.html?color=pink" aria-roledescription="slide" aria-label="5 / 8" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08596-800.avif 800w, assets/img/shoot/dsc08596-1200.avif 1200w, assets/img/shoot/dsc08596-1600.avif 1600w, assets/img/shoot/dsc08596.avif 2000w" sizes="100vw"><img data-pos="50% 18%" loading="lazy" decoding="async" src="assets/img/shoot/dsc08596-1200.webp" srcset="assets/img/shoot/dsc08596-800.webp 800w, assets/img/shoot/dsc08596-1200.webp 1200w, assets/img/shoot/dsc08596-1600.webp 1600w, assets/img/shoot/dsc08596.webp 2000w" sizes="100vw" alt="VE:LASH Graffiti Logo Crew Sweat — Pink"></picture></figure>
-      <figure class="lb-slide" data-cap="Bomber Jacket" data-href="products/bomber-jacket.html" aria-roledescription="slide" aria-label="6 / 8" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/shoot2/dsc08921-800.avif 800w, assets/img/shoot2/dsc08921-1200.avif 1200w, assets/img/shoot2/dsc08921.avif 2000w" sizes="100vw"><img data-pos="50% 28%" loading="lazy" decoding="async" src="assets/img/shoot2/dsc08921-1200.webp" srcset="assets/img/shoot2/dsc08921-800.webp 800w, assets/img/shoot2/dsc08921-1200.webp 1200w, assets/img/shoot2/dsc08921.webp 2000w" sizes="100vw" alt="VE:LASH Bomber Jacket"></picture></figure>
-      <figure class="lb-slide" data-cap="Graffiti Logo Crew Sweat — Navy / Black" data-href="products/graffiti-logo-crew-sweat.html?color=navy" aria-roledescription="slide" aria-label="7 / 8" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08707-800.avif 800w, assets/img/shoot/dsc08707-1200.avif 1200w, assets/img/shoot/dsc08707-1600.avif 1600w, assets/img/shoot/dsc08707.avif 2000w" sizes="100vw"><img data-pos="50% 18%" loading="lazy" decoding="async" src="assets/img/shoot/dsc08707-1200.webp" srcset="assets/img/shoot/dsc08707-800.webp 800w, assets/img/shoot/dsc08707-1200.webp 1200w, assets/img/shoot/dsc08707-1600.webp 1600w, assets/img/shoot/dsc08707.webp 2000w" sizes="100vw" alt="VE:LASH Graffiti Logo Crew Sweat — Navy / Black"></picture></figure>
-      <figure class="lb-slide" data-cap="Trucker Cap — Black / Pink / Camo" data-href="collection.html#lb-caps" aria-roledescription="slide" aria-label="8 / 8" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08837-800.avif 800w, assets/img/shoot/dsc08837-1200.avif 1200w, assets/img/shoot/dsc08837-1600.avif 1600w, assets/img/shoot/dsc08837.avif 2000w" sizes="100vw"><img data-pos="50% 22%" loading="lazy" decoding="async" src="assets/img/shoot/dsc08837-1200.webp" srcset="assets/img/shoot/dsc08837-800.webp 800w, assets/img/shoot/dsc08837-1200.webp 1200w, assets/img/shoot/dsc08837-1600.webp 1600w, assets/img/shoot/dsc08837.webp 2000w" sizes="100vw" alt="VE:LASH Trucker Cap — Black / Pink / Camo"></picture></figure>
-      <button type="button" class="lb-arrow lb-prev" aria-label="前の写真"></button><button type="button" class="lb-arrow lb-next" aria-label="次の写真"></button>
-    </div>
-    <div class="lb-bar">
-      <p class="lb-count" aria-live="polite"><span id="lb-num">01</span> / 08</p>
-      <a class="u-link lb-item" id="lb-item" href="products/graffiti-logo-crew-sweat.html?color=black">Graffiti Logo Crew Sweat — Black / Navy <span class="u-arrow" aria-hidden="true">→</span></a>
+  <!-- product story (Apple-style): the photo stays pinned while the feature copy scrolls past -->
+  <section class="story" id="story" aria-label="Graffiti Logo Crew Sweat">
+    <header class="story-head">
+      <p class="story-eyebrow">New — Coming soon</p>
+      <h2 class="story-title">Graffiti Logo<br>Crew Sweat</h2>
+      <p class="story-sub">タギングをモチーフにした立体刺繍ロゴ。Black / Navy / Pink の3色展開。</p>
+      <p class="story-links"><a href="products/graffiti-logo-crew-sweat.html">詳しく見る</a><a href="collection.html">ルックブック</a></p>
+    </header>
+    <div class="story-body">
+      <div class="story-media" aria-hidden="true">
+        <div class="story-frame">
+          <picture><source type="image/avif" srcset="assets/img/shoot/dsc08741-800.avif 800w, assets/img/shoot/dsc08741-1200.avif 1200w, assets/img/shoot/dsc08741-1600.avif 1600w, assets/img/shoot/dsc08741.avif 2000w" sizes="(max-width: 900px) 85vw, 40vw"><img loading="lazy" decoding="async" src="assets/img/shoot/dsc08741-1200.webp" srcset="assets/img/shoot/dsc08741-800.webp 800w, assets/img/shoot/dsc08741-1200.webp 1200w, assets/img/shoot/dsc08741-1600.webp 1600w, assets/img/shoot/dsc08741.webp 2000w" sizes="(max-width: 900px) 85vw, 40vw" alt="" data-pos="50% 35%"></picture>
+          <picture><source type="image/avif" data-srcset="assets/img/shoot/dsc08616-800.avif 800w, assets/img/shoot/dsc08616-1200.avif 1200w, assets/img/shoot/dsc08616-1600.avif 1600w, assets/img/shoot/dsc08616.avif 2000w" sizes="(max-width: 900px) 85vw, 40vw"><img loading="lazy" decoding="async" data-src="assets/img/shoot/dsc08616-1200.webp" data-srcset="assets/img/shoot/dsc08616-800.webp 800w, assets/img/shoot/dsc08616-1200.webp 1200w, assets/img/shoot/dsc08616-1600.webp 1600w, assets/img/shoot/dsc08616.webp 2000w" sizes="(max-width: 900px) 85vw, 40vw" alt="" data-pos="50% 25%"></picture>
+          <picture><source type="image/avif" data-srcset="assets/img/shoot/dsc08689-800.avif 800w, assets/img/shoot/dsc08689-1200.avif 1200w, assets/img/shoot/dsc08689-1600.avif 1600w, assets/img/shoot/dsc08689.avif 2000w" sizes="(max-width: 900px) 85vw, 40vw"><img loading="lazy" decoding="async" data-src="assets/img/shoot/dsc08689-1200.webp" data-srcset="assets/img/shoot/dsc08689-800.webp 800w, assets/img/shoot/dsc08689-1200.webp 1200w, assets/img/shoot/dsc08689-1600.webp 1600w, assets/img/shoot/dsc08689.webp 2000w" sizes="(max-width: 900px) 85vw, 40vw" alt="" data-pos="50% 25%"></picture>
+          <picture><source type="image/avif" data-srcset="assets/img/shoot/dsc08596-800.avif 800w, assets/img/shoot/dsc08596-1200.avif 1200w, assets/img/shoot/dsc08596-1600.avif 1600w, assets/img/shoot/dsc08596.avif 2000w" sizes="(max-width: 900px) 85vw, 40vw"><img loading="lazy" decoding="async" data-src="assets/img/shoot/dsc08596-1200.webp" data-srcset="assets/img/shoot/dsc08596-800.webp 800w, assets/img/shoot/dsc08596-1200.webp 1200w, assets/img/shoot/dsc08596-1600.webp 1600w, assets/img/shoot/dsc08596.webp 2000w" sizes="(max-width: 900px) 85vw, 40vw" alt="" data-pos="50% 25%"></picture>
+        </div>
+        <div class="story-swatches"><i class="sw-black"></i><i class="sw-navy"></i><i class="sw-pink"></i></div>
+      </div>
+      <div class="story-steps">
+        <div class="story-step">
+          <p class="story-k">Detail</p>
+          <h3>立体刺繍の<br>タギングロゴ。</h3>
+          <p>ブランドのタギングを、胸いっぱいの立体刺繍で。</p>
+        </div>
+        <div class="story-step">
+          <p class="story-k">Black</p>
+          <h3>Black.</h3>
+          <p>黒のボディに、白のロゴがくっきり浮かぶ。</p>
+        </div>
+        <div class="story-step">
+          <p class="story-k">Navy</p>
+          <h3>Navy.</h3>
+          <p>落ち着いた紺に、白のロゴを合わせて。</p>
+        </div>
+        <div class="story-step">
+          <p class="story-k">Pink</p>
+          <h3>Pink.</h3>
+          <p>淡いピンクに、ピンクのロゴを重ねて。</p>
+        </div>
+      </div>
     </div>
   </section>
+
+  <!-- SCENE 4: a framed photo grows to full screen -->
+  <section class="reel" id="reel" aria-label="Lookbook">
+    <div class="reel-sticky">
+      <div class="reel-frames">
+        <figure class="reel-frame" data-cap="Graffiti Logo Crew Sweat — Black / Navy"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08758-800.avif 800w, assets/img/shoot/dsc08758-1200.avif 1200w, assets/img/shoot/dsc08758-1600.avif 1600w, assets/img/shoot/dsc08758.avif 2000w" sizes="100vw"><img decoding="async" src="assets/img/shoot/dsc08758.webp" srcset="assets/img/shoot/dsc08758-800.webp 800w, assets/img/shoot/dsc08758-1200.webp 1200w, assets/img/shoot/dsc08758-1600.webp 1600w, assets/img/shoot/dsc08758.webp 2000w" sizes="100vw" alt="VE:LASH Graffiti Logo Crew Sweat Black / Navy"></picture></figure>
+        <figure class="reel-frame" data-cap="Graffiti Logo Crew Sweat — Black"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08616-800.avif 800w, assets/img/shoot/dsc08616-1200.avif 1200w, assets/img/shoot/dsc08616-1600.avif 1600w, assets/img/shoot/dsc08616.avif 2000w" sizes="100vw"><img loading="lazy" decoding="async" src="assets/img/shoot/dsc08616.webp" srcset="assets/img/shoot/dsc08616-800.webp 800w, assets/img/shoot/dsc08616-1200.webp 1200w, assets/img/shoot/dsc08616-1600.webp 1600w, assets/img/shoot/dsc08616.webp 2000w" sizes="100vw" alt="VE:LASH Graffiti Logo Crew Sweat Black"></picture></figure>
+        <figure class="reel-frame" data-cap="Graffiti Logo Crew Sweat — Pink"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08596-800.avif 800w, assets/img/shoot/dsc08596-1200.avif 1200w, assets/img/shoot/dsc08596-1600.avif 1600w, assets/img/shoot/dsc08596.avif 2000w" sizes="100vw"><img loading="lazy" decoding="async" src="assets/img/shoot/dsc08596.webp" srcset="assets/img/shoot/dsc08596-800.webp 800w, assets/img/shoot/dsc08596-1200.webp 1200w, assets/img/shoot/dsc08596-1600.webp 1600w, assets/img/shoot/dsc08596.webp 2000w" sizes="100vw" alt="VE:LASH Graffiti Logo Crew Sweat Pink"></picture></figure>
+        <figure class="reel-frame" data-cap="Graffiti Logo Crew Sweat — Navy / Black"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08707-800.avif 800w, assets/img/shoot/dsc08707-1200.avif 1200w, assets/img/shoot/dsc08707-1600.avif 1600w, assets/img/shoot/dsc08707.avif 2000w" sizes="100vw"><img loading="lazy" decoding="async" src="assets/img/shoot/dsc08707.webp" srcset="assets/img/shoot/dsc08707-800.webp 800w, assets/img/shoot/dsc08707-1200.webp 1200w, assets/img/shoot/dsc08707-1600.webp 1600w, assets/img/shoot/dsc08707.webp 2000w" sizes="100vw" alt="VE:LASH Graffiti Logo Crew Sweat Navy / Black"></picture></figure>
+        <figure class="reel-frame" data-cap="Trucker Cap — Black / Pink / Camo"><picture><source type="image/avif" srcset="assets/img/shoot/dsc08837-800.avif 800w, assets/img/shoot/dsc08837-1200.avif 1200w, assets/img/shoot/dsc08837-1600.avif 1600w, assets/img/shoot/dsc08837.avif 2000w" sizes="100vw"><img loading="lazy" decoding="async" src="assets/img/shoot/dsc08837.webp" srcset="assets/img/shoot/dsc08837-800.webp 800w, assets/img/shoot/dsc08837-1200.webp 1200w, assets/img/shoot/dsc08837-1600.webp 1600w, assets/img/shoot/dsc08837.webp 2000w" sizes="100vw" alt="VE:LASH Trucker Cap Black / Pink / Camo"></picture></figure>
+      </div>
+      <div class="reel-copy">
+        <h2 class="section-title">Lookbook</h2>
+        <p class="reel-cap"><span id="reel-num">01</span><span class="reel-of">/ 05</span><span id="reel-text">Graffiti Logo Crew Sweat — Black / Navy</span></p>
+        <a class="section-link" href="collection.html">View the lookbook →</a>
+      </div>
+      <div class="reel-bar" aria-hidden="true"><i id="reel-bar"></i></div>
+    </div>
+  </section>
+
+  <!-- featured product: two large photos and a quiet caption (fashion-house editorial) -->
+  <section class="spot" id="feature-hoodie" aria-label="VE:LASH Full-Zip Hoodie">
+    <div class="spot-media">
+      <a class="spot-img spot-main" href="products/full-zip-hoodie.html" aria-label="Full-Zip Hoodie の商品ページへ"><picture><source type="image/avif" srcset="assets/img/hoodie-look-night-640.avif 640w, assets/img/hoodie-look-night-1000.avif 1000w, assets/img/hoodie-look-night.avif 1600w" sizes="(max-width: 900px) 100vw, 58vw"><img loading="lazy" decoding="async" src="assets/img/hoodie-look-night-640.webp" srcset="assets/img/hoodie-look-night-640.webp 640w, assets/img/hoodie-look-night-1000.webp 1000w, assets/img/hoodie-look-night.webp 1600w" sizes="(max-width: 900px) 100vw, 58vw" alt="VE:LASH Full-Zip Hoodie 着用イメージ"></picture></a>
+      <a class="spot-img spot-sub" href="products/full-zip-hoodie.html" aria-label="Full-Zip Hoodie の商品ページへ" tabindex="-1"><picture><source type="image/avif" srcset="assets/img/hoodie-flat-front-640.avif 640w, assets/img/hoodie-flat-front-1000.avif 1000w, assets/img/hoodie-flat-front.avif 1600w" sizes="(max-width: 900px) 100vw, 38vw"><img loading="lazy" decoding="async" src="assets/img/hoodie-flat-front-640.webp" srcset="assets/img/hoodie-flat-front-640.webp 640w, assets/img/hoodie-flat-front-1000.webp 1000w, assets/img/hoodie-flat-front.webp 1600w" sizes="(max-width: 900px) 100vw, 38vw" alt="VE:LASH Full-Zip Hoodie"></picture></a>
+    </div>
+    <div class="spot-copy">
+      <p class="spot-k">Featured</p>
+      <h2 class="spot-title">Full-Zip Hoodie</h2>
+      <p class="spot-price">¥9,000</p>
+      <p class="spot-sub-text">胸に大きくVE:LASHロゴ。袖と背面にもロゴを配したフルジップパーカー。</p>
+      <p class="spot-links"><a href="products/full-zip-hoodie.html">商品を見る</a><a href="https://velash.base.shop/items/142651814" target="_blank" rel="noopener noreferrer">オンラインストアで購入</a></p>
+    </div>
+  </section>
+
 
   <section class="section">
     <div class="bg-word" data-speed="0.2" aria-hidden="true">NEWS</div>
@@ -138,7 +176,7 @@
         <p class="section-label">03 / News</p>
         <h2 class="section-title">News</h2>
       </div>
-      <a class="section-link u-link" href="news.html">All news <span class="u-arrow" aria-hidden="true">→</span></a>
+      <a class="section-link" href="news.html">All news →</a>
     </div>
     <div class="news-list reveal">
 <!-- news:latest (generated from content/news by npm run build) -->

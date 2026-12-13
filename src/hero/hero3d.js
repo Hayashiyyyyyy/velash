@@ -391,9 +391,9 @@ function addSnow(count, size, zMin, zMax, speed, opacity) {
   scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ map: flake, size, transparent: true, depthWrite: false, opacity, color: 0xf2f8ff })));
   snowLayers.push({ count, pos, vel, geo, zMin, zMax });
 }
-addSnow(lite ? 240 : 260, 0.1, -24, -4, 0.7, 0.42);   // far, fine
+addSnow(lite ? 240 : 260, 0.1, -24, -4, 0.7, 0.5);   // far, fine
 addSnow(lite ? 60 : 60, 0.16, -6, 3, 1.0, 0.55);      // mid
-addSnow(lite ? 9 : 10, 0.36, 2, 7, 1.4, 0.26);   // big near flakes kept few and faint so the logo stays the focus        // near, big soft flakes
+addSnow(lite ? 12 : 14, 0.36, 2, 7, 1.4, 0.38);        // near, big soft flakes
 
 // colored lights orbiting so the chrome picks up pink / blue
 const pinkLight = new THREE.PointLight(0x7fd8ff, 60, 30); // icy cyan
@@ -610,8 +610,7 @@ function tick() {
   fx.uniforms.uShift.value = 0.0004 + warp * 0.006;   // colour fringing only while warping
 
   mouse.lerp(target, 0.06);
-  const shrink = scrollP * scrollP * (3 - 2 * scrollP);        // scrolling away: the logo eases back to ~70% (the canvas fades in CSS)
-  logoGroup.scale.setScalar((0.9 + ease * 0.1) * logoScale * (1 - shrink * 0.3));
+  logoGroup.scale.setScalar((0.9 + ease * 0.1) * logoScale);
   wreathPivot.visible = logoUniforms.uReveal.value > 0.92;       // wreath appears once the logo has been revealed
   pool.position.set(0, logoGroup.position.y - LOGO_H * 0.62 * logoGroup.scale.y - 0.15, 0);
   pool.scale.setScalar(logoGroup.scale.x);
