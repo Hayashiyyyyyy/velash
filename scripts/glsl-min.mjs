@@ -20,8 +20,8 @@ export const glslMin = {
   setup(b) {
     b.onLoad({ filter: /three[\\/]build[\\/]three\.module\.js$/ }, (args) => {
       let code = readFileSync(args.path, 'utf8');
-      // shader chunks are top-level lines:  var name = "…";  (matching whole lines keeps the scan in sync)
-      code = code.replace(/^(var [\w$]+ = )("(?:[^"\\\n]|\\.)*");$/gm, (m, head, lit) => {
+      // shader chunks are top-level lines:  var name = "…";  and the material shaders  const vertex$6 = "…";  (whole lines keep the scan in sync)
+      code = code.replace(/^((?:var|const) [\w$]+ = )("(?:[^"\\\n]|\\.)*");$/gm, (m, head, lit) => {
         if (!lit.includes('\\n') || !looksGlsl(lit)) return m;
         return head + JSON.stringify(minifyGlsl(JSON.parse(lit))) + ';';
       });
