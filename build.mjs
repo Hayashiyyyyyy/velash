@@ -160,7 +160,8 @@ for (const p of CATALOG.products) {
       <p class="pdp-alt"><a class="section-link" href="${h(p.base.url)}" target="_blank" rel="noopener noreferrer">再入荷のお知らせを受け取る（BASE）↗</a></p>`
       : p.status === 'archived' ? '<p class="pdp-note">この商品の販売は終了しました。</p>'
       : p.status === 'sold_out' ? '<p class="pdp-note">現在売り切れです。</p>'
-      : '<p class="pdp-note">発売前の商品です。</p>'}
+      : `<p class="pdp-note">発売前の商品です。発売日が決まりしだい、公式Instagramでお知らせします。</p>
+      <div class="pdp-buy"><a class="add-btn pdp-add" href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagramで発売情報を見る ↗</a></div>`}
       <p class="pdp-msg" id="pdp-msg" role="status" aria-live="polite"></p>${chart}
       <details class="pdp-acc"><summary>Shipping &amp; Returns</summary><p>送料・お届け・返品・お支払い方法は、オンラインストア（BASE）の<a href="https://velash.base.shop/law" target="_blank" rel="noopener noreferrer">特定商取引法に基づく表記 ↗</a>をご確認ください。</p></details>
     </div>
@@ -198,7 +199,13 @@ for (const f of files('docs', '.html')) {
     const w = p.state.label.toLowerCase();
     return open + w[0].toUpperCase() + w.slice(1) + close;   // sentence case: "Coming soon", "Sold out", …
   });
-  if (out !== src) writeFileSync(f, out);
+  // links to a product's BASE page: the wording follows the status too (no "buy" on a sold-out item)
+  const linked = out.replace(/(<a [^>]*data-store-link-of="([\w-]+)"[^>]*>)[^<]*(<\/a>)/g, (m, open, handle, close) => {
+    const p = CATALOG.products.find((x) => x.handle === handle);
+    if (!p) throw new Error(`${f}: data-store-link-of="${handle}" — no published product with that handle`);
+    return open + (p.state.buy ? 'オンラインストアで購入 ↗' : p.state.restock ? '再入荷のお知らせを受け取る（BASE）↗' : 'オンラインストアを見る ↗') + close;
+  });
+  if (linked !== src) writeFileSync(f, linked);
 }
 
 /* ---------- news: content/news/*.md -> news list, latest three on the home page, one page per post ---------- */

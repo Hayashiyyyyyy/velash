@@ -557,7 +557,7 @@ p { text-wrap: pretty; }
 .product-row:first-of-type span:first-child::after { content: "·"; margin-left: 10px; opacity: .5; }
 .product-row:first-of-type span:last-child { color: var(--fg) !important; font-weight: 600 !important; font-size: 13px !important; }
 .product-info .add-btn { margin-top: 14px; }
-.badge { font-size: 10px !important; padding: 5px 9px !important; letter-spacing: .1em !important; }
+.badge { font-size: 12px !important; padding: 5px 9px !important; letter-spacing: .1em !important; }
 @media (max-width: 900px) {
   .product-row { font-size: 12px !important; }
   .product-info .add-btn { padding: 12px 8px !important; font-size: 11px !important; }

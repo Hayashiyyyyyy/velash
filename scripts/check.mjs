@@ -43,6 +43,10 @@ for (const file of pages) {
     const og = html.match(/property="og:image" content="https?:\/\/[^"]+?\/(assets\/og\/[^"]+)"/);
     if (og && !existsSync('docs/' + og[1])) fail(`${file}: og:image file ${og[1]} not found`);
   }
+  for (const [, handle, text] of html.matchAll(/data-store-link-of="([\w-]+)"[^>]*>([^<]*)</g)) {
+    const p = loadCatalog().products.find((x) => x.handle === handle);
+    if (!text || (/購入/.test(text) && (!p || p.status !== 'active'))) fail(`${file}: store link for "${handle}" does not match its status (run npm run build)`);
+  }
   // drafts: text the operator still has to confirm is marked 【要確認…】 and must never reach the live site
   if (html.includes('【要確認')) fail(`${file}: contains 【要確認】 (unconfirmed draft text) — fill it in before publishing`);
   for (const a of html.match(/<a [^>]*target="_blank"[^>]*>/g) || []) {
