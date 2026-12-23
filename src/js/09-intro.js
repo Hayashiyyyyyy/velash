@@ -24,7 +24,7 @@
   const finalText = textEl.textContent;
   const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+/<>=:';
 
-  const DURATION = 2200;
+  const DURATION = 1000;
   let loaded = document.readyState === 'complete';
   addEventListener('load', () => { loaded = true; });
   const t0 = performance.now();

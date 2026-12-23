@@ -274,9 +274,12 @@ for (let i = 0; i < SLICES; i++) {
 /* ---------- CHRISTMAS: fir wreath dropped over the right upright of the "H" ----------
    The ring lies almost flat around the bar (tipped toward the camera): the front arc passes in
    front of the bar and the back arc is hidden behind the letter, like a ring tossed onto a post. */
+// shown 1–25 December only (Japan time); off for the rest of the year without touching the code
+const [WM, WD] = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').map(Number);
+const WREATH_ON = WM === 12 && WD <= 25;
 const wreathPivot = new THREE.Group();
 const wreath = new THREE.Group();
-{
+if (WREATH_ON) {
   const R = 0.27;       // ring radius (just wider than the spike, so it looks slipped on)
   const TUBE = 0.07;    // body thickness
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -615,7 +618,7 @@ function tick() {
 
   mouse.lerp(target, 0.06);
   logoGroup.scale.setScalar((0.9 + ease * 0.1) * logoScale);
-  wreathPivot.visible = logoUniforms.uReveal.value > 0.92;       // wreath appears once the logo has been revealed
+  wreathPivot.visible = WREATH_ON && logoUniforms.uReveal.value > 0.92;       // wreath appears once the logo has been revealed
   pool.position.set(0, logoGroup.position.y - LOGO_H * 0.62 * logoGroup.scale.y - 0.15, 0);
   pool.scale.setScalar(logoGroup.scale.x);
   pool.material.opacity = logoUniforms.uReveal.value;

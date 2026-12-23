@@ -67,7 +67,7 @@
   .look-card.span-4 img, .look-card.span-5 img { aspect-ratio: 2 / 3; object-fit: cover; }
   /* fixed shapes for every photo, so nothing shifts while images load (jumps land exactly) */
   .look-card.span-7 img, .look-card.span-8 img, .look-card.span-12 img { aspect-ratio: 4 / 5; object-fit: cover; }
-  .look-card .num { font-size: 10px !important; left: 8px !important; bottom: 8px !important; padding: 4px 8px !important; }
+  .look-card .num { font-size: 12px !important; left: 8px !important; bottom: 8px !important; padding: 4px 8px !important; }
 
   /* section intro: clearer start of each look */
   .look-text { padding: 56px 18px 26px !important; border-top: 1px solid rgba(236, 235, 242, .14); }
@@ -162,7 +162,7 @@
   .look-card img, .shoot .look-card img, .shoot .look-card.span-7 img, .shoot .look-card.span-8 img, .shoot .look-card.span-12 img {
     width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover;
   }
-  .look-card .num { font-size: 11px !important; }
+  .look-card .num { font-size: 12px !important; }
 
   /* each look starts with a full-width intro: title left, description + link right */
   .look-text {
@@ -186,7 +186,7 @@
 .soon-grid { margin-top: 48px; }
 
 /* jump bar: small collection names between the tabs */
-.look-nav-g { flex: none; align-self: center; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(236, 235, 242, .6); white-space: nowrap; }
+.look-nav-g { flex: none; align-self: center; font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgba(236, 235, 242, .6); white-space: nowrap; }
 .look-nav-g + a { margin-left: -8px; }
 .look-nav-g:not(:first-child) { padding-left: 18px; border-left: 1px solid rgba(236, 235, 242, .14); }
 

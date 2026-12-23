@@ -254,7 +254,7 @@ body::after { display: none !important; }
 /* phones: "EMBROIDERY" is 8.3em wide in Unbounded, so every step word fits one line (40px = the caption's side padding) */
 @media (max-width: 900px) {
   .story-cap h3.story-word, .story-step h3.story-word { font-size: min(56px, calc((100vw - 40px) / 8.4)) !important; }
-  .story-cap .story-k { font-size: 10.5px; margin-bottom: 0; }
+  .story-cap .story-k { font-size: 12px; margin-bottom: 0; }
   .story-cap h3.story-word + p { margin-top: 14px; font-size: 13px !important; }
 }
 
@@ -269,7 +269,7 @@ body::after { display: none !important; }
 .scroll-cue {
   position: absolute; left: 50%; bottom: 24px; translate: -50% 0; z-index: 2; pointer-events: auto;
   display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 14px 0;
-  font-family: var(--body); font-size: 10px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase;
+  font-family: var(--body); font-size: 12px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase;
   color: rgba(236, 235, 242, .72); text-decoration: none; transition: color .3s, opacity 1s 1.6s;
 }
 .scroll-cue span { padding-left: .32em; }   /* letter-spacing adds space on the right only: keep the word centred */

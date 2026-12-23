@@ -37,3 +37,6 @@ body { background: var(--bg); }
 .nav-grid { display: none !important; }
 /* hero: no viewfinder corner brackets (they read as a tech overlay) */
 .hud { display: none !important; }
+
+/* product pages: no falling snow behind the description, sizes and price */
+body:has(.pdp) .backdrop .snow, body:has(.pdp) .backdrop::after { display: none !important; }

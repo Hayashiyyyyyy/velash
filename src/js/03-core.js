@@ -137,7 +137,7 @@ function renderGrid(grid) {
       <div class="product-info">
         ${p.isNew ? '<p class="product-flag">New</p>' : ''}
         <h3 class="product-name"><a href="${esc(url)}">${esc(p.title)}</a></h3>
-        <div class="product-row"><span class="pc-color">${p.colors.length > 1 ? `${p.colors.length} colors` : esc(c.name)}</span><span>${esc(priceOrState(p))}</span></div>
+        <div class="product-row"><span class="pc-color">${p.colors.length > 1 ? `${p.colors.length} colors` : esc(c.name)}</span><span>${esc(priceOrState(p))}${p.state && p.state.price && !p.state.buy ? `<b class="pc-state">${esc(p.state.label)}</b>` : ''}</span></div>
         ${swatches}
         <a class="add-btn" href="${esc(url)}">${p.state && p.state.buy ? 'Shop now' : 'View item'}</a>
       </div>
